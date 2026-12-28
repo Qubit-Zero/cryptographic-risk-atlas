@@ -51,7 +51,23 @@ const includesInference = tags.includes(undefined) ? null : tags.includes('proje
 
 Older files can lack the entire index. Treat missing metadata as unknown. Never substitute a publisher endorsement. For a curve, related use or library mapping, follow the assessment owner's ID and use that assessment's citations. Leave reference-only entries unrated. An inference tag on a `to-confirm` record does not resolve the question.
 
-Keep the assessed property, material conditions, exclusions and status together. The rationale, rule identifiers and source locators can be disclosed on demand. The index does not change the underlying public snapshot or its digest.
+Keep the assessed property, material conditions, exclusions and status together. Readers can expand the explanation and source locators. Keep decision IDs, internal rules and binding paths in the database. The index does not change the underlying public snapshot or its digest.
+
+### Website details and downloads
+
+Use the [reference view](../scripts/banking/reference-view.mjs) when preparing the website from the reviewed catalogue.
+
+```js
+import { buildReferenceView } from '../scripts/banking/reference-view.mjs'
+const view = buildReferenceView(catalog)
+const record = view.items['ikev2-ke-19']
+const assessment = record.assessments[0]
+```
+
+- Show the status with the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any `boundary` before the reader opens the evidence. Preserve false values and numeric comparisons. A boundary qualifies one assessment. [Reviewed limits](../scripts/banking/reference-copy.mjs) are keyed to that assessment and follow it into every curve application.
+- Use `citations[].valuation` for attribution. Keep the inference label visible. Expand the reasoning, open questions and sources on request. The full Atlas entry remains available for database details.
+- Use the same view for the page, offline copy and `reference-data.json` download. Its `view` is `reference`. Its case keys are local to that snapshot and preserve links within the view. Use the original `banking-catalog.json` for database queries and stable IDs.
+- Regenerate the view when the catalogue changes. A preview that reuses precomputed notes or valuations must verify the input snapshot and assessment content, including order, before applying them. The build helper requires a complete valuation index.
 
 ### Links to assessed uses
 
