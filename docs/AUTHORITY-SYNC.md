@@ -1,10 +1,72 @@
 # Tracking changes to primary sources
 
-A publisher can change one row, term, cross-reference or qualification without issuing a new document. A change can affect a single use of an algorithm. The review unit is the smallest official passage or field that supports a fact.
+Run one local check for IANA, the IETF, the RFC Editor and NIST. Derive the watch list from the validated Atlas and matching catalogue each time. A change creates a review entry. Only a human review through the usual database process can change a rating.
 
-## What is available now
+## One daily check
 
-[The local comparison tool](../scripts/authority-diff.mjs) reads saved IANA XML and a validated public Atlas snapshot. It resolves cited tables and rows, compares nested fields, and traces changes back to evidence, facts, identifiers, bindings, decisions, projections and optional catalogue navigation. It can also trace any existing Atlas evidence ID without an XML input. It does not fetch, schedule, edit, rate, approve or publish. The other source adapters and service targets below are a proposed operating model.
+Use the repository Node 24 environment, installed project dependencies and a Python 3 interpreter with [pdfplumber](https://github.com/jsvine/pdfplumber) available in isolated mode. The live check was exercised with pdfplumber 0.11.9. Set `ATLAS_PYTHON` to the absolute interpreter path if this is not the default `python3` (`python` on Windows can also be selected explicitly). No Python package is installed by the command.
+
+```sh
+npm run check:authorities
+```
+
+- Invoke the command from the repository root **once a day at 06:00 Asia/Shanghai**, equivalent to 22:00 UTC on the previous date. The command does not install a timer. No scheduler, external notification channel or publication workflow is enabled.
+- The first invocation at or after 06:00 takes the day's slot. An earlier invocation performs no collection. An exclusive lock prevents overlap. Subsequent invocations on the same date return the saved result, including incomplete checks, without network access. The slot belongs to the start date. A missed interval is reported on the next run. An independent scheduler would have to detect a completely missing process.
+- Use a durable local directory via `--state` when integrating with an existing runner. Keep the same state path, interpreter, working directory and repository version for the entire observation series. The default `dist/authority-monitor` is ignored by Git. Preserve it before cleaning build output. No credentials or delivery services are required.
+- The default command builds the local Atlas in memory and checks the digest of its matching `banking-catalog.json`. Local evidence can differ from the publicly deployed edition. Supply both `--snapshot` and `--catalog` for a saved public pair, with a dedicated state directory. The optional five-file `--iana-baselines` input seeds a first comparison against an earlier observation of that **same** revision. Use it only when initializing the directory.
+
+```sh
+npm run check:authorities -- --snapshot public.json --catalog banking-catalog.json \
+  --state dist/authority-public --iana-baselines baselines
+```
+
+## Local results and review
+
+| Output under the selected directory | Contents |
+|---|---|
+| `report.md` | Human-readable queue, missed checks, incomplete documents, locators and affected entries |
+| `alerts.json` | Field paths, fingerprints, current and pending changes, cited facts, parameters, typed scopes, decisions, projections, library mappings, catalogue-only references and local receipts |
+| `observations.json.gz` | Checksummed observation state with the last successful fingerprints per source and unresolved history. This is required for the next run. |
+| `check.lock` | Present during a check. Before handling a stale lock, verify the recorded process has exited and the directory is not shared with a live run. |
+
+| Exit | Meaning |
+|---|---|
+| 0 | No open review or collection error. Inspect `action` to distinguish a new observation from a skipped slot. |
+| 1 | At least one input is incomplete, two or more daily slots were missed, or the command failed. Read the error stream for fatal errors. Other successful sources and any open changes remain visible. |
+| 2 | Collection completed and at least one change remains open for review. |
+
+The initial observation provides no assertion of past stability. It can already flag a cited draft behind the current revision, a missing series, formal publication, registration-date conflicts, or errata dated after an evidence review. All statuses from the authority are distinct from Atlas decisions. A newly reported correction is not an accepted correction.
+
+Inspect the cited passage and the affected operation, property, threat and parameters. Document-wide dependencies remain visible even when one section matches exactly. A reference can be historical or describe a specific older edition. A reviewer may acknowledge a notice only after a complete source check. Record one local receipt per notice, using the same directory and inputs. For example, after verifying an editorial change:
+
+```sh
+npm run check:authorities -- --ack "$ALERT_ID" --reviewer "$REVIEWER" \
+  --note "Checked the amended field and related cases. No change to the cited requirement."
+```
+
+An acknowledgement archives the alert and note in local state. The collector never writes a source, a review date or a decision to the Atlas. The state directory is private local evidence, not a signature or an authenticated approval system. Keep the last reviewed digest separate from the latest observation. Pending changes and reversals survive subsequent checks until explicitly reviewed. Never acknowledge unresolved material just to clear an exit code.
+
+## Observation scope
+
+| Publisher | Tracked units |
+|---|---|
+| [IANA](https://www.iana.org/protocols) | Registry, subtable, code, nested attributes, reference types and sections, dates, notes and discoveries. Only cited keys in the watched tables have field-level baselines. |
+| [IETF](https://www.ietf.org/id/1id-index.txt) | Cited and current draft revisions, archive text by section and paragraph, printed expiry, conversion to a published RFC. For an absent series, check contiguous archived versions and [Datatracker](https://datatracker.ietf.org/) for replacement or expiry. An unavailable tracker leaves that status incomplete. |
+| [RFC Editor](https://www.rfc-editor.org/rfc-index.xml) | Indexed publication status, replacement and update relations, published text, and [errata](https://www.rfc-editor.org/series/rfc-errata/) by ID, section, status, type, dates and corrected fields. A date alone is not proof that an edit changes an assessment. |
+| [NIST](https://csrc.nist.gov/publications) | Publication identity, planning notes, dates, links, cited files, primary PDFs and linked correction files. Compare page lines, detected ruled-table cells and workbook addresses, including formulas and cached values. Scanned pages have separate visual fingerprints. |
+
+A stable landing page cannot suppress an attachment fetch. Each daily pass retrieves all targeted files. Unchanged binary inputs can reuse parsed fields from the same adapter version. A revised PDF may move a passage or change a graphic. Review scan-only pages, table alignment and footnotes visually before relying on a detected change. No OCR, automatic interpretation of standards or classification of mathematical results is performed. A landing page can reference multiple editions. The per-document receipt preserves the exact URLs. Vendor and research feeds are outside this check.
+
+HTTPS redirects stay within the supported authority domains. Connections, retries, file sizes, parser time and output are bounded. Only hashes, structure, public metadata and review dependencies are retained by the collector. It does not archive publisher bodies, execute spreadsheet formulas or contact a notification recipient.
+
+## Failure recovery and release
+
+- Keep the last complete observation on failure. A partial draft observation is kept separately. Compare it without manufacturing a status or clearing known history. Checksum, edition or adapter mismatches require investigation. Never silently reset a damaged state directory.
+- A failed observation stays visible even if the other feeds succeeded. Two missed intervals raise a stale flag. Four set `promotionBlocked` in the report. These are review signals. No release process is changed. Review the failure and preserve the old edition until the affected claim has been checked.
+- State is committed before the two reports. A repeat call rebuilds the reports from the committed state. A process crash before commit needs inspection of the lock and previous observation. Back up the directory after review. A digest detects accidental corruption and cannot authenticate a publisher.
+- On an edition transition, reconcile the old evidence first, archive the previous state and establish a separate baseline for the new pair. Keep the original effective dates and the publication's date precision. Follow the [source policy](../SOURCE_POLICY.md), including a second reviewer for substantive changes, and compare [complete releases](DATA_CONTRACT.md#release-comparison). The [website publication check](BANKING-CATALOG.md#automatic-website-disclosure) pins both public files. A working-tree result never changes the public website on its own.
+
+## Offline inspection
 
 Use a trusted snapshot and its matching catalogue. The first command writes a candidate baseline for one registry. The second reads it and a subsequent official XML capture. The third traces a publication beyond the registry adapter.
 
@@ -25,30 +87,12 @@ node scripts/authority-diff.mjs --snapshot public.json --catalog banking-catalog
 - Where an older locator relies on a table and prose, the adapter resolves keys from typed identifiers in that table. Ambiguity widens the review. A changed table note can affect every row. A dependency is an invitation to verify, never an instruction to copy a grade. A website entry can be a parent, library mapping or reference to an assessment held elsewhere.
 - The optional catalogue is a trusted local reviewed input for navigation. Its snapshot digest must match the supplied Atlas bytes. The [website publication check](BANKING-CATALOG.md#automatic-website-disclosure) separately pins both byte digests before publication.
 
-## Proposed collection and response targets
+## Verification
 
-These are engineering targets from the time a publisher makes a change observable. No scheduler or alert channel has been enabled. Publisher notification and a periodic reconciliation complement one another.
+```sh
+node --test "tests/query-contract/authority-*.test.mjs"
+python3 -I -B tests/authority/test_nist.py
+npm run check:all
+```
 
-| Authority and input | Unit and change signal | Target |
-|---|---|---|
-| [IANA](https://www.iana.org/protocols) | Registry, subtable, exact code, name, usage, implementation requirement, reference type and section, row dates and notes. Track addition, reassignment, withdrawal and draft-to-RFC references. | Check every 6 hours. Reconcile the full table daily. |
-| [IETF Datatracker](https://datatracker.ietf.org/api/) and [RFC Editor](https://www.rfc-editor.org/series/rfc-errata/) | Draft series and revision, section, normative requirements and exceptions, publication, updates, obsoletions and erratum ID, status and affected text. Keep reported, verified, rejected and held-for-update states distinct. | Check every 6 hours and on publication events. Reconcile documents and errata independently. |
-| [NIST publications](https://csrc.nist.gov/publications) | Landing page, edition, referenced PDF, linked errata and annexes. Compare clause, table, row, column, unit, operator, footnote and effective date. A potential correction is distinct from an adopted amendment. | Check metadata and linked-file digests daily, with a 6-hour check for sources underpinning positive website ratings. |
-| Vendor documentation, libraries and APIs | Product, version or commit, provider, parameter, default, constant, operation, release notes and retirement. Version-pinned references stay reproducible. A newer release opens a separate comparison. | Check version and advisory feeds daily. Reconcile supported release lines weekly. |
-| Research, paid and licensed standards | Publisher notice, bibliographic version, correction, retraction, accessible clause and the exact licensed edition. Access failure stays visible internally. | Check accessible notices daily and reconcile access with the content owner monthly. |
-
-## Observation and review contract
-
-1. **Locate.** Build the watch inventory from Atlas evidence and catalogue-only references. Keep a queue for sources without a machine-readable locator. Use document ID and edition, a stable logical anchor and the clause, row, column or symbol. Preserve capitalization, code spelling and namespaces. Store corrections and supersession edges separately. A page or line number can help a reviewer find an anchor.
-2. **Collect.** Fetch allowed HTTPS hosts with a bounded response size, request deadline and per-host concurrency. Verify redirects. Preserve final URL, status, validators, capture time, raw SHA-256 and adapter version. Use conditional requests only against a verified local copy. A 304 confirms transport state for that copy. It does not set a publication date, prove no linked file changed or count as a content review. Perform periodic unconditional reconciliation.
-3. **Extract.** Keep typed before and after values where licensed. Otherwise store path and value digests. Preserve normative verbs, negation, limits, exceptions, signs, units and notes. For PDFs, match headings and table headers across page moves. Require visual inspection when updated tables, footnotes, OCR or a changed layout make alignment uncertain. A parse that loses the target or returns a login page cannot be accepted.
-4. **Trace.** Join a changed unit to its evidence ID and candidate facts. Follow `evidence_usage`, binding facts, projections, scope parameters, protocol roles, identifiers, curve references and library mappings. Identify catalogue-only content separately. Keep old and new locators, effective dates, the precise diff and the reason each dependent is included. If the mapping is ambiguous, queue the wider source and flag the ambiguity.
-5. **Triage.** Record a root timestamp or pure reformat as observation metadata. Route new uncited rows to discovery. Recheck field changes against the same entity, operation, property and threat. Prioritize withdrawals, contradictory requirements, status changes and changes to assumptions behind positive claims. Notify the review owner within one hour of detection. Target initial disposition within one workday for those cases and three for other cited changes.
-6. **Review and release.** Freeze the affected claim in the next build on material uncertainty. If the public statement is unsupported, issue a scoped correction or temporarily remove the claim through the normal release route. Do not turn a missing fetch into a different rating. Review the source and decision separately under the [source policy](../SOURCE_POLICY.md). Keep `reviewed_at` for the actual review, preserve the source's own date precision, and require a second reviewer for substantive changes. Compare [the complete releases](DATA_CONTRACT.md#release-comparison), including matching, missing and excluded observations. Rebuild the canonical database, public snapshot, catalogue, Pages and website projection from the same revision. Check the release digests, live entity links and offline model before promoting the new baseline. Roll back the data, view and receipts together.
-
-## Reliability and stop conditions
-
-- Key a work item by authority, unit, old and new field hashes and extractor version. Coalesce duplicate alerts, retain reversals and prevent an older concurrent response from replacing a newer observation. An updated whole-document date does not rewrite every row date.
-- Retain the last accepted observation separately from the latest attempted and successful fetches. Retry transient failures with backoff and jitter, honoring publisher rate limits. After two missed intervals, raise a freshness alert. After four, block promotion of dependent new claims pending review. Escalate duplicate keys, lost anchors, wrong document versions, parser drift and unexpected empty extracts immediately.
-- Summarize last successful observation, maximum age, extraction failures, outstanding critical changes and time to reviewed publication by authority. Audit recovery by replaying a saved pair, a field-only amendment, removal of a cited unit, a new unrelated row, stale data and a failed fetch. The [offline tests](../tests/query-contract/authority-diff.test.mjs) cover the comparison boundary. Collection, alerts and production approval still require operational acceptance.
-- Keep licensed bodies in the permitted internal location only. Retain source URLs, provenance, dates, hashes and minimal audit evidence. Confirm no active reader before removing reproducible temporary copies.
+The [monitor tests](../tests/query-contract/authority-monitor.test.mjs) and [document tests](../tests/query-contract/authority-documents.test.mjs) exercise the time boundary, locking, review receipts, recoveries, routing, publication and errata changes without network access. The [NIST parser tests](../tests/authority/test_nist.py) use synthetic workbooks and markup. Run them with the Python interpreter configured for live checks.

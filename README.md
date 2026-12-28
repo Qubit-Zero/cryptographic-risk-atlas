@@ -68,7 +68,7 @@ Omit `--modulus 1024` to see the conditional result. Add `--snapshot public.json
 
 [Entities](data/reviewed/entity/) separate facts backed by [source records](data/reviewed/evidence/) from assessments made under the [project methodology](METHODOLOGY.md). A component link describes a cryptographic role. For a composite such as Bitcoin, check the [guarantee under review](METHODOLOGY.md#11-assessing-a-composite), [authorization example](docs/DATA_CONTRACT.md#composite-authorization-observations) and [composite review](docs/reviews/composite-components.md).
 
-[Data contract](docs/DATA_CONTRACT.md) · [JSON Schemas](schemas/) · [Offline reader](examples/public-reader/README.md) · [Contributing](CONTRIBUTING.md) · [Release review](releases/README.md)
+[Source change checks](docs/AUTHORITY-SYNC.md) · [Data contract](docs/DATA_CONTRACT.md) · [JSON Schemas](schemas/) · [Offline reader](examples/public-reader/README.md) · [Contributing](CONTRIBUTING.md) · [Release review](releases/README.md)
 
 ## License
 

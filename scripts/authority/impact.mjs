@@ -21,7 +21,17 @@ export function sourceImpact(atlas, source, { catalog, owners } = {}) {
   const ids = new Set(matched.map(a => a.id));
   const subjects = new Set([...direct, ...matched].map(row => row.scope.entity));
   const links = Object.values(catalog?.items ?? {});
-  const bindings = (atlas.bindings ?? []).filter(b => b.binding_facts.some(f => facts.has(f)));
+  const parameterFacts = (atlas.bindings ?? []).flatMap(binding =>
+    Object.entries(binding.parameters).filter(([, p]) => facts.has(p.fact))
+      .map(([name, p]) => ({ binding: binding.id, owner: binding.scope.entity, name, fact: p.fact })));
+  const bindings = new Set(parameterFacts.map(p => p.binding));
+  for (const binding of atlas.bindings ?? []) {
+    if (binding.binding_facts.some(f => facts.has(f))) bindings.add(binding.id);
+  }
+  const uses = matched.map(row => ({
+    assessment: row.id, scope: row.scope,
+    facts: ordered(row.citations.filter(c => c.source === source && facts.has(c.fact)).map(c => c.fact)),
+  }));
   const identifiers = atlas.entities.flatMap(t => t.identifiers
     .filter(row => row.facts.some(id => facts.has(id)))
     .map(row => ({ entity: t.id, namespace: row.namespace, value: row.value })));
@@ -32,7 +42,7 @@ export function sourceImpact(atlas, source, { catalog, owners } = {}) {
     .filter(row => subjects.has(row.target))
     .map(row => ({ library: t.id, namespace: row.namespace, value: row.value, target: row.target })));
   return {
-    facts: ordered(facts), identifiers, bindings: ordered(bindings.map(b => b.id)),
+    facts: ordered(facts), identifiers, bindings: ordered(bindings), parameterFacts, uses,
     decisions: ordered(usage.decisions.filter(id => ids.has(id))),
     projections: ordered(usage.projections.filter(id => ids.has(id))),
     subjects: ordered(subjects),

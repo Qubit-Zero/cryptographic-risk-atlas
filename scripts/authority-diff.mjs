@@ -7,7 +7,7 @@ import { relatedAssessments } from './banking/related-assessments.mjs';
 import { isMain, jsonBytes, writeOutput } from './cli-files.mjs';
 import { assertPublicSnapshot } from './export-public.mjs';
 
-function attachCatalog(bytes, snapshot) {
+export function attachCatalog(bytes, snapshot) {
   if (!bytes) return undefined;
   const catalog = JSON.parse(bytes);
   if (catalog.snapshot.sha256 !== snapshot) throw Error('Catalogue and Atlas editions differ');

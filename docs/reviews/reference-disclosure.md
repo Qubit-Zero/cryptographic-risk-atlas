@@ -19,7 +19,7 @@ The review covered all 151 previously withheld cases now shown with qualificatio
 | A project inference supports the conclusion | 98 | Attribute the inference to the project and distinguish it from a source statement. |
 | A source estimate supports the conclusion | 17 | Preserve the assumption or bounds of the estimate. |
 
-Each case is counted once in that order. A case can use several forms of evidence. The review ledger preserves each citation separately. Among the 151 cases there are 53 classical weakness, 68 quantum exposure and 30 positive outcomes under the recorded conditions.
+Each case is counted once in that order. A case can use several forms of evidence. The review ledger preserves each citation separately. Under the recorded conditions, 53 cases are labelled “Classically weak”, 68 “Quantum-vulnerable” and 30 “Quantum-safe”.
 
 The source checks covered 88 publication records with passage anchors, 17 registry records covering 47 assigned rows, three historical study records and two versioned implementation references. Two additional research references, [quant-ph/0301141](https://arxiv.org/abs/quant-ph/0301141) and [quant-ph/9508027](https://arxiv.org/abs/quant-ph/9508027), were checked at abstract and metadata level. Seven cases use withdrawn or superseded material to identify historical configurations or definitions. Those citations do not imply present approval.
 

@@ -11,6 +11,7 @@
   "scripts": {
     "validate": "node scripts/validate-data.mjs",
     "test": "node --test \"tests/data-validation/*.test.mjs\" \"tests/query-contract/*.test.mjs\"",
+    "check:authorities": "node scripts/authority-check.mjs",
     "check:repo": "node scripts/check-repo.mjs",
     "overview": "node scripts/overview.mjs --write",
     "check:overview": "node scripts/overview.mjs",
