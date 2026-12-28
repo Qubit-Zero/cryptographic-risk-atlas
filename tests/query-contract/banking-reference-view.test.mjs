@@ -1,16 +1,34 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { buildReferenceView } from '../../scripts/banking/reference-view.mjs';
+import { referenceNotes } from '../../scripts/banking/reference-copy.mjs';
+import { edition, selection } from '../../scripts/banking/reference-edition.mjs';
+import { referencePlan } from '../../scripts/banking/reference-policy.mjs';
+import { buildReferenceView, referenceView } from '../../scripts/banking/reference-view.mjs';
+import { jsonBytes } from '../../scripts/cli-files.mjs';
+import { buildDataset } from '../../scripts/export-data.mjs';
+import { publicDataset } from '../../scripts/export-public.mjs';
 
 const input = readFileSync(new URL('../../banking-catalog.json', import.meta.url), 'utf8');
 const catalog = JSON.parse(input);
-const display = buildReferenceView(catalog);
+// Exercise all current cases offline under an isolated test edition. Do not
+// assume the working tree matches the published release or needs Git history.
+const atlas = jsonBytes(publicDataset(buildDataset()));
+const digest = value => createHash('sha256').update(value).digest('hex');
+function planFor(data, ids = selection, bytes = atlas) {
+  return referencePlan(data, bytes, {
+    edition: { commit: '0'.repeat(40), snapshot: digest(bytes), catalog: digest(jsonBytes(data)) },
+    selection: ids,
+  });
+}
+const plan = planFor(catalog);
+const display = referenceView(catalog, plan);
 const raw = Object.values(catalog.items).flatMap(item => item.assessments);
 const records = Object.values(display.items).flatMap(item => item.assessments);
 const get = (item, index = 0) => display.items[item].assessments[index];
 
-test('reference data preserves the assessed object, scope, outcome and attribution at every citation', () => {
+test('reference data preserves every scope and citation but exposes only explicitly selected ratings', () => {
   assert.deepEqual(catalog, JSON.parse(input));
   assert.deepEqual(display.dimensions, catalog.dimensions);
   assert.deepEqual(display.sources, catalog.sources);
@@ -19,16 +37,23 @@ test('reference data preserves the assessed object, scope, outcome and attributi
   assert.equal(new Set(records.map(a => a.id)).size, records.length);
   for (const [i, a] of raw.entries()) {
     const shown = records[i];
-    for (const field of ['scope', 'status', 'question', 'resolution_needed']) {
+    for (const field of ['scope', 'question', 'resolution_needed']) {
       assert.deepEqual(shown[field], a[field], a.id + ' ' + field);
     }
-    assert.ok(shown.reason.trim(), a.id);
+    const held = !selection.includes(a.id) && a.status !== 'to-confirm';
+    assert.equal(shown.status, held ? 'atlas-only' : a.status, a.id);
+    if (held) assert.ok(!Object.hasOwn(shown, 'reason'), a.id);
+    else assert.ok(shown.reason.trim(), a.id);
     assert.deepEqual(shown.citations, a.citations.map(({ fact, ...citation }) => ({
       ...citation, valuation: catalog.factValuations[fact],
     })), a.id);
   }
   const inferred = records.filter(a => a.citations.some(t => t.valuation === 'project-inference'));
   assert.equal(inferred.length, 158);
+  assert.equal(inferred.filter(a => a.status === 'atlas-only').length, 156);
+  assert.equal(records.filter(a => a.status === 'to-confirm').length, 83);
+  assert.equal(records.filter(a => a.status === 'atlas-only').length, 198);
+  assert.equal(new Set(selection).size, 103);
   assert.equal(inferred.filter(a => a.status === 'to-confirm').length, 2);
   assert.deepEqual(new Set(get('rsa-1024-signature').citations.map(t => t.valuation)),
     new Set([null, 'source-estimate', 'project-inference']));
@@ -42,16 +67,21 @@ test('public JSON omits internal rules, binding identifiers and decision links e
   const privateValues = new Set(raw.flatMap(a => [a.id, a.decision, a.path, ...(a.criteria || [])]).filter(Boolean));
   for (const key of privateValues) assert.ok(!text.includes(key), key);
   for (const a of records) assert.ok(!Object.hasOwn(a, 'path'), a.id);
-  assert.match(get('rsa-1024-signature').reason, /< 112 bits/);
-  assert.match(get('rsa-2048-signature').reason, /at the project’s classical strength threshold/);
-  assert.equal(records.filter(a => a.reason.includes('classical strength threshold')).length, 66);
+  const notes = referenceNotes(catalog);
+  assert.match(notes['rsa-1024-signature:1'].reason, /< 112 bits/);
+  assert.match(notes['rsa-2048-signature:1'].reason, /at the project’s classical strength threshold/);
+  assert.deepEqual(records.filter(a => a.reason?.includes('classical strength threshold')).map(a => a.id), ['sha-1:1']);
+  assert.match(get('sha-1').reason, /project’s 112-bit classical strength threshold/);
+  assert.deepEqual(display.items['rsa-1024-signature'].outcomes, ['atlas-only']);
+  assert.equal(display.items['rsa-1024-signature'].assessmentState, 'atlas-only');
+  assert.doesNotMatch(JSON.stringify(display.items['tls-mlkem1024']), /quantum-safe|quantum-vulnerable|\bweak\b/);
 });
 
 test('the same reviewed scope is used by navigation, curves and the assessment owner', () => {
   let ikeUses = 0;
   for (const item of Object.values(catalog.items)) {
     const shown = display.items[item.id];
-    assert.deepEqual(shown.outcomes, item.outcomes);
+    assert.deepEqual(shown.outcomes, [...new Set(shown.assessments.map(a => a.status))]);
     assert.deepEqual(shown.searchTerms, item.searchTerms);
     assert.deepEqual(shown.components, item.components.map(({ factIds, ...link }) => link));
     assert.deepEqual(shown.identifiers, item.identifiers.map(({ facts, ...row }) => row));
@@ -90,25 +120,67 @@ test('limits are explicit, including primary exchanges, application exclusions a
   assert.ok(display.items['tls-1-3'].components.length > 0);
   assert.equal(records.filter(a => a.boundary).length, 250);
   for (const a of records) {
-    if (a.boundary) assert.ok(!a.reason.includes(a.boundary), a.id);
+    if (a.boundary) assert.ok(!a.reason?.includes(a.boundary), a.id);
   }
   const changed = structuredClone(catalog);
   changed.items['ikev2-ke-19'].assessments[0].reason += ' A later editorial note.';
-  assert.equal(buildReferenceView(changed).items['ikev2-ke-19'].assessments[0].boundary,
-    get('ikev2-ke-19').boundary);
+  assert.throws(() => planFor(changed), /Atlas case mismatch/);
 });
 
 test('reference data fails closed on broken references, unclear provenance and unreviewed copy', () => {
   const invalid = change => {
     const altered = structuredClone(catalog);
     change(altered, altered.items);
-    assert.throws(() => buildReferenceView(altered));
+    assert.throws(() => referenceView(altered, planFor(altered)));
   };
-  invalid(c => { delete c.factValuations; });
+  const legacy = structuredClone(catalog);
+  delete legacy.factValuations;
+  assert.deepEqual(referenceView(legacy, planFor(legacy)).items, display.items);
+  invalid(c => { c.factValuations = null; });
+  invalid(c => { c.factValuations = []; });
+  invalid(c => { c.factValuations.extra = null; });
+  invalid(c => { c.sources[raw[0].citations[0].source].locator = 'Unrelated passage'; });
   invalid(c => { delete c.factValuations[raw[0].citations[0].fact]; });
   invalid(c => { c.factValuations[raw[0].citations[0].fact] = 'unsupported'; });
   invalid((c, items) => { items['rsa-1024-signature'].assessments[0].binding_basis = []; });
   invalid((c, items) => { items.secp256r1.curveApplications[0].subject = 'aes-128'; });
   invalid((c, items) => { items['ikev2-ke-14'].assessments = []; });
   invalid((c, items) => { items['aes-128'].assessments[0].reason += ' R16-B'; });
+});
+
+test('production refuses working copies, mismatched bytes and changes to non-assessment fields', () => {
+  assert.throws(() => buildReferenceView(catalog), /edition/);
+  if (catalog.snapshot.sha256 === edition.snapshot && digest(input) === edition.catalog) {
+    assert.deepEqual(buildReferenceView(catalog, atlas).items, display.items);
+  } else {
+    assert.throws(() => buildReferenceView(catalog, atlas), /edition/);
+  }
+  assert.throws(() => planFor(catalog, selection, Buffer.concat([atlas, Buffer.from(' ')])), /edition/);
+  const changed = structuredClone(catalog);
+  changed.items.openssl.components[0].value += '-different';
+  assert.throws(() => referencePlan(changed, atlas, { edition: plan.edition, selection }), /edition/);
+  changed.snapshot.sha256 = '0'.repeat(64);
+  assert.throws(() => referenceView(changed, plan), /Invalid reference data/);
+});
+
+test('selection is explicit and rejects unsupported, disputed, draft or estimated conclusions', () => {
+  const empty = referenceView(catalog, planFor(catalog, []));
+  assert.equal(empty.items['aes-128'].assessments[0].status, 'atlas-only');
+  assert.equal(empty.items['iso-pin-block-0'].assessments[0].status, 'to-confirm');
+  assert.equal(get('aes-128').status, 'quantum-safe');
+  assert.equal(get('tls-mlkem1024').status, 'atlas-only');
+  assert.throws(() => planFor(catalog, ['nonexistent']), /Missing selected/);
+  assert.throws(() => planFor(catalog, [selection[0], selection[0]]), /Duplicate/);
+  const tags = a => a.citations.map(ref => catalog.factValuations[ref.fact]);
+  for (const a of [
+    raw.find(a => a.decision),
+    raw.find(a => a.adjudication),
+    raw.find(a => a.status === 'to-confirm'),
+    raw.find(a => catalog.items[a.scope.entity].specificationStatus === 'draft'),
+    raw.find(a => tags(a).includes('project-inference') && !a.decision),
+    raw.find(a => tags(a).includes('source-estimate') && !a.decision),
+  ]) {
+    assert.ok(a);
+    assert.throws(() => planFor(catalog, [a.id]), /Revisit the selected assessment/, a.id);
+  }
 });

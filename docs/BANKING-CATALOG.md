@@ -55,19 +55,33 @@ Keep the assessed property, material conditions, exclusions and status together.
 
 ### Website details and downloads
 
-Use the [reference view](../scripts/banking/reference-view.mjs) when preparing the website from the reviewed catalogue.
+The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). Keep the database export intact. Build the website from the matching **published** pair of files. A local draft and a public snapshot must never be combined.
 
 ```js
+import { readFileSync } from 'node:fs'
 import { buildReferenceView } from '../scripts/banking/reference-view.mjs'
-const view = buildReferenceView(catalog)
-const record = view.items['ikev2-ke-19']
-const assessment = record.assessments[0]
+
+const catalog = JSON.parse(readFileSync('published/banking-catalog.json'))
+const bytes = readFileSync('published/public.json')
+const view = buildReferenceView(catalog, bytes)
 ```
 
-- Show the status with the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any `boundary` before the reader opens the evidence. Preserve false values and numeric comparisons. A boundary qualifies one assessment. [Reviewed limits](../scripts/banking/reference-copy.mjs) are keyed to that assessment and follow it into every curve application.
-- Use `citations[].valuation` for attribution. Keep the inference label visible. Expand the reasoning, open questions and sources on request. The full Atlas entry remains available for database details.
-- Use the same view for the page, offline copy and `reference-data.json` download. Its `view` is `reference`. Its case keys are local to that snapshot and preserve links within the view. Use the original `banking-catalog.json` for database queries and stable IDs.
-- Regenerate the view when the catalogue changes. A preview that reuses precomputed notes or valuations must verify the input snapshot and assessment content, including order, before applying them. The build helper requires a complete valuation index.
+[The edition](../scripts/banking/reference-edition.mjs) binds both digests, a methodology commit and an explicit set of assessment IDs. [The publication check](../scripts/banking/reference-policy.mjs) compares every assessment, including scope and citations, with the decisions and projections in the public file. It verifies review metadata and resolves citation valuations from that same file, including for editions without an index. A changed edition or an ineligible selection stops the build.
+
+The selection controls disclosure only. It does not change a database verdict, imply a new expert review or confer an endorsement from a cited publisher. This edition excludes draft specifications, projections, adjudicated cases, source estimates and project inferences from direct rating display. Passing those filters alone never selects a case.
+
+| Website case status | Show with the scope |
+|---|---|
+| `weak`, `quantum-vulnerable`, `quantum-safe` | The selected Atlas rating. Keep the rationale and citations in an expandable section. |
+| `atlas-only` | The Atlas holds a rating. Link to the assessment owner's public record. Do not include the rating or rationale in the website view, aggregates or download. |
+| `to-confirm` | Evidence gap. Keep the open question, evidence needed and sources. No rating has been assigned. |
+
+- Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before the reader expands evidence. Preserve false values, comparisons and the assessment owner on curve rows. If a short summary cannot show the conditions, link to the scoped use. Keep every scenario accessible.
+- Preserve attribution through `citations[].valuation`. Related records, parameter sets, library mappings and protocol components never supply an overall rating. An entry without assessments remains a navigation or unassessed entry.
+- In this view, `outcomes` is recomputed from the projected cases. The view-only state `atlas-only` indicates one or more external ratings and no inline rating. An item can also have open questions. Count records by case, never by colour or repeated curve application.
+- Use the same view for the page, offline file and `reference-data.json` download. Case keys are local to that snapshot. Keep stable case IDs, internal rules and binding paths in the database. Link to the [open Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and its entity records. Use `view.edition.commit` for the methodology link.
+- For live loading, compile `referencePlan(catalog, bytes)` once at build time. Check the fetched catalogue bytes against `plan.edition.catalog` and the public Atlas digest against `plan.edition.snapshot` before calling `referenceView(catalog, plan)`. Fail closed on a mismatch and offer the Atlas link. The offline edition identifies its snapshot explicitly.
+- For a new edition, verify the published pair, review the exact case selection and scope notes, update the pinned digests and commit together, and check the resulting view against the public entity pages. The database remains the source for querying all assessments.
 
 ### Links to assessed uses
 
@@ -163,6 +177,8 @@ Render an optional `item.paymentGuide` above the scoped assessments. Use `operat
 In TR-34, distinguish the sender signature from recipient transport. Use `scope.when.key_role` on the collapsed row. An assessment that applies to the KDH signature covers only that operation. The ARPC selector or PIN format declaration alone cannot establish a measured observation. Distinguish successful verification from payment authorization.
 
 ## Assessment display
+
+The following states describe the full machine export. Apply the [website disclosure policy](#website-details-and-downloads) when preparing public summaries and downloads.
 
 | assessmentState | Meaning |
 |---|---|

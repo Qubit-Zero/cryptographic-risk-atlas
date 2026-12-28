@@ -424,7 +424,7 @@ function publicReason(reason, boundary) {
   return repeated ? text.slice(0, -repeated.length).trimEnd() : text;
 }
 
-export function referenceNotes(catalog) {
+export function referenceNotes(catalog, { earlierEdition = false } = {}) {
   const notes = {};
   const unbound = new Set(boundaries.keys());
   for (const item of Object.values(catalog.items)) {
@@ -440,6 +440,7 @@ export function referenceNotes(catalog) {
       }
     });
   }
-  if (unbound.size) throw Error('Missing assessment for reference boundary: ' + [...unbound].join(', '));
+  // An earlier, digest-verified edition predates some of the reviewed limits.
+  if (!earlierEdition && unbound.size) throw Error('Missing assessment for reference boundary: ' + [...unbound].join(', '));
   return notes;
 }

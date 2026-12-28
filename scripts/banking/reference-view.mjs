@@ -1,17 +1,13 @@
-import { referenceNotes } from './reference-copy.mjs';
+import { referencePlan } from './reference-policy.mjs';
 
 // Keep this adapter self-contained for the online design and the offline
 // bundle. Its result is a display model, never a replacement database export.
-export function referenceView(catalog, notes, legacyTags) {
+export function referenceView(catalog, plan) {
   const ensure = ok => { if (!ok) throw Error('Invalid reference data'); };
   const pick = (object, keys) => Object.fromEntries(
     keys.filter(key => Object.hasOwn(object, key)).map(key => [key, object[key]]),
   );
-  const valuations = catalog.factValuations;
-  const legacy = !Object.hasOwn(catalog, 'factValuations');
-  if (legacy) ensure(legacyTags);
-  else ensure(valuations && typeof valuations === 'object' && !Array.isArray(valuations));
-  const facts = new Set();
+  ensure(catalog.snapshot.sha256 === plan.edition.snapshot);
   const cases = new Map();
   for (const item of Object.values(catalog.items)) {
     item.assessments.forEach((a, index) => {
@@ -28,23 +24,26 @@ export function referenceView(catalog, notes, legacyTags) {
 
   function assessment(a) {
     const id = caseKey(a.scope.entity, a.id);
-    const note = notes[id] || {};
+    const note = plan.rows[id];
+    ensure(note && note.tags.length === a.citations.length);
+    const held = note.status === 'atlas-only';
+    ensure(held ? a.status !== 'to-confirm' : note.status === a.status);
     const basis = new Set([...a.basis, ...(a.binding_basis || [])]);
     const cited = new Set(a.citations.map(t => t.fact));
     ensure(basis.size && basis.size === cited.size);
     const citations = a.citations.map((ref, index) => {
       ensure(basis.has(ref.fact) && catalog.sources[ref.source]);
-      facts.add(ref.fact);
-      if (!legacy) ensure(Object.hasOwn(valuations, ref.fact));
-      const valuation = legacy ? legacyTags[id]?.[index] ?? null : valuations[ref.fact];
+      const valuation = note.tags[index];
       ensure([null, 'project-inference', 'source-estimate'].includes(valuation));
       return { ...pick(ref, ['source', 'passage']), valuation };
     });
     return {
       id,
-      ...pick(a, ['scope', 'status', 'question', 'resolution_needed']),
+      scope: a.scope,
+      status: note.status,
+      ...(!held && pick(a, ['question', 'resolution_needed'])),
       ...(note.boundary && { boundary: note.boundary }),
-      reason: note.reason ?? a.reason,
+      ...(!held && { reason: note.reason ?? a.reason }),
       citations,
     };
   }
@@ -59,7 +58,7 @@ export function referenceView(catalog, notes, legacyTags) {
   function project(item) {
     const out = pick(item, [
       'id', 'dimension', 'group', 'entityId', 'kind', 'name', 'displayName', 'aliases',
-      'usedBy', 'sourceIds', 'outcomes', 'summary', 'assessmentNote', 'assessmentState',
+      'usedBy', 'sourceIds', 'summary', 'assessmentNote', 'assessmentState',
       'searchTerms', 'specificationStatus', 'exchange',
     ]);
     out.identifiers = item.identifiers.map(row => pick(row, [
@@ -69,6 +68,10 @@ export function referenceView(catalog, notes, legacyTags) {
       'target', 'role', 'selection', 'sourceIds', 'origin', 'context', 'namespace', 'value', 'declared',
     ]));
     out.assessments = item.assessments.map(assessment);
+    out.outcomes = [...new Set(out.assessments.map(a => a.status))];
+    if (out.outcomes.length && out.outcomes.every(s => s === 'atlas-only' || s === 'to-confirm')) {
+      out.assessmentState = out.outcomes.includes('atlas-only') ? 'atlas-only' : 'open';
+    }
     if (item.paymentGuide) out.paymentGuide = pick(item.paymentGuide, ['operation', 'checks', 'boundary', 'sourceIds']);
     if (item.registration) out.registration = pick(item.registration, ['statement', 'sourceIds']);
     if (item.scenarioLabels) {
@@ -76,6 +79,7 @@ export function referenceView(catalog, notes, legacyTags) {
         .map(([id, text]) => [caseKey(item.id, id), text]));
     }
     if (item.relatedAssessments) out.relatedAssessments = item.relatedAssessments.map(related);
+    else if (plan.links[item.id]) out.relatedAssessments = plan.links[item.id];
     // This is an ordered route through public entities, independent of the
     // database derivation of a decision. Preserve it for the curve diagrams.
     if (item.curveApplications) out.curveApplications = item.curveApplications.map(row => ({
@@ -86,14 +90,15 @@ export function referenceView(catalog, notes, legacyTags) {
   }
 
   const items = Object.fromEntries(Object.entries(catalog.items).map(([key, item]) => [key, project(item)]));
-  if (!legacy) ensure(Object.keys(valuations).length === facts.size);
+  ensure(cases.size === Object.keys(plan.rows).length);
   return {
     view: 'reference',
+    edition: plan.edition,
     ...pick(catalog, ['formatVersion', 'language', 'audience', 'snapshot', 'dimensions', 'sources']),
     items,
   };
 }
 
-export function buildReferenceView(catalog) {
-  return referenceView(catalog, referenceNotes(catalog));
+export function buildReferenceView(catalog, publicBytes) {
+  return referenceView(catalog, referencePlan(catalog, publicBytes));
 }
