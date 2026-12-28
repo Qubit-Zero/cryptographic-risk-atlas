@@ -26,8 +26,15 @@ export function referenceView(catalog, plan) {
     const id = caseKey(a.scope.entity, a.id);
     const note = plan.rows[id];
     ensure(note && note.tags.length === a.citations.length);
-    const held = note.status === 'atlas-only';
-    ensure(held ? a.status !== 'to-confirm' : note.status === a.status);
+    const held = note.tier === 'context';
+    const open = a.status === 'to-confirm';
+    const qualified = !!a.decision || note.tags.some(Boolean);
+    if (held) {
+      ensure(!open && ['draft', 'adjudicated'].includes(note.status) && !note.reason);
+    } else {
+      ensure(note.status === a.status && note.tier === (open ? 'open' : qualified ? 'scoped' : 'direct'));
+      ensure(!a.adjudication && (open || catalog.items[a.scope.entity].specificationStatus !== 'draft'));
+    }
     const basis = new Set([...a.basis, ...(a.binding_basis || [])]);
     const cited = new Set(a.citations.map(t => t.fact));
     ensure(basis.size && basis.size === cited.size);
@@ -40,7 +47,9 @@ export function referenceView(catalog, plan) {
     return {
       id,
       scope: a.scope,
+      tier: note.tier,
       status: note.status,
+      ...(a.decision && { mapped: true }),
       ...(!held && pick(a, ['question', 'resolution_needed'])),
       ...(note.boundary && { boundary: note.boundary }),
       ...(!held && { reason: note.reason ?? a.reason }),
@@ -69,8 +78,8 @@ export function referenceView(catalog, plan) {
     ]));
     out.assessments = item.assessments.map(assessment);
     out.outcomes = [...new Set(out.assessments.map(a => a.status))];
-    if (out.outcomes.length && out.outcomes.every(s => s === 'atlas-only' || s === 'to-confirm')) {
-      out.assessmentState = out.outcomes.includes('atlas-only') ? 'atlas-only' : 'open';
+    if (out.assessments.length && out.assessments.every(a => ['context', 'open'].includes(a.tier))) {
+      out.assessmentState = out.assessments.some(a => a.tier === 'context') ? 'context' : 'open';
     }
     if (item.paymentGuide) out.paymentGuide = pick(item.paymentGuide, ['operation', 'checks', 'boundary', 'sourceIds']);
     if (item.registration) out.registration = pick(item.registration, ['statement', 'sourceIds']);

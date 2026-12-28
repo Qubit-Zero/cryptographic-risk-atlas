@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { jsonBytes } from '../cli-files.mjs';
+import { assertPublicSnapshot } from '../export-public.mjs';
 import { referenceNotes } from './reference-copy.mjs';
-import { edition, selection } from './reference-edition.mjs';
+import { edition } from './reference-edition.mjs';
 import { relatedAssessments } from './related-assessments.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -15,19 +16,26 @@ function publishedFacts(catalog, bytes, edition) {
     throw Error('Review the Atlas and catalogue edition before publication');
   }
   const atlas = JSON.parse(bytes);
+  assertPublicSnapshot(atlas);
   const indexed = Object.hasOwn(catalog, 'factValuations');
   if (indexed && (!catalog.factValuations || typeof catalog.factValuations !== 'object' || Array.isArray(catalog.factValuations))) {
     throw Error('Invalid fact valuation index');
   }
   const entities = new Map(atlas.entities.map(e => [e.id, e]));
   const cases = new Map([...atlas.decisions, ...atlas.projections].map(a => [a.id, a]));
+  const owners = Map.groupBy([...cases.values()], a => a.scope.entity);
   const sources = new Map(atlas.evidence.map(s => [s.id, s]));
   const facts = new Map(atlas.entities.flatMap(e => e.facts.map(f => [f.id, f.valuation ?? null])));
   const valuations = Object.create(null);
   const checked = new Set();
   for (const item of Object.values(catalog.items)) {
+    const expected = owners.get(item.id) ?? [];
+    if (item.assessments.length !== expected.length || new Set(item.assessments.map(a => a.id)).size !== expected.length) {
+      throw Error('Incomplete Atlas assessments: ' + item.id);
+    }
     for (const a of item.assessments) {
-      if (item.id !== item.entityId || !entities.get(item.id)?.review?.reviewed_at ||
+      if (a.scope.entity !== item.id || item.id !== item.entityId || !entities.get(item.id)?.review?.reviewed_at ||
+          item.specificationStatus !== entities.get(item.id).specification_status ||
           !isDeepStrictEqual(a, cases.get(a.id))) throw Error('Atlas case mismatch: ' + a.id);
       for (const { fact, source } of a.citations) {
         if (!checked.has(source)) {
@@ -49,43 +57,53 @@ function publishedFacts(catalog, bytes, edition) {
   if (indexed && Object.keys(catalog.factValuations).length !== Object.keys(valuations).length) {
     throw Error('Unexpected citation valuation');
   }
-  return { valuations, sources };
+  return { valuations, sources, cases, entities };
 }
 
-// Editorial limits on showing an existing verdict. Never assign a verdict here.
-// The allowlist is necessary even if all of the exclusion checks pass.
-function eligibleForDisplay(item, a, tags, sources) {
-  return ['weak', 'quantum-vulnerable', 'quantum-safe'].includes(a.status) &&
-    item.specificationStatus !== 'draft' && !a.decision && !a.adjudication &&
-    a.scope.entity === item.id && !!a.scope.property && !!a.scope.use && !!a.reason?.trim() &&
-    tags.length > 0 && tags.every(t => t === null) &&
-    a.citations.every(c => sources.get(c.source).specification_status !== 'draft');
+// Apply one policy to an already validated public release. A mapping or an
+// estimate changes the attribution, never the grade or its scope.
+const criteria = {
+  weak: ['R16-A', 'R16-B'],
+  'quantum-vulnerable': ['M-QV-001'],
+  'quantum-safe': ['M-QS-001'],
+};
+
+function disclosure(item, a, tags, { sources, cases, entities }) {
+  const base = a.decision ? cases.get(a.decision) : a;
+  if (!a.scope.property || !a.scope.use || !a.reason?.trim() || !tags.length ||
+      !tags.every(tag => [null, 'project-inference', 'source-estimate'].includes(tag))) {
+    throw Error('Missing assessment context: ' + a.id);
+  }
+  if (a.status === 'to-confirm') return { tier: 'open', status: a.status };
+  if (!a.criteria?.length || !a.criteria.every(id => criteria[a.status]?.includes(id))) {
+    throw Error('Unsupported assessment criterion: ' + a.id);
+  }
+  if (item.specificationStatus === 'draft' || entities.get(base.scope.entity).specification_status === 'draft' ||
+      a.citations.some(c => sources.get(c.source).specification_status === 'draft')) {
+    return { tier: 'context', status: 'draft' };
+  }
+  if (a.adjudication || base.adjudication) return { tier: 'context', status: 'adjudicated' };
+  const qualified = a.decision || tags.some(Boolean);
+  return { tier: qualified ? 'scoped' : 'direct', status: a.status };
 }
 
-// The website uses the checked-in edition and its explicit case list. A new
-// edition can be tested against both complete inputs before the change ships.
-export function referencePlan(catalog, publicBytes, release = { edition, selection }) {
-  const { valuations, sources } = publishedFacts(catalog, publicBytes, release.edition);
+// Older catalogues get valuation metadata and navigation from their own edition.
+export function referencePlan(catalog, publicBytes, release = edition) {
+  const published = publishedFacts(catalog, publicBytes, release);
   const notes = referenceNotes(catalog, { earlierEdition: !catalog.factValuations });
-  const selected = new Set(release.selection);
-  if (selected.size !== release.selection.length) throw Error('Duplicate reference selection');
   const rows = {};
   const links = {};
   for (const item of Object.values(catalog.items)) {
     item.assessments.forEach((a, index) => {
       const key = item.id + ':' + (index + 1);
-      const tags = a.citations.map(ref => valuations[ref.fact]);
-      const featured = selected.delete(a.id);
-      if (featured && !eligibleForDisplay(item, a, tags, sources)) {
-        throw Error('Revisit the selected assessment: ' + a.id);
-      }
+      const tags = a.citations.map(ref => published.valuations[ref.fact]);
+      const level = disclosure(item, a, tags, published);
       const note = notes[key] || {};
-      const status = featured || a.status === 'to-confirm' ? a.status : 'atlas-only';
       rows[key] = {
-        status,
+        ...level,
         tags,
         ...(note.boundary && { boundary: note.boundary }),
-        ...(status !== 'atlas-only' && note.reason && { reason: note.reason }),
+        ...(level.tier !== 'context' && note.reason && { reason: note.reason }),
       };
     });
     // An earlier edition lacks these navigation hints. Resolve them strictly
@@ -99,6 +117,5 @@ export function referencePlan(catalog, publicBytes, release = { edition, selecti
       });
     }
   }
-  if (selected.size) throw Error('Missing selected assessments: ' + [...selected].join(', '));
-  return { edition: release.edition, rows, links };
+  return { edition: release, rows, links };
 }

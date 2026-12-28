@@ -66,22 +66,26 @@ const bytes = readFileSync('published/public.json')
 const view = buildReferenceView(catalog, bytes)
 ```
 
-[The edition](../scripts/banking/reference-edition.mjs) binds both digests, a methodology commit and an explicit set of assessment IDs. [The publication check](../scripts/banking/reference-policy.mjs) compares every assessment, including scope and citations, with the decisions and projections in the public file. It verifies review metadata and resolves citation valuations from that same file, including for editions without an index. A changed edition or an ineligible selection stops the build.
+[The edition](../scripts/banking/reference-edition.mjs) pins the public snapshot, catalogue digest and repository commit. [The publication check](../scripts/banking/reference-policy.mjs) validates the Atlas schema and revision, rebuilds its derived views and reverse index, and checks every catalogue case and cited source against that release. Older catalogues obtain the missing valuation index from the same snapshot. A mismatch, unknown criterion, incomplete case set or invalid source stops the build.
 
-The selection controls disclosure only. It does not change a database verdict, imply a new expert review or confer an endorsement from a cited publisher. This edition excludes draft specifications, projections, adjudicated cases, source estimates and project inferences from direct rating display. Passing those filters alone never selects a case.
+### Automatic website disclosure
 
-| Website case status | Show with the scope |
-|---|---|
-| `weak`, `quantum-vulnerable`, `quantum-safe` | The selected Atlas rating. Keep the rationale and citations in an expandable section. |
-| `atlas-only` | The Atlas holds a rating. Link to the assessment owner's public record. Do not include the rating or rationale in the website view, aggregates or download. |
-| `to-confirm` | Evidence gap. Keep the open question, evidence needed and sources. No rating has been assigned. |
+A release is the unit of approval. There is no list of approved case IDs. Apply the following rules in order to the verified assessment owner. The [review receipt](reviews/reference-disclosure.md) describes the first use of this policy and is never an input.
 
-- Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before the reader expands evidence. Preserve false values, comparisons and the assessment owner on curve rows. If a short summary cannot show the conditions, link to the scoped use. Keep every scenario accessible.
-- Preserve attribution through `citations[].valuation`. Related records, parameter sets, library mappings and protocol components never supply an overall rating. An entry without assessments remains a navigation or unassessed entry.
-- In this view, `outcomes` is recomputed from the projected cases. The view-only state `atlas-only` indicates one or more external ratings and no inline rating. An item can also have open questions. Count records by case, never by colour or repeated curve application.
-- Use the same view for the page, offline file and `reference-data.json` download. Case keys are local to that snapshot. Keep stable case IDs, internal rules and binding paths in the database. Link to the [open Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and its entity records. Use `view.edition.commit` for the methodology link.
-- For live loading, compile `referencePlan(catalog, bytes)` once at build time. Check the fetched catalogue bytes against `plan.edition.catalog` and the public Atlas digest against `plan.edition.snapshot` before calling `referenceView(catalog, plan)`. Fail closed on a mismatch and offer the Atlas link. The offline edition identifies its snapshot explicitly.
-- For a new edition, verify the published pair, review the exact case selection and scope notes, update the pinned digests and commit together, and check the resulting view against the public entity pages. The database remains the source for querying all assessments.
+| Tier | Decision rule | Display |
+|---|---|---|
+| `open` | The Atlas has recorded `to-confirm`, even for a draft or mapping. | **Evidence gap**. Keep the question, missing evidence and citations. |
+| `context` | A rated use depends on a draft entity or a draft citation, or needs a documented adjudication. | **Draft specification** or **Context required**. Use a hollow mark. Keep the scope, attribution and direct link to the owner's assessment. Withhold the grade and rationale from the website model, aggregates and download. |
+| `scoped` | A permitted projection, project inference or source estimate supports the rating. | Show the existing rating, applicable conditions and all relevant attributions. A mapping and both valuation tags can coexist. |
+| `direct` | The remaining validated ratings. | Show the existing rating with its property and applicable conditions. No endorsement by the publisher is implied. |
+
+Both rated tiers use the same palette. `weak` means **Classical weakness**, `quantum-vulnerable` means **Quantum exposure** and `quantum-safe` means **Meets PQ criteria** under the Atlas methodology for that property. A positive result does not certify a deployment. Count case IDs once across the dataset. A repeated use of one case on the curve matrix is another view of that case. The `context` state for an entry without an inline rating can coexist with evidence gaps on its individual cases.
+
+- Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before expanding evidence. Preserve false values, units, comparisons and the selected curve member. Optional copy cannot grant eligibility. Where a summary cannot show the conditions, link to the scoped case.
+- Keep the detailed rationale, citation locators and attribution in the expandable section. Preserve `mapped` and all `citations[].valuation` tags. A library mapping, protocol component or family link carries no standalone grade.
+- Use the same projected view for the page, offline file and `reference-data.json` download. Keep stable decision IDs, rule numbers and binding paths in the database. Link to the [public Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and the assessment owner's record. Use `view.edition.commit` for methodology links.
+- Compile `referencePlan(catalog, bytes)` once. Check the live catalogue bytes against `plan.edition.catalog` and the published Atlas digest against `plan.edition.snapshot` before using `referenceView(catalog, plan)`. Fail closed on mismatch and offer the Atlas link. The offline edition identifies its snapshot explicitly.
+- For a new release, [trace authority changes](AUTHORITY-SYNC.md), review the changed scopes and attributions, verify both public files and their entity pages, then update the edition pin atomically. Automatic disclosure never creates or revises a grade.
 
 ### Links to assessed uses
 

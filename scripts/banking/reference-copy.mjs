@@ -68,7 +68,7 @@ limit('This excludes tag forgery, truncated tags and password-derived keys.', [
   'hmac-sha384-384-key-search-decision',
   'hmac-sha512-512-key-search-decision',
 ]);
-limit('This judgment excludes application traffic and other key shares.', [
+limit('The group estimates describe different measures and do not directly rate the derived traffic secret. Application traffic and other key shares are excluded.', [
   'hkdf-tls13-ffdhe-handshake-decision',
 ]);
 limit('This does not establish password recovery or unique key identification.', [
@@ -411,6 +411,8 @@ limit('Key length alone cannot establish this confidentiality guarantee.', [
 // bound, its comparator or the distinction between a source and project policy.
 function publicReason(reason, boundary) {
   const text = reason
+    .replace(/NIST’s assessment covers the pure (ML-DSA-\d+) signature on the JWS signature input\./,
+      'The Atlas applies the NIST assessment of pure $1 to the signature method specified in RFC 9964.')
     .replace('The reviewed classical strength bound (112 bits) does not meet R16-A (< 112 bits).',
       'The reviewed 112-bit bound is at the project’s classical strength threshold.')
     .replace(/The reviewed classical strength bound \(([^)]+)\) meets R16-A \(< 112 bits\)\./g,
@@ -424,6 +426,41 @@ function publicReason(reason, boundary) {
   return repeated ? text.slice(0, -repeated.length).trimEnd() : text;
 }
 
+// Repeated protocol constraints come from the cited scope, never from a
+// display allowlist. Missing observations must not be read as protocol defaults.
+function protocolContext(a) {
+  const { protocol, when = {}, use, property } = a.scope;
+  if (a.scope.entity === 'md2' && use === 'hashing') {
+    return 'This estimate covers the full MD2 function, including its checksum. It does not assess a MAC.';
+  }
+  if (a.scope.entity === 'pbes1' && property === 'confidentiality') {
+    return 'This bound applies to PBES1 encryption with DES or RC2. Password recovery is a separate question.';
+  }
+  if (protocol === 'JWS' && use === 'digital-signature' && when.observed_modulus_length) {
+    return when.observed_modulus_length.lt === 2048
+      ? 'A signing key this short falls below the 2048-bit minimum in RFC 7518. The algorithm name alone does not establish key size.'
+      : 'Confirm the signing key size separately from the JWS algorithm identifier.';
+  }
+  if (protocol === 'JWS' && when.signature_interface === 'pure-direct' && when.signature_scheme?.startsWith('ML-DSA-')) {
+    const reduced = when.signature_scheme === 'ML-DSA-44'
+      ? ' For an approved generator with at least 128 but less than 192 bits of strength, the applicable category is 1.' : '';
+    return 'RFC 9964 requires an empty signing context.' + reduced;
+  }
+  if (protocol === 'AWS Payment Cryptography' && when.key_role === 'KDH signing certificate') {
+    return 'Only the exporting host’s signing key is assessed. The recipient certificate and the overall transfer have separate scopes.';
+  }
+  if (protocol === 'TLS 1.2' && use === 'tls-rsa-key-transport' && when.static_rsa_key_transport_negotiated) {
+    return 'This requires a full static RSA handshake. A suite offer or an RSA signature alone is insufficient.';
+  }
+  if (property === 'approved-symmetric-primitive-strength' && when.approval_scope) {
+    return 'Verify approval and assessed strength for the actual operating conditions. The mechanism name alone establishes neither.';
+  }
+  if (a.decision && a.scope.entity.startsWith('x509-') && property === 'signature-authenticity') {
+    return 'Use the issuer’s signing key, separately from the subject public key.';
+  }
+  return '';
+}
+
 export function referenceNotes(catalog, { earlierEdition = false } = {}) {
   const notes = {};
   const unbound = new Set(boundaries.keys());
@@ -432,9 +469,10 @@ export function referenceNotes(catalog, { earlierEdition = false } = {}) {
       const boundary = boundaries.get(a.id);
       if (boundary) unbound.delete(a.id);
       const reason = publicReason(a.reason, boundary);
-      if (boundary || reason !== a.reason) {
+      const limit = [protocolContext(a), boundary?.text].filter(Boolean).join(' ');
+      if (limit || reason !== a.reason) {
         notes[item.id + ':' + (index + 1)] = {
-          ...(boundary && { boundary: boundary.text }),
+          ...(limit && { boundary: limit }),
           ...(reason !== a.reason && { reason }),
         };
       }
