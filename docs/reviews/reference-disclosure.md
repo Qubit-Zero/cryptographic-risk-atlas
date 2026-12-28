@@ -1,0 +1,54 @@
+# Reference Data disclosure review
+
+These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. Neither comparison supplies a list of approved cases.
+
+## Algorithm update on 2026-12-28
+
+The [edition pin](../../scripts/banking/reference-edition.mjs) identifies the source revision used to generate the following pair.
+
+| Input | Identifier |
+|---|---|
+| Atlas | `6890a9812ee21704453e5850fa2ee2c759afd1f6613e7a81e3fbba3421f08381` |
+| Banking catalogue | `4539df19f56294653de5b6c53e554d0aea8b50e3931282d1dbb85d69264ef493` |
+| Source commit | `38dd369cadd718d3d8e593f52064518a6252a13e41c68574a4c7a74ca862fdf2` |
+| Methodology | 0.3.2 |
+
+The comparison retained the same 333 entries and all 368 previous assessment records. The [algorithm scope review](banking-algorithm-scopes.md) covers 16 additional cases on 11 entries. All 16 identify the project inference and retain the conditions for the named key. No grade applies to the whole mode, protocol or deployment. The source check on 2026-12-28 found seven pending document reviews. None shares a direct citation with these additions. Those reviews remain open.
+
+The 384 distinct cases include 103 direct ratings, 167 qualified ratings, 83 evidence gaps and 31 cases reserved for the Atlas (30 draft-dependent cases and one requiring adjudication context). The 107 algorithm entries account for 144 of those cases, with 112 displayed ratings, 31 evidence gaps and one HKDF case requiring context. This is a comparison of existing records and presentation by Codex. It does not confer an independent specialist endorsement.
+
+## Initial disclosure review on 2026-12-28
+
+| Input | Identifier |
+|---|---|
+| Published Atlas | `9a29d2028c3175555a1df0ac01110085af31c15d326f7a192006a7a3103659eb` |
+| Published banking catalogue | `8a4cec36eb30c4d37b55b0106f115ee7ba59e638d65e09f45fcf00eb241b8c87` |
+| Source commit | `643c0e34d9fb55a683dcf9040a88909c925f707740d442e8b31dc3a5a62a5c68` |
+| Methodology | 0.3.2 |
+
+### Scope and checks
+
+The review covered all 151 previously withheld cases now shown with qualifications, across 96 owners. It checked 526 fact-to-source references, 149 distinct facts and 112 evidence records across 72 document URLs. Each case was checked for its operation, property, threat where present, observed parameters, limitations, historical context and attribution. All 36 projected cases were checked against their base decisions and 18 distinct binding edges. Case status and the underlying database remain unchanged.
+
+| Primary reason for qualification | Cases | Disclosure constraint |
+|---|---:|---|
+| A binding specializes another decision | 36 | Keep the parameters and operation that make the mapping applicable. |
+| A project inference supports the conclusion | 98 | Attribute the inference to the project and distinguish it from a source statement. |
+| A source estimate supports the conclusion | 17 | Preserve the assumption or bounds of the estimate. |
+
+Each case is counted once in that order. A case can use several forms of evidence. The review ledger preserves each citation separately. Under the recorded conditions, 53 cases are labelled “Classically weak”, 68 “Quantum-vulnerable” and 30 “Quantum-safe”.
+
+The source checks covered 88 publication records with passage anchors, 17 registry records covering 47 assigned rows, three historical study records and two versioned implementation references. Two additional research references, [quant-ph/0301141](https://arxiv.org/abs/quant-ph/0301141) and [quant-ph/9508027](https://arxiv.org/abs/quant-ph/9508027), were checked at abstract and metadata level. Seven cases use withdrawn or superseded material to identify historical configurations or definitions. Those citations do not imply present approval.
+
+### Boundaries that affect the interface
+
+- [RFC 7518, sections 3.3 and 3.5](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.3) specifies the RSA signing key minimum. A shorter observed key is an out-of-profile deployment. A JWS identifier alone cannot supply its length.
+- [RFC 9846, section 4.3.3](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.3.3) distinguishes certificate signatures from handshake signatures. Where a certificate signature is assessed, the relevant signing key is the issuer's.
+- [RFC 9964, section 5](https://www.rfc-editor.org/rfc/rfc9964.html#section-5) and [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final) have distinct scopes. Retain the JOSE context requirement and parameter set. A parameter category alone cannot establish deployment security. The NIST potential update concerning repetitions in Table 1 was reviewed separately from the cited parameter categories and randomness requirements.
+- For a library expose identifiers and their targets. For a curve retain the assessed use and owner. A reference to another object cannot confer a rating on a library, a whole curve or a protocol.
+
+### Reconciliation
+
+The catalogue contains 333 entries and 368 distinct owned cases. The website presents 103 direct and 151 qualified outcomes, 83 open cases, 30 draft-dependent cases and one case requiring adjudication context. The last two groups retain an Atlas assessment link without a website grade. Repeated curve references do not increase those counts. The development catalogue has additional records outside this edition.
+
+This was a Codex review of scope, citation provenance and faithful presentation. It provides no independent expert sign-off or experimental replication. The separate case ledger and [source monitoring design](../AUTHORITY-SYNC.md) record the review limits and the process for rechecking later changes.

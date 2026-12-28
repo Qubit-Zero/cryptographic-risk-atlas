@@ -33,6 +33,68 @@ const rows = selected.components.map(link => ({
 - `sources` is a dictionary. Use item and component `sourceIds` and assessment `citations[].source` for links. `definitionFact`, `factIds`, `basis`, `path` and binding IDs are provenance handles into the pinned full snapshot. They are not links to additional catalogue items. Supplemental references have their own URLs and locators. An unversioned registry includes `versionKind: "review-date"`, its `reviewedAt` timestamp and a human-readable review label in `version`. Do not treat that date as the registry revision.
 - The file includes only permitted records and selected fields. Keep search, counts, deep links and recommendations within the file. Reject unknown IDs. Do not enrich the view from arbitrary records in the general Atlas. Source websites are outside the scope of the filter.
 
+### How to attribute an assessment
+
+The additive `factValuations` index preserves the reviewed `valuation` of every fact in an assessment's `basis` or `binding_basis`. Look up each `citations[].fact` in that index. A single assessment can cite different kinds of facts, even from the same publication. The assessment and its status remain project decisions.
+
+| Value | Meaning |
+| --- | --- |
+| `project-inference` | The project inferred this fact from the cited material. |
+| `source-estimate` | The estimate comes from the cited source. This does not attribute the project's rating to the publisher. |
+| `null` | The reviewed fact has no valuation tag. No other attribution follows. |
+
+```js
+const a = catalog.items['tls-mlkem1024'].assessments[0]
+const tags = a.citations.map(c => catalog.factValuations?.[c.fact])
+const includesInference = tags.includes(undefined) ? null : tags.includes('project-inference')
+```
+
+Older files can lack the entire index. Treat missing metadata as unknown. Never substitute a publisher endorsement. For a curve, related use or library mapping, follow the assessment owner's ID and use that assessment's citations. Leave reference-only entries unrated. An inference tag on a `to-confirm` record does not resolve the question.
+
+Keep the assessed property, material conditions, exclusions and status together. Readers can expand the explanation and source locators. Keep decision IDs, internal rules and binding paths in the database. The index does not change the underlying public snapshot or its digest.
+
+### Website details and downloads
+
+The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). Keep the database export intact. Build the website from the matching **published** pair of files. A local draft and a public snapshot must never be combined.
+
+```js
+import { readFileSync } from 'node:fs'
+import { buildReferenceView } from '../scripts/banking/reference-view.mjs'
+
+const catalog = JSON.parse(readFileSync('published/banking-catalog.json'))
+const bytes = readFileSync('published/public.json')
+const view = buildReferenceView(catalog, bytes)
+```
+
+[The edition](../scripts/banking/reference-edition.mjs) pins the public snapshot, catalogue digest and repository commit. [The publication check](../scripts/banking/reference-policy.mjs) validates the Atlas schema and revision, rebuilds its derived views and reverse index, and checks every catalogue case and cited source against that release. Older catalogues obtain the missing valuation index from the same snapshot. A mismatch, unknown criterion, incomplete case set or invalid source stops the build.
+
+### Automatic website disclosure
+
+A release is the unit of approval. There is no list of approved case IDs. Apply the following rules in order to the verified assessment owner. The [review receipt](reviews/reference-disclosure.md) describes the first use of this policy and is never an input.
+
+| Tier | Decision rule | Display |
+|---|---|---|
+| `open` | The Atlas has recorded `to-confirm`, even for a draft or mapping. | **Evidence gap**. Keep the question, missing evidence and citations. |
+| `context` | A rated use depends on a draft entity or a draft citation, or needs a documented adjudication. | **Draft specification** or **Context required**. Use a hollow mark. Keep the scope, attribution and direct link to the owner's assessment. Withhold the grade and rationale from the website model, aggregates and download. |
+| `scoped` | A permitted projection, project inference or source estimate supports the rating. | Show the existing rating, applicable conditions and all relevant attributions. A mapping and both valuation tags can coexist. |
+| `direct` | The remaining validated ratings. | Show the existing rating with its property and applicable conditions. No endorsement by the publisher is implied. |
+
+Both rated tiers use the same palette. `weak` means **Classically weak**, `quantum-vulnerable` means **Quantum-vulnerable** and `quantum-safe` means **Quantum-safe** under the Atlas methodology for that property. A positive result does not certify a deployment. Count case IDs once across the dataset. A repeated use of one case on the curve matrix is another view of that case. The `context` state for an entry without an inline rating can coexist with evidence gaps on its individual cases.
+
+- Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before expanding evidence. Preserve false values, units, comparisons and the selected curve member. Optional copy cannot grant eligibility. Where a summary cannot show the conditions, link to the scoped case.
+- Keep the detailed rationale, citation locators and attribution in the expandable section. Preserve `mapped` and all `citations[].valuation` tags. A library mapping, protocol component or family link carries no standalone grade.
+- Use the same projected view for the page, offline file and `reference-data.json` download. Keep stable decision IDs, rule numbers and binding paths in the database. Link to the [public Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and the assessment owner's record. Use `view.edition.commit` for methodology links.
+- Compile `referencePlan(catalog, bytes)` once. Check the live catalogue bytes against `plan.edition.catalog` and the published Atlas digest against `plan.edition.snapshot` before using `referenceView(catalog, plan)`. Fail closed on mismatch and offer the Atlas link. The offline edition identifies its snapshot explicitly.
+- For a new release, [trace authority changes](AUTHORITY-SYNC.md), review the changed scopes and attributions, verify both public files and their entity pages, then update the edition pin atomically. Automatic disclosure never creates or revises a grade.
+
+### Links to assessed uses
+
+Algorithms with or without direct assessments can have `relatedAssessments`. Each row links to `items[subject].assessments` by `assessmentId`. Show that record's own subject, property, conditions, and sources. The optional `via` identifies the intermediate algorithm variant. For example, AES-GCM can lead through AES-256-GCM to a TLS record about direct key search. This says nothing about the security of GCM as a whole.
+
+These are navigation links. Never copy the target rating to the current algorithm, count the links as new assessments, or infer a deployment. A missing list means no curated links were supplied. The [link builder](../scripts/banking/related-assessments.mjs) can derive the same links from earlier exports containing the corresponding records.
+
+For AES-KW and AES-KWP, an ASN.1 OID can carry `declared.wrappingKeyBits`. Select the corresponding assessment by `scope.when.secret_key_length`. The identifier alone cannot establish an independent uniform key. The length refers to the wrapping key. For XTS, match the individual AES key size and the variant. For HMAC, keep key origin, length and tag requirements visible. See the [algorithm review](reviews/banking-algorithm-scopes.md).
+
 ## Search and selection
 
 The optional [browser search helper](../scripts/banking/search.mjs) accepts the JSON and a query. Results contain the item and the matching field. An exact match has score 0. A short product query such as Go or JCA opens the library or interface. Implementation labels put the algorithm or method first and keep the library accessible. Present all candidates when an unqualified name such as Ed25519 has more than one meaning.
@@ -120,6 +182,8 @@ In TR-34, distinguish the sender signature from recipient transport. Use `scope.
 
 ## Assessment display
 
+The following states describe the full machine export. Apply the [website disclosure policy](#website-details-and-downloads) when preparing public summaries and downloads.
+
 | assessmentState | Meaning |
 |---|---|
 | navigation | A profile, library, interface or reference entry with no independent rating |
@@ -127,7 +191,7 @@ In TR-34, distinguish the sender signature from recipient transport. Use `scope.
 | open | Only to-confirm questions |
 | scoped | At least one outcome within a particular scope. Other questions may remain open |
 
-Separate the three risk colours from review coverage. Label `navigation` as “Reference only”. On a protocol entity, show the optional `assessmentNote` to explain which specific operation to inspect. A profile without an entity uses its summary and links. Label `open` as “Evidence gap” and `unassessed` as “No review”. Older catalogues can lack these notes. Never interpret a missing record as evidence for any outcome.
+Separate the three risk colours from review coverage. Use a descriptive family, mode, key-size or technology heading for algorithm navigation. Other navigation entries can use “Reference only”. On a protocol entity, show the optional `assessmentNote` to explain which specific operation to inspect. A profile without an entity uses its summary and links. Label `open` as “Evidence gap”. For `unassessed`, show the related use if available, otherwise explain which configuration needs review. Older catalogues can lack these notes. Never interpret a missing record as evidence for any outcome.
 
 `outcomes` lists distinct statuses for the item. Show separate results when they differ. Never rank a parent by its children. Preserve the complete `assessments[].scope`, including protocol, use, property, threat, when, conditions and exceptions where present. A projection has a `decision` and `path`. A to-confirm record carries its question and missing evidence. Keep it visible even if the item also has a rating. No customer observations have been evaluated.
 

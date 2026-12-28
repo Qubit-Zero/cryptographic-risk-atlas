@@ -9,10 +9,29 @@ import { browseTerms, certificateCombinations, displayName, exchangeSummary, fie
 import { scenarioTitles } from '../site/assessments.mjs';
 import { paymentGuide } from './payments.mjs';
 import { curveApplications } from './curve-applications.mjs';
+import { relatedAssessments } from './related-assessments.mjs';
 import { profiles, references, relationships } from './relationships.mjs';
 
 // These entries identify a format, family or profile without selecting a single operation.
 // Keep their entity and references. This is navigation guidance, never a risk decision.
+const algorithmReferences = {
+  aes: 'Choose the AES key size to see its assessment.',
+  'aes-gcm': 'Choose a key size and check the protocol that uses it.',
+  'ml-kem': 'Select a parameter set for key establishment.',
+  'ml-dsa': 'Select a parameter set for signing.',
+  'slh-dsa': 'Select a parameter set for signing.',
+  rsa: 'Check the scheme, key size and operation separately.',
+  'rsa-2048': 'A modulus length does not identify the padding or key use.',
+  dh: 'Look up the negotiated group and protocol.',
+  ecdh: 'Look up the curve and the negotiated key agreement.',
+  'bls-signatures': 'Identify the signature suite and version before selecting a curve.',
+  'zero-knowledge': 'Choose a proof system or component to inspect its specific use.',
+  poseidon: 'Identify the field, parameter set and hash function use.',
+  plonk: 'Check the implementation, commitment scheme and parameters.',
+  'zk-stark': 'Check the proof system parameters and whether zero knowledge is enabled.',
+  bulletproofs: 'Identify the statement, commitment and range used by the implementation.',
+};
+
 const protocolReferences = {
   'mtls': 'Check each endpoint’s certificate signature and the negotiated key exchange separately.',
   'dpop': 'Identify the proof signature and key. Token binding and proof replay checks have different requirements.',
@@ -181,6 +200,31 @@ function navigation() {
   ];
 }
 
+// Keep decisions and projections identical to public.json. Valuation belongs to
+// a fact, including any binding fact, never to a publisher or a whole entity.
+function assessmentFacts(items) {
+  const ids = new Set();
+  for (const item of Object.values(items)) for (const a of item.assessments) {
+    const basis = new Set([...a.basis, ...(a.binding_basis ?? [])]);
+    const cited = new Set(a.citations.map(c => c.fact));
+    if (!isDeepStrictEqual(basis, cited)) throw Error('Mismatched citation facts for ' + a.id);
+    for (const id of basis) ids.add(id);
+  }
+  return ids;
+}
+
+function validateValuations({ items, factValuations }) {
+  const ids = assessmentFacts(items);
+  if (!factValuations || Array.isArray(factValuations) || Object.keys(factValuations).length !== ids.size) {
+    throw Error('Invalid fact valuation index');
+  }
+  for (const id of ids) {
+    if (!Object.hasOwn(factValuations, id) || ![null, 'project-inference', 'source-estimate'].includes(factValuations[id])) {
+      throw Error('Invalid fact valuation for ' + id);
+    }
+  }
+}
+
 // This guard covers serialized keys, aliases, scopes, URLs, search terms and evidence.
 // It supplements the positive selection above. Never redact a claim in place.
 const excluded = /bitcoin|ethereum|solana|web[ -]?3|blockchain|cryptocurrenc|crypto[ -]?asset|taproot|xrpl?|ripple|keccak-256|smart[ -]?contract|sepolia|satoshi|coinbase|\b(?:btc|eth|defi|nft|evm|erc[- ]?\d+|eip[- ]?\d+|bip[- ]?\d+|hash160|alt[_-]?bn128)\b/i;
@@ -245,9 +289,25 @@ export function validateCatalog(catalog) {
         throw Error('Invalid protocol assessment scope ' + item.id);
       }
     }
+    if (item.dimension === 'algorithms') {
+      const note = algorithmReferences[item.id];
+      const state = note ? 'navigation' : !item.assessments.length ? 'unassessed'
+        : item.assessments.every(a => a.status === 'to-confirm') ? 'open' : 'scoped';
+      if (item.assessmentState !== state || item.assessmentNote !== note || (note && item.assessments.length) ||
+          !isDeepStrictEqual(item.outcomes, unique(item.assessments.map(a => a.status))) ||
+          item.assessments.some(a => !a.scope.property ||
+            !a.scope.use || (a.status === 'to-confirm' && !(a.question && a.resolution_needed)))) {
+        throw Error('Invalid algorithm assessment scope ' + item.id);
+      }
+    }
     const expected = item.dimension === 'curves' ? applications.get(item.id) ?? [] : undefined;
+    const related = relatedAssessments(item, items);
+    if (!isDeepStrictEqual(item.relatedAssessments, related.length ? related : undefined)) {
+      throw Error('Invalid related assessment links for ' + item.id);
+    }
     if (!isDeepStrictEqual(item.curveApplications, expected)) throw Error('Invalid curve applications for ' + item.id);
   }
+  validateValuations(catalog);
 }
 
 export function buildCatalog(snapshot, digest) {
@@ -319,12 +379,14 @@ export function buildCatalog(snapshot, digest) {
       item.summary = 'RFC 9380 defines hash-to-curve suites for the G1 and G2 groups of BLS12-381.';
       item.sourceIds.push(cite('bls-curves'));
     } else {
-      const definition = e.facts.find(f => f.kind === 'definition' && f.statement)
+      const definition = e.facts.find(f => f.id === id + '-profile-inputs')
+        ?? e.facts.find(f => f.kind === 'definition' && f.statement)
         ?? e.facts.find(f => f.statement && /-(definition|settings|construction|algorithms|parameters)$/.test(f.id));
       if (definition) {
         item.summary = definition.statement.trim();
         item.definitionFact = definition.id;
         item.sourceIds.push(...factSources(definition.id));
+        if (id === 'ansi-x963-kdf') item.sourceIds.push(...factSources('ansi-kdf-definition'));
       }
     }
     const exchange = hybridExchange(e);
@@ -335,7 +397,13 @@ export function buildCatalog(snapshot, digest) {
     if (id !== 'bls12-381') {
       item.identifiers = e.identifiers.map(({ namespace, value, facts }) => {
         item.sourceIds.push(...facts.flatMap(factSources));
-        return { namespace, value, facts, fieldLabel: fieldLabel(namespace) };
+        const row = { namespace, value, facts, fieldLabel: fieldLabel(namespace) };
+        if (namespace === 'asn1.oid' && ['aes-kw', 'aes-kwp'].includes(id)) {
+          const match = resolveIdentifier(snapshot, { namespace, value });
+          if (match.entityId !== id || !match.declared.wrappingKeyBits) throw Error('Missing wrapping key size ' + value);
+          row.declared = match.declared;
+        }
+        return row;
       });
       item.assessments = cases.get(id) ?? [];
       for (const group of Map.groupBy(item.assessments, a => a.scope.use + '/' + a.scope.property).values()) {
@@ -420,6 +488,9 @@ export function buildCatalog(snapshot, digest) {
     const spellings = item.usedBy.flatMap(parent => items[parent].components
       .filter(c => c.target === item.id && c.value).flatMap(c => [c.namespace, c.value]));
     item.sourceIds = unique(item.sourceIds.length ? item.sourceIds : item.components.flatMap(c => c.sourceIds));
+    if (item.dimension === 'algorithms' && Object.hasOwn(algorithmReferences, item.id)) {
+      item.assessmentNote = algorithmReferences[item.id];
+    }
     if (item.dimension === 'protocols' && Object.hasOwn(protocolReferences, item.id)) {
       item.assessmentNote = protocolReferences[item.id];
     }
@@ -433,6 +504,8 @@ export function buildCatalog(snapshot, digest) {
   const applications = curveApplications(items);
   for (const item of Object.values(items)) {
     if (item.dimension === 'curves') item.curveApplications = applications.get(item.id) ?? [];
+    const related = relatedAssessments(item, items);
+    if (related.length) item.relatedAssessments = related;
   }
   for (const d of dimensions) {
     d.count = d.groups.reduce((n, g) => n + g.items.length, 0);
@@ -441,6 +514,10 @@ export function buildCatalog(snapshot, digest) {
     formatVersion: '1.0.0', audience: 'banking', language: 'en',
     snapshot: { sha256: digest, schema: snapshot.schema_version, ...snapshot.release },
     dimensions, items, sources,
+    factValuations: Object.fromEntries([...assessmentFacts(items)].map(id => {
+      if (!facts.has(id)) throw Error('Missing assessment fact ' + id);
+      return [id, facts.get(id).valuation ?? null];
+    })),
   };
   validateCatalog(catalog);
   return catalog;

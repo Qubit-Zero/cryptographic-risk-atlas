@@ -33,7 +33,7 @@ Follow the RS256 evidence chain from the [JOSE mapping](data/reviewed/entity/jos
 | CycloneDX families with a definite assessment | 65/98 | 66.3% |
 | NIST IR 8547 Tables 2–8 members with reviewed facts | 42/46 | 91.3% |
 
-![427 entities. Schemes 185, Configurations 52, Registry mappings 161, Composites 29. 555 evidence records · 1764 facts.](docs/assets/entities.svg) ![470 direct assessments. weak 93, quantum-vulnerable 156, quantum-safe 113, to-confirm 108. 50 projections excluded.](docs/assets/assessments.svg)
+![427 entities. Schemes 185, Configurations 52, Registry mappings 161, Composites 29. 557 evidence records · 1784 facts.](docs/assets/entities.svg) ![486 direct assessments. weak 93, quantum-vulnerable 156, quantum-safe 129, to-confirm 108. 50 projections excluded.](docs/assets/assessments.svg)
 <!-- /overview -->
 
 One reviewed member can count for a whole family. Fact coverage measures evidence for specified claims. Neither measure tells you how many scanner inputs will resolve. See [coverage definitions and gaps](docs/COVERAGE.md) and [machine-readable statistics](stats.json).
@@ -68,7 +68,7 @@ Omit `--modulus 1024` to see the conditional result. Add `--snapshot public.json
 
 [Entities](data/reviewed/entity/) separate facts backed by [source records](data/reviewed/evidence/) from assessments made under the [project methodology](METHODOLOGY.md). A component link describes a cryptographic role. For a composite such as Bitcoin, check the [guarantee under review](METHODOLOGY.md#11-assessing-a-composite), [authorization example](docs/DATA_CONTRACT.md#composite-authorization-observations) and [composite review](docs/reviews/composite-components.md).
 
-[Data contract](docs/DATA_CONTRACT.md) · [JSON Schemas](schemas/) · [Offline reader](examples/public-reader/README.md) · [Contributing](CONTRIBUTING.md) · [Release review](releases/README.md)
+[Source change checks](docs/AUTHORITY-SYNC.md) · [Data contract](docs/DATA_CONTRACT.md) · [JSON Schemas](schemas/) · [Offline reader](examples/public-reader/README.md) · [Contributing](CONTRIBUTING.md) · [Release review](releases/README.md)
 
 ## License
 
