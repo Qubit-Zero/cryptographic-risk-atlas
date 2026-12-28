@@ -9,6 +9,7 @@ import { buildDataset } from '../../scripts/export-data.mjs';
 import { publicDataset } from '../../scripts/export-public.mjs';
 import { jsonBytes, withTemporaryDirectory } from '../../scripts/cli-files.mjs';
 import { buildSite } from '../../scripts/site/build.mjs';
+import { referenceFiles } from '../../scripts/banking/reference-view.mjs';
 import { selections } from '../../scripts/site/topics.mjs';
 import { scopeLabel } from '../../scripts/site/assessments.mjs';
 import { esc } from '../../scripts/site/escape.mjs';
@@ -33,6 +34,8 @@ test('offline catalogue uses approved bytes and resolves every local link, asset
     const read = path => readFileSync(join(out, path), 'utf8');
     assert.deepEqual(readFileSync(join(out, 'public.json')), bytes);
     assert.deepEqual(readFileSync(join(out, 'banking-catalog.json')), readFileSync(join(root, 'banking-catalog.json')));
+    const published = referenceFiles(banking, bytes);
+    assert.equal(read('reference-plan.json'), published['reference-plan.json'].toString());
     assert.equal(readdirSync(join(out, 'entities')).length, snapshot.entities.length);
     const atlas = read('atlas.html');
     assert.match(atlas, /<section data-profile="tls-x25519mlkem768"\s*>/);

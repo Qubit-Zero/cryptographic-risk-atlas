@@ -55,7 +55,23 @@ Keep the assessed property, material conditions, exclusions and status together.
 
 ### Website details and downloads
 
-The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). Keep the database export intact. Build the website from the matching **published** pair of files. A local draft and a public snapshot must never be combined.
+The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). GitHub Pages publishes [the catalogue](https://tower1229.github.io/cryptographic-risk-atlas/banking-catalog.json) and [its disclosure plan](https://tower1229.github.io/cryptographic-risk-atlas/reference-plan.json) in the same deployment. The plan is generated from the approved Atlas, not maintained as another dataset. A compatible data change requires no website rebuild.
+
+Include [the browser client](../scripts/banking/reference-client.mjs) and its adjacent [adapter](../scripts/banking/reference-adapter.mjs) in your frontend. Serve the page over HTTPS and permit connections to `https://tower1229.github.io`. Load both files at runtime.
+
+```js
+import { loadReference } from './reference-client.mjs'
+
+const { view, saved, checkedAt } = await loadReference({ validate: validateDisplay })
+renderCatalogue(view)
+if (saved) showSavedEdition(view.edition.snapshot, new Date(checkedAt))
+```
+
+The optional synchronous `validate` callback must throw if a view cannot be rendered. Treat a rejected load as unavailable and offer retry and an Atlas link. The client revalidates the files in parallel, retries an inconsistent pair once and limits the network attempt to eight seconds. It stores one verified pair in the current origin's local storage if available. On failure it can reuse a reverified pair less than seven days old. Mark that result as saved, show the last successful check time and provide a retry action. Disable storage with `storage: null`. Never silently relabel a saved edition as current.
+
+Plan version 1 carries `edition`, `rows`, `links` and `viewSha256`. The browser verifies the catalogue's exact UTF-8 bytes, the snapshot identifier and the SHA-256 of the projected view serialized by JavaScript with `JSON.stringify(view)` and no newline. These checks detect partial deployments and accidental drift. Both files rely on the same trusted HTTPS publisher. The website does not parse an HTML footer or embed a release digest. Only incompatible contract changes require coordinated client changes.
+
+For offline exports, use the matching catalogue and public snapshot on the publisher side.
 
 ```js
 import { readFileSync } from 'node:fs'
@@ -84,7 +100,7 @@ Both rated tiers use the same palette. `weak` means **Classically weak**, `quant
 - Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before expanding evidence. Preserve false values, units, comparisons and the selected curve member. Optional copy cannot grant eligibility. Where a summary cannot show the conditions, link to the scoped case.
 - Keep the detailed rationale, citation locators and attribution in the expandable section. Preserve `mapped` and all `citations[].valuation` tags. A library mapping, protocol component or family link carries no standalone grade.
 - Use the same projected view for the page, offline file and `reference-data.json` download. Keep stable decision IDs, rule numbers and binding paths in the database. Link to the [public Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and the assessment owner's record. Use `view.edition.commit` for methodology links.
-- Compile `referencePlan(catalog, bytes)` once. Check the live catalogue bytes against `plan.edition.catalog` and the published Atlas digest against `plan.edition.snapshot` before using `referenceView(catalog, plan)`. Fail closed on mismatch and offer the Atlas link. The offline edition identifies its snapshot explicitly.
+- Compile `referencePlan(catalog, bytes)` on the publisher side. Check both published JSON files against the cross-platform hashes before deploying. The offline edition identifies its snapshot explicitly.
 - For a new release, [trace authority changes](AUTHORITY-SYNC.md), review the changed scopes and attributions, verify both public files and their entity pages, then update the edition pin atomically. Automatic disclosure never creates or revises a grade.
 
 ### Links to assessed uses

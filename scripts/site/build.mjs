@@ -6,6 +6,7 @@ import { isMain, jsonBytes, writeNewFile } from '../cli-files.mjs';
 import { approvedDigest } from '../candidate/approved.mjs';
 import { assertPublicSnapshot } from '../export-public.mjs';
 import { buildCatalog } from '../banking/catalog.mjs';
+import { referenceFiles } from '../banking/reference-view.mjs';
 import { pages } from './pages.mjs';
 
 export function buildSite(bytes, output) {
@@ -15,11 +16,12 @@ export function buildSite(bytes, output) {
   assertPublicSnapshot(snapshot);
   const stats = computeStats(snapshot);
   const banking = buildCatalog(snapshot, digest);
+  const reference = referenceFiles(banking, bytes);
   mkdirSync(output);
   mkdirSync(join(output, 'entities'));
   const write = (path, data) => writeNewFile(join(output, path), data);
   write('public.json', bytes);
-  write('banking-catalog.json', jsonBytes(banking));
+  for (const [path, data] of Object.entries(reference)) write(path, data);
   write('stats.json', jsonBytes(stats));
   for (const asset of ['style.css', 'browse.js', 'atlas.css', 'atlas.js', 'mark.svg', 'share.png']) write(asset, readFileSync(new URL(asset, import.meta.url)));
   for (const [path, html] of pages(snapshot, digest, stats.coverage, banking)) write(path, html);
