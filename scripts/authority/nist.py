@@ -52,6 +52,9 @@ class Landing(HTMLParser):
             self.hidden = tag
             return
         values = dict(attrs)
+        if tag == "div" and "page-social-buttons" in (values.get("class") or "").split():
+            self.hidden = tag
+            return
         key = values.get("id") or ""
         if tag == "meta" and values.get("name") == "og:url":
             self.identity = values.get("content")
@@ -68,6 +71,10 @@ class Landing(HTMLParser):
             return
         if tag == "a" and values.get("href"):
             href = values["href"].strip()
+            # Per-request email obfuscation fragments vary even within a single
+            # day. Keep the endpoint and surrounding text, including notices.
+            if re.fullmatch(r"/cdn-cgi/l/email-protection#[0-9a-fA-F]+", href):
+                href = href.split("#", 1)[0]
             if re.search(r"\.(?:xlsx|pdf)(?:$|[?#])", href, re.I) and (
                     key == "pub-local-download-link" or
                     re.search(r"potential[-_ ]?updates|errata|correction|change[-_]notice", href, re.I)):

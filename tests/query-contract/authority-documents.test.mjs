@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { observeDocument, trackerStatus } from '../../scripts/authority/documents.mjs';
+import { observeDocument } from '../../scripts/authority/documents.mjs';
 import { digest } from '../../scripts/authority/fetch.mjs';
-import { currentDrafts, errataIndex, rfcIndex, textUnits } from '../../scripts/authority/ietf.mjs';
+import { currentDrafts, draftSeries, errataIndex, rfcIndex, textUnits } from '../../scripts/authority/ietf.mjs';
 import { publication } from '../../scripts/authority/nist.mjs';
 
 const bytes = data => Buffer.from(data);
@@ -19,6 +19,10 @@ const erratum = {
   errata_type_code: 'Technical', correct_text: 'corrected passage', submit_date: '2026-02-28',
 };
 const errors = row => errataIndex(bytes(JSON.stringify(row)));
+const seriesHeader = '# Index of all Internet-Drafts\n# generated: 2026-12-27 16:00:00 PST\n';
+const row = (id, rev, state, rfc = '', next = '') =>
+  [id + '-' + rev, '-1', state, '', rfc, next, '2026-10-01', 'example', 'contact@example.test'].join('\t');
+const full = (...rows) => draftSeries(bytes(seriesHeader + rows.join('\n')), time);
 const fixtures = () => ({ index: index(entry), current: currentDrafts(bytes(current), time), errata: errors([erratum]), errors: {} });
 const getRFC = async url => reply('Request for Comments: 8910\n\n1.2. Scope\n\nDefinition.\n\nPrior requirement.', url);
 
@@ -69,36 +73,94 @@ test('draft updates are diffed against each cited version, including a change af
   const inputs = fixtures();
   inputs.index.drafts.clear();
   inputs.current.set(draft, '02');
+  inputs.series = full(row(draft, '02', 'Active'));
   const get = async url => reply(url.split('/').at(-1).slice(0, -4) + '\n\n1. First\n\ndemo body', url);
   const first = await observeDocument(job, inputs, get);
   assert.deepEqual(first.changes.map(t => t.before), ['00', '01']);
   assert.ok(first.changes.every(t => t.after === '02' && t.differences.length === 1));
   inputs.current.set(draft, '03');
+  inputs.series = full(row(draft, '03', 'Active'));
   const second = await observeDocument(job, inputs, get, first.observation);
   assert.ok(second.changes.some(t => t.path.join('.') === 'metadata.current' && t.after === '03'));
   assert.ok(second.changes.some(t => t.path[0] === 'draft'));
   assert.equal((await observeDocument(job, inputs, get, second.observation)).changes.length, 0);
 });
 
+const getDraft = async url => reply(url.split('/').at(-1).slice(0, -4) + '\n\n1. Scope\n\nDocument.', url);
+const example = { type: 'draft', id: draft, url: 'https://www.ietf.org/archive/id/' + draft, refs: [{ revision: '00' }] };
+
 test('absence from active drafts does not establish expiry or publication', async () => {
-  const job = { type: 'draft', id: draft, url: 'https://www.ietf.org/archive/id/' + draft, refs: [{ revision: '00' }] };
   const inputs = fixtures();
   inputs.current.clear();
-  const get = async url => {
-    if (url.endsWith('-00.txt')) return reply(draft + '-00\n\nSection 1\n\nBody', url);
-    if (url.endsWith('-01.txt')) throw Object.assign(Error('absent'), { status: 404 });
-    throw Error('tracker unreachable');
-  };
-  const published = await observeDocument(job, inputs, get);
+  inputs.series = full(row(draft, '02', 'RFC', '8910'));
+  const published = await observeDocument(example, inputs, getDraft);
   assert.equal(published.observation.metadata.status, 'published');
+  assert.deepEqual(published.warnings, []);
   inputs.index.drafts.clear();
-  const missing = await observeDocument(job, inputs, get);
+  const conflict = await observeDocument(example, inputs, getDraft);
+  assert.equal(conflict.warnings.length, 1);
+  assert.equal(conflict.changes.length, 0);
+  inputs.series = new Map();
+  const missing = await observeDocument(example, inputs, getDraft);
   assert.equal(missing.observation.metadata.status, 'not listed');
   assert.equal(missing.warnings.length, 1);
-  const tracker = status => trackerStatus(bytes('<title>' + draft + '-00</title><p>' + status + '</p>'), draft);
-  assert.equal(tracker('Expired Internet-Draft').status, 'expired');
-  assert.equal(tracker('Replaced by <a>draft-other-name</a>').replacement, 'draft-other-name');
-  assert.throws(() => tracker('Not found'), /Unresolved/);
+  assert.deepEqual(missing.changes, []);
+});
+
+test('full index verifies generation time and unique revisions without keeping contact fields', () => {
+  const record = row(draft, '02', 'Expired');
+  const input = seriesHeader + record;
+  assert.equal(full(record).get(draft).revision, '02');
+  assert.equal(JSON.stringify([...full(record)]).includes('@'), false);
+  assert.throws(() => full(record, record), /Duplicate/);
+  assert.throws(() => draftSeries(bytes(input), time + 49 * 3600_000), /stale/);
+  assert.throws(() => draftSeries(bytes(input), time - 2 * 3600_000), /stale/);
+  assert.throws(() => draftSeries(bytes(input.replace('PST', 'XYZ')), time), /Invalid/);
+  assert.equal(draftSeries(bytes(input.replace('PST', 'PDT')), time).size, 1);
+});
+
+test('expired, withdrawn and replaced drafts follow the exact registered revision and successor', async () => {
+  const inputs = fixtures();
+  inputs.current.clear();
+  inputs.index.drafts.clear();
+  const name = 'draft-example-new';
+  for (const state of ['Expired', 'Withdrawn by Submitter', 'Withdrawn by IETF']) {
+    inputs.series = full(row(draft, '02', state));
+    const seen = await observeDocument(example, inputs, getDraft);
+    assert.deepEqual(seen.warnings, []);
+    assert.equal(seen.observation.metadata.status.toLowerCase(), state.toLowerCase());
+    assert.equal(seen.changes[0].latest.revision, '02');
+  }
+  const old = row(draft, '02', 'Replaced', '', name);
+  inputs.series = full(old);
+  assert.equal((await observeDocument(example, inputs, getDraft)).warnings.length, 1);
+  inputs.series = full(old, row(name, '03', 'Active'));
+  const first = await observeDocument(example, inputs, getDraft);
+  assert.deepEqual(first.warnings, []);
+  assert.equal(first.changes[0].replacement, name);
+  assert.equal(Object.keys(first.observation.files).length, 2);
+  inputs.series = full(old, row(name, '04', 'Active'));
+  const next = await observeDocument(example, inputs, getDraft, first.observation);
+  assert.deepEqual(next.changes.map(t => t.path.join('.')), ['metadata.successor.revision']);
+  inputs.series.clear();
+  const absent = await observeDocument(example, inputs, getDraft, first.observation);
+  assert.equal(absent.warnings.length, 1);
+  assert.deepEqual(absent.changes, []);
+  assert.equal(absent.observation.metadata.replacement, name);
+});
+
+test('conflicting active and full indexes cannot advance an observed revision', async () => {
+  const inputs = fixtures();
+  inputs.index.drafts.clear();
+  inputs.series = full(row(draft, '01', 'Active'));
+  const seen = await observeDocument(example, inputs, getDraft);
+  assert.deepEqual(seen.warnings, []);
+  for (const record of [row(draft, '02', 'Active'), row(draft, '01', 'Expired'), row(draft, '01', 'Unknown')]) {
+    inputs.series = full(record);
+    const failure = await observeDocument(example, inputs, getDraft, seen.observation);
+    assert.equal(failure.warnings.length, 1);
+    assert.deepEqual(failure.changes, []);
+  }
 });
 
 test('NIST attachment changes are detected under a stable landing page and a lost anchor fails closed', async () => {

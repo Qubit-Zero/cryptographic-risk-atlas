@@ -16,7 +16,7 @@ export function prepare({ snapshot, catalogPath, seedPath } = {}) {
   const atlas = JSON.parse(bytes);
   assertPublicSnapshot(atlas);
   const raw = readFileSync(catalogPath || 'banking-catalog.json');
-  const edition = { snapshot: digest(bytes), catalog: digest(raw), adapter: 1 };
+  const edition = { snapshot: digest(bytes), catalog: digest(raw), adapter: 2 };
   const catalog = attachCatalog(raw, edition.snapshot);
   const jobs = inventory(atlas, catalog);
   if (!['iana', 'rfc', 'draft', 'nist'].every(k => jobs.some(t => t.type === k))) {

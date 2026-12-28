@@ -46,6 +46,23 @@ class TestNist(unittest.TestCase):
         with self.assertRaises(ValueError):
             nist.pdf(b"<html>TRY LATER</html>")
 
+    def test_volatile_email_tokens_do_not_hide_real_link_or_note_changes(self):
+        page = b"""<h1>Publication</h1><p>Contact
+        <a href="/cdn-cgi/l/email-protection#01abcd">Support</a></p>
+        <p>Notice <a href="/pubs/example#table-1">changes</a></p>"""
+        original = nist.landing(page)
+        self.assertEqual(original, nist.landing(page.replace(b"01abcd", b"9fba81")))
+        self.assertNotEqual(original, nist.landing(page.replace(b"Support", b"Updates")))
+        self.assertNotEqual(original, nist.landing(page.replace(b"table-1", b"table-2")))
+        self.assertNotEqual(original, nist.landing(page.replace(b"email-protection", b"new-endpoint")))
+
+    def test_sharing_controls_do_not_shift_publication_fields(self):
+        html = b"""<h1>Test</h1><div class="page-social-buttons"><a href="/contact">Email</a></div>
+        <p>Keep this note</p><p>Effective date 1</p>"""
+        original = nist.landing(html)
+        self.assertEqual(original, nist.landing(html.replace(b"Email", b"Share via email")))
+        self.assertNotEqual(original, nist.landing(html.replace(b"Effective date 1", b"Effective date 2")))
+
     def test_release_date_planning_note_and_cells_are_independent(self):
         page = b"""<html><head><meta name="og:url" content="https://csrc.nist.gov/pubs/example/final">
         </head><body><h1 id="pub-title">Example</h1><span id="pub-release-date">Jan</span>

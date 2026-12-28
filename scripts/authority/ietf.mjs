@@ -5,6 +5,7 @@ export const feeds = {
   index: 'https://www.rfc-editor.org/rfc-index.xml',
   errata: 'https://www.rfc-editor.org/api/v1/errata.json',
   current: 'https://www.ietf.org/id/1id-index.txt',
+  series: 'https://www.ietf.org/ietf-ftp/internet-drafts/all_id2.txt',
 };
 
 const text = buffer => new TextDecoder('utf-8', { fatal: true }).decode(buffer).replaceAll('\r', '');
@@ -50,6 +51,28 @@ export function currentDrafts(bytes, now) {
   }
   if (!active.size) throw Error('Empty draft index');
   return active;
+}
+
+// The IETF's tab-separated full index includes series omitted from the active
+// list. Retain status fields only, never the names or email addresses at the end.
+export function draftSeries(bytes, now) {
+  const input = text(bytes);
+  const stamp = input.match(/^# generated: (\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) (PST|PDT|UTC)$/m);
+  const offset = { PST: '-08:00', PDT: '-07:00', UTC: 'Z' };
+  const time = stamp && Date.parse(stamp[1] + 'T' + stamp[2] + offset[stamp[3]]);
+  if (!/^# Index of all Internet-Drafts$/m.test(input) || !time ||
+      time > now + 3600_000 || now - time > 48 * 3600_000) throw Error('Invalid or stale IETF full index');
+  const series = new Map();
+  for (const line of input.split('\n')) {
+    const [name, , status, stage, rfc, replacement, date] = line.split('\t', 7);
+    const match = name.match(/^(draft-[a-z0-9-]+)-(\d{2,})$/i);
+    if (!match) continue;
+    const id = match[1].toLowerCase();
+    if (series.has(id)) throw Error('Duplicate IETF series: ' + id);
+    series.set(id, { revision: match[2], status, stage, rfc, replacement, date });
+  }
+  if (!series.size) throw Error('Empty IETF full index');
+  return series;
 }
 
 export function errataIndex(bytes) {
@@ -104,15 +127,16 @@ export function textUnits(bytes, name) {
 export async function loadIndexes(get, now, jobs) {
   const result = { feeds: {}, errors: {} };
   const wanted = new Set(jobs.map(t => t.type));
-  const needs = { index: wanted.has('rfc') || wanted.has('draft'), errata: wanted.has('rfc'), current: wanted.has('draft') };
-  const parse = { index: rfcIndex, errata: errataIndex, current: currentDrafts };
+  const needs = { index: wanted.has('rfc') || wanted.has('draft'), errata: wanted.has('rfc'),
+    current: wanted.has('draft'), series: wanted.has('draft') };
+  const parse = { index: rfcIndex, errata: errataIndex, current: currentDrafts, series: draftSeries };
   await Promise.all(Object.entries(feeds).map(async ([key, url]) => {
     if (!needs[key]) return;
     try {
       const { bytes, ...stamp } = await get(url);
       const data = parse[key](bytes, now);
       const size = key === 'index' ? data.entries.size : data.size;
-      const minimum = { index: 9000, current: 1000, errata: 2000 };
+      const minimum = { index: 9000, current: 1000, series: 30000, errata: 2000 };
       if (size < minimum[key]) throw Error('Unexpectedly small publisher feed');
       result.feeds[key] = { ...stamp, size };
       result[key] = data;

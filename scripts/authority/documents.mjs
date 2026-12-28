@@ -1,5 +1,5 @@
 import { changedFields } from './impact.mjs';
-import { textUnits } from './ietf.mjs';
+import { feeds, textUnits } from './ietf.mjs';
 import { publication } from './nist.mjs';
 
 function fields(before, after, prefix) {
@@ -50,23 +50,48 @@ async function rfc(job, indexes, get, previous) {
   return { files, metadata, errata: indexes.errata.get(job.id) || {} };
 }
 
-export function trackerStatus(bytes, series) {
-  const html = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  const title = html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1].trim();
-  if (!title?.includes(series + '-')) throw Error('Wrong Datatracker record');
-  const flat = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const replacement = flat.match(/Replaced by\s+(draft-[a-z0-9-]+)/i)?.[1];
-  if (replacement) return { status: 'replaced', replacement };
-  if (/Expired Internet-Draft|Expired &(?:amp;)? archived/i.test(flat)) return { status: 'expired' };
-  throw Error('Unresolved Datatracker status');
+function seriesStatus(indexes, job, current, published) {
+  const row = indexes.series?.get(job.id);
+  if (!row) throw Error(indexes.errors.series || 'Missing IETF series: ' + job.id);
+  const status = new Map([
+    ['Active', 'current'], ['RFC', 'published'], ['Replaced', 'replaced'], ['Expired', 'expired'],
+    ['Withdrawn by Submitter', 'withdrawn by submitter'], ['Withdrawn by IETF', 'withdrawn by IETF'],
+  ]).get(row.status);
+  if (!status || !/^\d{4}-\d\d-\d\d$/.test(row.date) ||
+      (current ?? null) !== (status === 'current' ? row.revision : null) ||
+      (status === 'published' ? !published.includes(row.rfc) : published.length || row.rfc) ||
+      job.refs.some(ref => Number(ref.revision) > Number(row.revision))) {
+    throw Error('IETF index conflict or incomplete series: ' + job.id);
+  }
+  const fields = { status, revisionDate: row.date, stage: row.stage || null };
+  if (status === 'replaced') {
+    const next = indexes.series.get(row.replacement);
+    if (!next || row.replacement === job.id || !next.status) throw Error('Unresolved replacement: ' + job.id);
+    fields.replacement = row.replacement;
+    fields.successor = { revision: next.revision, status: next.status, date: next.date };
+  } else if (row.replacement) throw Error('Conflicting IETF replacement: ' + job.id);
+  return { fields, revision: row.revision };
 }
 
-async function draft(job, indexes, get, warnings) {
+async function draft(job, indexes, get, warnings, previous) {
   if (indexes.errors.current || indexes.errors.index) throw Error('Draft or RFC index unavailable');
   const seen = indexes.current.get(job.id), published = indexes.index.drafts.get(job.id) ?? [];
   const files = {}, known = new Set(job.refs.map(t => t.revision));
   const metadata = { current: seen ?? null, published, status: seen ? 'current' : 'not listed' };
   if (published.length) metadata.status = 'published';
+  try {
+    const series = seriesStatus(indexes, job, seen, published);
+    known.add(series.revision);
+    Object.assign(metadata, series.fields);
+  } catch (error) {
+    warnings.push({ url: feeds.series, message: error.message, missing: 'IETF series status and successor' });
+    // On a conflict recheck only known text. A missing status must not imply
+    // that a revision disappeared or that a publication was superseded.
+    if (previous?.metadata) {
+      known.add(previous.metadata.latest.revision);
+      Object.assign(metadata, previous.metadata);
+    } else Object.assign(metadata, { current: null, published: [], status: 'not listed' });
+  }
   async function read(revision) {
     const url = job.url + '-' + revision + '.txt';
     const record = await get(url);
@@ -75,28 +100,8 @@ async function draft(job, indexes, get, warnings) {
     files[url] = { url: record.url, sha256: record.sha256, type: 'draft', units };
     return { revision, expires: expires ?? null };
   }
-  if (seen) known.add(seen);
   let latest;
   for (const version of [...known].sort((a, b) => Number(a) - Number(b))) latest = await read(version);
-  if (!seen && !published.length) {
-    // The current IETF list leaves out expired and superseded series. Probe
-    // contiguous archived revisions and keep an unknown status if unavailable.
-    for (let i = 0; ; i++) {
-      if (i >= 24) throw Error('Unresolved archive head');
-      try {
-        latest = await read(String(Number(latest.revision) + 1).padStart(2, '0'));
-      } catch (error) {
-        if (error.status !== 404) throw error;
-        break;
-      }
-    }
-    const url = 'https://datatracker.ietf.org/doc/' + job.id + '/';
-    try {
-      Object.assign(metadata, trackerStatus((await get(url)).bytes, job.id));
-    } catch (error) {
-      warnings.push({ url, message: error.message, missing: 'Datatracker status and successor' });
-    }
-  }
   return { files, metadata: { ...metadata, latest } };
 }
 
@@ -104,7 +109,7 @@ function initialSignals(job, observation) {
   const changes = [];
   if (job.type === 'draft') {
     const { latest, status, published, replacement } = observation.metadata;
-    if (status !== 'current') {
+    if (status !== 'current' && status !== 'not listed') {
       changes.push({ path: ['series', 'status'], before: null, after: status, latest, published, replacement });
     }
     for (const revision of new Set(job.refs.map(ref => ref.revision))) {
@@ -131,15 +136,8 @@ function initialSignals(job, observation) {
 export async function observeDocument(job, indexes, get, previous) {
   const warnings = [];
   const result = job.type === 'rfc' ? await rfc(job, indexes, get, previous) :
-    job.type === 'draft' ? await draft(job, indexes, get, warnings) :
+    job.type === 'draft' ? await draft(job, indexes, get, warnings, previous) :
       await publication(job, get, previous);
-  // A failed status lookup must never look like removal of a successor.
-  // Text and expiry from the archive are still usable as partial observations.
-  if (warnings.length && previous?.metadata && job.type === 'draft') {
-    for (const field of ['status', 'replacement']) {
-      if (previous.metadata[field] !== undefined) result.metadata[field] = previous.metadata[field];
-    }
-  }
   const changes = previous ? documentChanges(previous, result) : initialSignals(job, result);
   if (previous && job.type === 'draft' &&
       previous.metadata.latest.revision !== result.metadata.latest.revision) {
