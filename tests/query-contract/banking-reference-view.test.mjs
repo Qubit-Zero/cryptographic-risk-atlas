@@ -68,6 +68,16 @@ test('reference data preserves every scope and citation but classifies the entir
     new Set([null, 'source-estimate', 'project-inference']));
 });
 
+test('algorithm totals count qualified ratings and keep the HKDF analysis separate', () => {
+  const uses = Object.values(display.items).filter(t => t.dimension === 'algorithms').flatMap(t => t.assessments);
+  const rated = uses.filter(a => a.tier === 'direct' || a.tier === 'scoped');
+  assert.equal(uses.length, 144);
+  assert.equal(rated.length, 112);
+  assert.equal(uses.filter(a => a.tier === 'open').length, 31);
+  assert.deepEqual(uses.filter(a => a.tier === 'context'), [get('hkdf', 1)]);
+  assert.deepEqual(rated, uses.filter(a => ['weak', 'quantum-vulnerable', 'quantum-safe'].includes(a.status)));
+});
+
 test('public JSON omits internal rules, binding identifiers and decision links even in free text', () => {
   const text = JSON.stringify(display);
   assert.equal(display.view, 'reference');
