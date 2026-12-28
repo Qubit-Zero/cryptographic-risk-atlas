@@ -17,6 +17,40 @@ const catalog = JSON.parse(file);
 const { items, dimensions } = catalog;
 const targets = id => items[id].components.map(c => c.target);
 
+test('valuations follow the exact cited facts, including bindings and unresolved questions', () => {
+  const facts = new Map(snapshot.entities.flatMap(e => e.facts.map(f => [f.id, f])));
+  const assessments = Object.values(items).flatMap(i => i.assessments);
+  const cited = new Set(assessments.flatMap(a => a.citations.map(c => c.fact)));
+  const expected = Object.fromEntries([...cited].map(id => [id, facts.get(id).valuation ?? null]));
+  assert.ok(catalog.factValuations, 'Missing assessment fact valuations');
+  assert.deepEqual(catalog.factValuations, expected);
+
+  const inferred = a => a.citations.some(c => catalog.factValuations[c.fact] === 'project-inference');
+  const marked = assessments.filter(inferred);
+  assert.equal(marked.filter(a => a.status !== 'to-confirm').length, 156);
+  assert.equal(marked.filter(a => a.status === 'to-confirm').length, 2);
+  assert.ok(inferred(items['tls-mlkem1024'].assessments[0]));
+  const mixed = items['rsa-1024-signature'].assessments.find(a => a.decision === 'rsa-short-sig-r16-a');
+  assert.ok(inferred(mixed));
+  assert.deepEqual(mixed.binding_basis.map(id => catalog.factValuations[id]), [null, 'source-estimate']);
+  assert.equal(catalog.factValuations['aes-128-key-search-resistance'], null);
+  assert.equal(inferred(items['aes-128'].assessments[0]), false);
+});
+
+test('the valuation index rejects incomplete, invalid and unrelated provenance', () => {
+  for (const mutate of [
+    c => { delete c.factValuations; },
+    c => { delete c.factValuations['tls-mlkem1024-kem-secret']; },
+    c => { c.factValuations['tls-mlkem1024-kem-secret'] = 'publisher-verdict'; },
+    c => { c.factValuations.unrelated = null; },
+    c => { c.items['tls-mlkem1024'].assessments[0].citations[0].fact = 'aes-128-key-search-resistance'; },
+  ]) {
+    const copy = structuredClone(catalog);
+    mutate(copy);
+    assert.throws(() => validateCatalog(copy), /valuation|citation/i);
+  }
+});
+
 test('related records are navigable without transferring a verdict or double counting', () => {
   const linked = Object.values(items).filter(i => i.relatedAssessments);
   assert.equal(linked.length, 20);

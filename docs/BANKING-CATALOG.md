@@ -33,6 +33,26 @@ const rows = selected.components.map(link => ({
 - `sources` is a dictionary. Use item and component `sourceIds` and assessment `citations[].source` for links. `definitionFact`, `factIds`, `basis`, `path` and binding IDs are provenance handles into the pinned full snapshot. They are not links to additional catalogue items. Supplemental references have their own URLs and locators. An unversioned registry includes `versionKind: "review-date"`, its `reviewedAt` timestamp and a human-readable review label in `version`. Do not treat that date as the registry revision.
 - The file includes only permitted records and selected fields. Keep search, counts, deep links and recommendations within the file. Reject unknown IDs. Do not enrich the view from arbitrary records in the general Atlas. Source websites are outside the scope of the filter.
 
+### How to attribute an assessment
+
+The additive `factValuations` index preserves the reviewed `valuation` of every fact in an assessment's `basis` or `binding_basis`. Look up each `citations[].fact` in that index. A single assessment can cite different kinds of facts, even from the same publication. The assessment and its status remain project decisions.
+
+| Value | Meaning |
+| --- | --- |
+| `project-inference` | The project inferred this fact from the cited material. |
+| `source-estimate` | The estimate comes from the cited source. This does not attribute the project's rating to the publisher. |
+| `null` | The reviewed fact has no valuation tag. No other attribution follows. |
+
+```js
+const a = catalog.items['tls-mlkem1024'].assessments[0]
+const tags = a.citations.map(c => catalog.factValuations?.[c.fact])
+const includesInference = tags.includes(undefined) ? null : tags.includes('project-inference')
+```
+
+Older files can lack the entire index. Treat missing metadata as unknown. Never substitute a publisher endorsement. For a curve, related use or library mapping, follow the assessment owner's ID and use that assessment's citations. Leave reference-only entries unrated. An inference tag on a `to-confirm` record does not resolve the question.
+
+Keep the assessed property, material conditions, exclusions and status together. The rationale, rule identifiers and source locators can be disclosed on demand. The index does not change the underlying public snapshot or its digest.
+
 ### Links to assessed uses
 
 Algorithms with or without direct assessments can have `relatedAssessments`. Each row links to `items[subject].assessments` by `assessmentId`. Show that record's own subject, property, conditions, and sources. The optional `via` identifies the intermediate algorithm variant. For example, AES-GCM can lead through AES-256-GCM to a TLS record about direct key search. This says nothing about the security of GCM as a whole.

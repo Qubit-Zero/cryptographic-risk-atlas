@@ -200,6 +200,31 @@ function navigation() {
   ];
 }
 
+// Keep decisions and projections identical to public.json. Valuation belongs to
+// a fact, including any binding fact, never to a publisher or a whole entity.
+function assessmentFacts(items) {
+  const ids = new Set();
+  for (const item of Object.values(items)) for (const a of item.assessments) {
+    const basis = new Set([...a.basis, ...(a.binding_basis ?? [])]);
+    const cited = new Set(a.citations.map(c => c.fact));
+    if (!isDeepStrictEqual(basis, cited)) throw Error('Mismatched citation facts for ' + a.id);
+    for (const id of basis) ids.add(id);
+  }
+  return ids;
+}
+
+function validateValuations({ items, factValuations }) {
+  const ids = assessmentFacts(items);
+  if (!factValuations || Array.isArray(factValuations) || Object.keys(factValuations).length !== ids.size) {
+    throw Error('Invalid fact valuation index');
+  }
+  for (const id of ids) {
+    if (!Object.hasOwn(factValuations, id) || ![null, 'project-inference', 'source-estimate'].includes(factValuations[id])) {
+      throw Error('Invalid fact valuation for ' + id);
+    }
+  }
+}
+
 // This guard covers serialized keys, aliases, scopes, URLs, search terms and evidence.
 // It supplements the positive selection above. Never redact a claim in place.
 const excluded = /bitcoin|ethereum|solana|web[ -]?3|blockchain|cryptocurrenc|crypto[ -]?asset|taproot|xrpl?|ripple|keccak-256|smart[ -]?contract|sepolia|satoshi|coinbase|\b(?:btc|eth|defi|nft|evm|erc[- ]?\d+|eip[- ]?\d+|bip[- ]?\d+|hash160|alt[_-]?bn128)\b/i;
@@ -282,6 +307,7 @@ export function validateCatalog(catalog) {
     }
     if (!isDeepStrictEqual(item.curveApplications, expected)) throw Error('Invalid curve applications for ' + item.id);
   }
+  validateValuations(catalog);
 }
 
 export function buildCatalog(snapshot, digest) {
@@ -488,6 +514,10 @@ export function buildCatalog(snapshot, digest) {
     formatVersion: '1.0.0', audience: 'banking', language: 'en',
     snapshot: { sha256: digest, schema: snapshot.schema_version, ...snapshot.release },
     dimensions, items, sources,
+    factValuations: Object.fromEntries([...assessmentFacts(items)].map(id => {
+      if (!facts.has(id)) throw Error('Missing assessment fact ' + id);
+      return [id, facts.get(id).valuation ?? null];
+    })),
   };
   validateCatalog(catalog);
   return catalog;
