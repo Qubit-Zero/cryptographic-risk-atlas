@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { sha256, verifyChecksums } from './candidate/verify.mjs';
 import { jsonBytes, withTemporaryDirectory, writeNewFile } from './cli-files.mjs';
 import { syncStats } from './stats/index.mjs';
+import { referenceFiles } from './banking/reference-view.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const maxBuffer = 32 * 1024 * 1024;
@@ -67,6 +68,10 @@ function checkAll(directory, digestFile) {
     'observation.json': sha256(readFileSync(baselinePath)),
     'release/migration-review.json': sha256(readFileSync(join(release, 'migration-review.json'))) };
   for (const [path, contents] of statsFiles) files[path] = sha256(contents);
+  const catalog = JSON.parse(readFileSync(join(root, 'banking-catalog.json')));
+  for (const [path, contents] of Object.entries(referenceFiles(catalog, publicBytes))) {
+    files[path] = sha256(contents);
+  }
   for (const name of readdirSync(join(release, 'rehearsals')).sort()) {
     // The rehearsal index includes paths to local inputs and outputs.
     if (name !== 'index.json') files[`release/rehearsals/${name}`] = sha256(readFileSync(join(release, 'rehearsals', name)));

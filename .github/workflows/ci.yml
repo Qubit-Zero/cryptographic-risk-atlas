@@ -48,7 +48,7 @@ jobs:
         run: |
           npm run export:public -- --output dist/public.json
           node scripts/site/build.mjs dist/public.json dist/site
-          for file in public.json stats.json; do
+          for file in public.json stats.json banking-catalog.json reference-plan.json; do
             digest=$(node -p 'require("./dist/platform-digests.json").files[process.argv[1]]' "$file")
             echo "$digest  dist/site/$file" | sha256sum --check
           done

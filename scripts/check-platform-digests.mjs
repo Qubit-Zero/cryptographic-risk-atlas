@@ -7,7 +7,8 @@ try {
   const reports = paths.map((path) => {
     const report = JSON.parse(readFileSync(path, 'utf8'));
     assert.match(report.git_commit, /^[a-f0-9]{64}$/, `Invalid Git commit in ${path}`);
-    assert.ok(['public.json', 'full.json', 'stats.json'].every((file) => Object.hasOwn(report.files, file)),
+    const required = ['public.json', 'full.json', 'stats.json', 'banking-catalog.json', 'reference-plan.json'];
+    assert.ok(required.every(file => Object.hasOwn(report.files, file)),
       `Missing core artifact digests in ${path}`);
     for (const [file, digest] of Object.entries(report.files)) {
       assert.match(digest, /^[a-f0-9]{64}$/, `Invalid SHA-256 for ${file} in ${path}`);

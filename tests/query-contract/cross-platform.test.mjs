@@ -97,9 +97,11 @@ test('Release snapshot and change queue can be written without shell redirection
 }));
 
 test('Platform digest comparison fails for a different commit or changed artifact', () => inTemp((cwd) => {
-  const file = (name, commit, publicDigest, statsDigest = 'e'.repeat(64)) => {
+  const file = (name, commit, publicDigest, statsDigest = 'e'.repeat(64), planDigest = '1'.repeat(64)) => {
     const path = join(cwd, name + '.json');
     const files = { 'public.json': publicDigest, 'full.json': 'f'.repeat(64) };
+    files['banking-catalog.json'] = '0'.repeat(64);
+    if (planDigest !== null) files['reference-plan.json'] = planDigest;
     if (statsDigest !== null) files['stats.json'] = statsDigest;
     writeFileSync(path, JSON.stringify({ git_commit: commit, files }));
     return path;
@@ -110,6 +112,12 @@ test('Platform digest comparison fails for a different commit or changed artifac
   const run = (comparison) => node('check-platform-digests', [baseline, comparison], cwd);
   const same = run(file('same', commit, digest));
   assert.equal(same.status, 0, same.stderr.toString());
+  const missingPlan = run(file('no-plan', commit, digest, undefined, null));
+  assert.equal(missingPlan.status, 1);
+  assert.match(missingPlan.stderr.toString(), /Missing core artifact digests/);
+  const changedPlan = run(file('different-plan', commit, digest, undefined, '2'.repeat(64)));
+  assert.equal(changedPlan.status, 1);
+  assert.match(changedPlan.stderr.toString(), /reference-plan\.json SHA-256 differs/);
   const changed = run(file('changed', commit, 'c'.repeat(64)));
   assert.equal(changed.status, 1);
   assert.match(changed.stderr.toString(), /public\.json SHA-256 differs/);
