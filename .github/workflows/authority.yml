@@ -1,0 +1,63 @@
+name: Daily authority observations
+
+on:
+  schedule:
+    # 06:00 the next day in Asia/Shanghai.
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+    inputs:
+      initialize:
+        description: 'Start the first baseline or a reviewed new edition when no matching state exists'
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: authority-observations-master
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'tower1229/cryptographic-risk-atlas' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+      - name: Restore only an observation from this workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INITIALIZE: ${{ inputs.initialize }}
+        run: node scripts/authority-daily.mjs restore
+      - name: Prepare the document parser
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/atlas-parser"
+          python="$RUNNER_TEMP/atlas-parser/bin/python"
+          "$python" -m pip install --only-binary=:all: --require-hashes -r .github/authority-requirements.txt
+          "$python" -I -B -c 'import pdfplumber'
+          echo "ATLAS_PYTHON=$python" >> "$GITHUB_ENV"
+      - name: Observe publisher records
+        id: observation
+        run: node scripts/authority-daily.mjs collect
+      - name: Preserve public fingerprints and affected references
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: authority-observation-${{ github.run_attempt }}
+          path: dist/authority-cloud/observations.json.gz
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Flag incomplete inputs after preserving successful observations
+        if: steps.observation.outputs.incomplete == 'true'
+        run: |
+          echo "::error::Collection incomplete. Review the partial observation."
+          exit 1
