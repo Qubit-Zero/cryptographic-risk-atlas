@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { prepare } from './authority-check.mjs';
 import { downloadObservation } from './authority/actions.mjs';
@@ -27,15 +27,25 @@ export function restore(inputs, previous, initialize, now = Date.now()) {
   return 'resume';
 }
 
+// The checkout has no dist directory. Create its parents but require a fresh
+// leaf so unrelated runner state can never seed a public observation.
+export function initializeWorkspace(path, inputs, prior, initialize, now = Date.now()) {
+  const mode = restore(inputs, prior?.state, initialize, now);
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  mkdirSync(path, { mode: 0o700 });
+  if (mode === 'resume') {
+    writeFileSync(join(path, 'observations.json.gz'), encodeObservation(prior.state), { flag: 'wx' });
+  }
+  return mode;
+}
+
 function start() {
   const initialize = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && process.env.INITIALIZE === 'true';
   const prior = downloadObservation({
     restore: true, runId: Number(process.env.GITHUB_RUN_ID),
     attempt: Number(process.env.GITHUB_RUN_ATTEMPT), initialize,
   });
-  const mode = restore(prepare(), prior?.state, initialize);
-  mkdirSync(directory, { mode: 0o700 });
-  if (mode === 'resume') writeFileSync(archive, encodeObservation(prior.state), { flag: 'wx' });
+  const mode = initializeWorkspace(directory, prepare(), prior, initialize);
   console.log(JSON.stringify({ mode, previous: prior?.origin?.run }));
 }
 

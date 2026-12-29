@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
-import { reviewPacket, restore } from '../../scripts/authority-daily.mjs';
+import { initializeWorkspace, reviewPacket, restore } from '../../scripts/authority-daily.mjs';
+import { readStore } from '../../scripts/authority/store.mjs';
 import { selectArtifact } from '../../scripts/authority/actions.mjs';
 import { fingerprint } from '../../scripts/authority/scan.mjs';
 
@@ -66,6 +69,18 @@ test('initialization cannot overwrite a matching baseline or skip the Shanghai t
   assert.throws(() => restore(inputs, { ...state, edition: {} }, false, now), /edition/);
   assert.equal(restore(inputs, { ...state, edition: {} }, true, now), 'edition change');
   assert.throws(() => restore(inputs, { ...state, date: '2026-01-03' }, true, now), /Future/);
+});
+
+test('a clean runner can start and restore, and a pre-existing cloud directory is rejected', t => {
+  const root = mkdtempSync(join(tmpdir(), 'authority-workspace-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const first = join(root, 'dist', 'authority-cloud');
+  assert.equal(initializeWorkspace(first, inputs, null, true, now), 'initial');
+  assert.deepEqual(readdirSync(first), []);
+  assert.throws(() => initializeWorkspace(first, inputs, null, true, now), { code: 'EEXIST' });
+  const next = join(root, 'next', 'dist', 'authority-cloud');
+  assert.equal(initializeWorkspace(next, inputs, { state }, false, now), 'resume');
+  assert.deepEqual(readStore(join(next, 'observations.json.gz'), edition), state);
 });
 
 test('handoff distinguishes historical replay, complete, stale, incomplete and pending', () => {
