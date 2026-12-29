@@ -18,7 +18,7 @@ const state = {
   pending: [], errors: [], records: {}, reviews: [], missedDays: 0,
 };
 const run = {
-  id: 10, head_repository: { full_name: 'tower1229/cryptographic-risk-atlas' },
+  id: 10, head_repository: { full_name: 'Qubit-Zero/cryptographic-risk-atlas' },
   path: '.github/workflows/authority.yml', head_branch: 'master', head_sha: 'abc',
   event: 'schedule', run_number: 10, run_attempt: 1, status: 'completed', conclusion: 'success',
 };
@@ -32,7 +32,8 @@ const api = (runs, artifacts) => path => path.startsWith('workflows/')
 test('only the trusted collection workflow on master can supply a review', () => {
   const list = [
     { ...run, id: 20, head_branch: 'topic' }, { ...run, id: 21, head_repository: null },
-    { ...run, id: 22, event: 'pull_request' }, { ...run, id: 23, path: 'other' }, run,
+    { ...run, id: 22, event: 'pull_request' }, { ...run, id: 23, path: 'other' },
+    { ...run, id: 24, head_repository: { full_name: 'tower1229/cryptographic-risk-atlas' } }, run,
   ];
   const result = selectArtifact({}, api(list, { 10: [artifact] }));
   assert.deepEqual(result, { run: 10, sha: 'abc', name: artifact.name, conclusion: 'success' });

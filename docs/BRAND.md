@@ -1,6 +1,6 @@
 # Cryptographic Risk Atlas
 
-[Website](https://tower1229.github.io/cryptographic-risk-atlas/) · [Logo](../scripts/site/mark.svg) · [Social preview](../scripts/site/share.png) · [Citing a snapshot](../releases/README.md#citing-a-snapshot)
+[Website](https://qubit-zero.github.io/cryptographic-risk-atlas/) · [Logo](../scripts/site/mark.svg) · [Social preview](../scripts/site/share.png) · [Citing a snapshot](../releases/README.md#citing-a-snapshot)
 
 ## Names
 
@@ -19,4 +19,4 @@ Cryptographic Risk Atlas helps developers and security teams check classical and
 
 ## Artwork
 
-Use the [1200 × 630 PNG](../scripts/site/share.png) when sharing the project. The illustration is a snapshot of the composite view. Link to the [live atlas](https://tower1229.github.io/cryptographic-risk-atlas/atlas.html) for current assessments and scope. The [SVG mark](../scripts/site/mark.svg) doubles as the website icon.
+Use the [1200 × 630 PNG](../scripts/site/share.png) when sharing the project. The illustration is a snapshot of the composite view. Link to the [live atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/atlas.html) for current assessments and scope. The [SVG mark](../scripts/site/mark.svg) doubles as the website icon.

@@ -136,10 +136,12 @@ test('offline catalogue uses approved bytes and resolves every local link, asset
       assert.ok(html.includes(' · Cryptographic Risk Atlas</title>'), file);
       assert.ok(html.includes('>Cryptographic Risk Atlas</a>'), file);
       assert.ok(html.includes('>PQC Risk DB</a>'), file);
-      const site = 'https://tower1229.github.io/cryptographic-risk-atlas/';
+      const site = 'https://qubit-zero.github.io/cryptographic-risk-atlas/';
       const canonical = `<link rel="canonical" href="${site}${file === 'index.html' ? '' : file}">`;
       assert.ok(html.includes(canonical), file);
       assert.ok(html.includes(`property="og:image" content="${site}share.png"`), file);
+      assert.ok(html.includes('https://github.com/Qubit-Zero/cryptographic-risk-atlas'), file);
+      assert.ok(!html.includes('tower1229'), file);
       assert.doesNotMatch(html.replace(canonical, ''), /<(?:script|link|img)[^>]+(?:href|src)="(?:https?:)?\/\//);
       for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         if (/^https?:/.test(url)) continue;

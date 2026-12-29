@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   collect:
-    if: github.repository == 'tower1229/cryptographic-risk-atlas' && github.ref == 'refs/heads/master'
+    if: github.repository == 'Qubit-Zero/cryptographic-risk-atlas' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 48
     steps:

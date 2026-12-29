@@ -1,6 +1,6 @@
 # Integrate scanner observations with the public snapshot
 
-[Cryptographic Risk Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) · PQC Risk DB
+[Cryptographic Risk Atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/) · PQC Risk DB
 
 Use Node.js 24, `public.json`, and the adjacent `read-public.mjs` module. The reader supports Schema `0.6.0` and methodology `0.3.0`, `0.3.1` or `0.3.2`. Obtain the public bundle through a trusted channel and verify the snapshot against that bundle’s trusted manifest. The constructed inputs below run offline. [Fixed inputs and command-line examples](README.md)
 

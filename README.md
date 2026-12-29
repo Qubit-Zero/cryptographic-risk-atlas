@@ -4,7 +4,7 @@
 
 **PQC Risk DB** is the open, evidence-backed database behind Cryptographic Risk Atlas. Explore classical and quantum cryptographic risks for post-quantum migration, crypto-agility and cryptography bill of materials (CBOM) analysis.
 
-[Catalogue](https://tower1229.github.io/cryptographic-risk-atlas/) · [Atlas](https://tower1229.github.io/cryptographic-risk-atlas/atlas.html) · [Evidence](https://tower1229.github.io/cryptographic-risk-atlas/evidence.html) · [Compare](https://tower1229.github.io/cryptographic-risk-atlas/compare.html) · [Coverage](https://tower1229.github.io/cryptographic-risk-atlas/coverage.html)
+[Catalogue](https://qubit-zero.github.io/cryptographic-risk-atlas/) · [Atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/atlas.html) · [Evidence](https://qubit-zero.github.io/cryptographic-risk-atlas/evidence.html) · [Compare](https://qubit-zero.github.io/cryptographic-risk-atlas/compare.html) · [Coverage](https://qubit-zero.github.io/cryptographic-risk-atlas/coverage.html)
 
 Look up an algorithm or protocol identifier from a scanner. See which assessments apply to the observed use, parameters and threat model, what information is missing, and which sources support the result.
 
@@ -12,7 +12,7 @@ Look up an algorithm or protocol identifier from a scanner. See which assessment
 
 Use the [banking catalogue](banking-catalog.json) and its [integration guide](docs/BANKING-CATALOG.md) for a curated financial view. See the [traditional banking inventory and gaps](docs/reviews/banking.md) for the initial selection and the [protocol mapping review](docs/reviews/banking-protocol-identifiers.md) for field-specific lookup results.
 
-Try [TLS hybrid key exchange in the atlas](https://tower1229.github.io/cryptographic-risk-atlas/atlas.html#tls-x25519mlkem768) to see why a composite and its components have separate assessments. For integrations, use the [consumer guide](docs/CONSUMERS.md). For citations, record the [snapshot and scope](releases/README.md#citing-a-snapshot).
+Try [TLS hybrid key exchange in the atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/atlas.html#tls-x25519mlkem768) to see why a composite and its components have separate assessments. For integrations, use the [consumer guide](docs/CONSUMERS.md). For citations, record the [snapshot and scope](releases/README.md#citing-a-snapshot).
 
 ## What can you tell from an identifier?
 

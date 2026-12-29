@@ -1,6 +1,6 @@
 # Classification methodology
 
-[Cryptographic Risk Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) · PQC Risk DB
+[Cryptographic Risk Atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/) · PQC Risk DB
 
 Version 0.3.2 · 2026-12-16
 

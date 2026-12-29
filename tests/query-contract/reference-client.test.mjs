@@ -25,7 +25,7 @@ function fixture() {
     setItem(key, text) { this[key] = text; this.key = key; },
   };
   const request = (url, config) => {
-    assert.ok(url.startsWith('https://tower1229.github.io/cryptographic-risk-atlas/'));
+    assert.ok(url.startsWith('https://qubit-zero.github.io/cryptographic-risk-atlas/'));
     assert.equal(config.credentials, 'omit');
     assert.equal(config.redirect, 'error');
     const file = new URL(url).pathname.split('/').pop();

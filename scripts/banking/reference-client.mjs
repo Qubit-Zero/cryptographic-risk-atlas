@@ -2,7 +2,7 @@ import { referenceView } from './reference-adapter.mjs';
 
 const maxAge = 7 * 86_400_000;
 const storageKey = 'cryptographic-risk-atlas/reference/v1';
-const base = 'https://tower1229.github.io/cryptographic-risk-atlas/';
+const base = 'https://qubit-zero.github.io/cryptographic-risk-atlas/';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 

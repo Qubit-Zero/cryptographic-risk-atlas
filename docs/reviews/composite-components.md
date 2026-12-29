@@ -4,7 +4,7 @@ On 2026-12-15, Codex checked each item and the same agent performed a second rev
 
 ## Maintainer confirmation
 
-On 2026-12-15, the maintainer confirmed all 11 M-QV-001 judgments in commit `54be5d4` of [PR #23](https://github.com/tower1229/cryptographic-risk-atlas/pull/23) and approved merging them as `quantum-vulnerable` under their original conditions. They cover Bitcoin ECDSA and two spending paths, Ethereum EOAs, classical Signal Double Ratchet recovery, Solana single signatures, X448, XEdDSA, XRPL master and regular key authorization, and one validator signature. The maintainer confirmed the dispositions. The agent identified above reviewed the original evidence. In the [receipt](../../releases/composite-components.review.json), `individual-review` means the criterion requires case-by-case judgment.
+On 2026-12-15, the maintainer confirmed all 11 M-QV-001 judgments in commit `54be5d4` of [PR #23](https://github.com/Qubit-Zero/cryptographic-risk-atlas/pull/23) and approved merging them as `quantum-vulnerable` under their original conditions. They cover Bitcoin ECDSA and two spending paths, Ethereum EOAs, classical Signal Double Ratchet recovery, Solana single signatures, X448, XEdDSA, XRPL master and regular key authorization, and one validator signature. The maintainer confirmed the dispositions. The agent identified above reviewed the original evidence. In the [receipt](../../releases/composite-components.review.json), `individual-review` means the criterion requires case-by-case judgment.
 
 ## Findings
 

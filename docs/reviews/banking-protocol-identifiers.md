@@ -2,7 +2,7 @@
 
 **21 December 2026** · [Consumer guide](../BANKING-CATALOG.md) · [Fixture](../../tests/query-contract/fixtures/protocol-identifiers.mjs) · [Checks](../../tests/query-contract/protocol-identifiers.test.mjs) · [Release receipt](../../releases/banking-protocol-identifiers.review.json)
 
-A reader can now start with “TLS 1.3 hybrid key exchange”, check X25519 and ML-KEM-768 as separate contributions and copy the registered group name or code. The general [Atlas](https://tower1229.github.io/cryptographic-risk-atlas/atlas.html#tls-x25519mlkem768) includes all sectors. The [banking catalogue](../../banking-catalog.json) has its own selection and a check for excluded content across the serialized file.
+A reader can now start with “TLS 1.3 hybrid key exchange”, check X25519 and ML-KEM-768 as separate contributions and copy the registered group name or code. The general [Atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/atlas.html#tls-x25519mlkem768) includes all sectors. The [banking catalogue](../../banking-catalog.json) has its own selection and a check for excluded content across the serialized file.
 
 ## Five protocol families
 

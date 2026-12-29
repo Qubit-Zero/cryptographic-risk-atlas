@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readObservation } from './store.mjs';
 
-const repository = 'tower1229/cryptographic-risk-atlas';
+const repository = 'Qubit-Zero/cryptographic-risk-atlas';
 const workflow = 'authority.yml';
 const prefix = 'authority-observation-';
 const file = 'observations.json.gz';

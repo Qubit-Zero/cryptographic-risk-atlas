@@ -8,9 +8,9 @@ import { esc } from './escape.mjs';
 import { engineeringIdentifiers, fixedIdentifiers, resolveIdentifier } from '../../examples/identifiers/resolve.mjs';
 import { benchmark } from '../../examples/identifiers/benchmark.mjs';
 
-const repo = 'https://github.com/tower1229/cryptographic-risk-atlas';
+const repo = 'https://github.com/Qubit-Zero/cryptographic-risk-atlas';
 const brand = 'Cryptographic Risk Atlas';
-const site = 'https://tower1229.github.io/cryptographic-risk-atlas/';
+const site = 'https://qubit-zero.github.io/cryptographic-risk-atlas/';
 const summaries = {
   index: 'Search PQC Risk DB for evidence-backed assessments of classical and quantum cryptographic risks by algorithm, parameter or protocol identifier.',
   atlas: 'Explore composite systems and the independent assessments of their components in PQC Risk DB.',

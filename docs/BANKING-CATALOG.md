@@ -2,7 +2,7 @@
 
 [banking-catalog.json](../banking-catalog.json) is the complete English input to the financial view. Serve it as static JSON or import it at build time. No runtime joins to public.json, YAML, a search service or a risk engine are needed. Render strings as plain text. The general Atlas and public export cover additional sectors.
 
-The [Pages endpoint](https://tower1229.github.io/cryptographic-risk-atlas/banking-catalog.json) is built from the approved public snapshot. Verify the public export against `snapshot.sha256`. The digest of the catalogue itself is different. Rebuild and deploy them from the same commit. See the [inventory](reviews/banking.md), [payment review](reviews/banking-payment-profiles.md) and [protocol identifier review](reviews/banking-protocol-identifiers.md).
+The [Pages endpoint](https://qubit-zero.github.io/cryptographic-risk-atlas/banking-catalog.json) is built from the approved public snapshot. Verify the public export against `snapshot.sha256`. The digest of the catalogue itself is different. Rebuild and deploy them from the same commit. See the [inventory](reviews/banking.md), [payment review](reviews/banking-payment-profiles.md) and [protocol identifier review](reviews/banking-protocol-identifiers.md).
 
 ## Reading version 1.0.0
 
@@ -55,9 +55,9 @@ Keep the assessed property, material conditions, exclusions and status together.
 
 ### Website details and downloads
 
-The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). GitHub Pages publishes [the catalogue](https://tower1229.github.io/cryptographic-risk-atlas/banking-catalog.json) and [its disclosure plan](https://tower1229.github.io/cryptographic-risk-atlas/reference-plan.json) in the same deployment. The plan is generated from the approved Atlas, not maintained as another dataset. A compatible data change requires no website rebuild.
+The reference website uses a [separate display model](../scripts/banking/reference-view.mjs). GitHub Pages publishes [the catalogue](https://qubit-zero.github.io/cryptographic-risk-atlas/banking-catalog.json) and [its disclosure plan](https://qubit-zero.github.io/cryptographic-risk-atlas/reference-plan.json) in the same deployment. The plan is generated from the approved Atlas, not maintained as another dataset. A compatible data change requires no website rebuild.
 
-Include [the browser client](../scripts/banking/reference-client.mjs) and its adjacent [adapter](../scripts/banking/reference-adapter.mjs) in your frontend. Serve the page over HTTPS and permit connections to `https://tower1229.github.io`. Load both files at runtime.
+Include [the browser client](../scripts/banking/reference-client.mjs) and its adjacent [adapter](../scripts/banking/reference-adapter.mjs) in your frontend. Serve the page over HTTPS and permit connections to `https://qubit-zero.github.io`. Load both files at runtime.
 
 ```js
 import { loadReference } from './reference-client.mjs'
@@ -99,7 +99,7 @@ Both rated tiers use the same palette. `weak` means **Classically weak**, `quant
 
 - Display the use, property, threat, `scope.when`, `scope.conditions`, `scope.except` and any [reviewed limit](../scripts/banking/reference-copy.mjs) before expanding evidence. Preserve false values, units, comparisons and the selected curve member. Optional copy cannot grant eligibility. Where a summary cannot show the conditions, link to the scoped case.
 - Keep the detailed rationale, citation locators and attribution in the expandable section. Preserve `mapped` and all `citations[].valuation` tags. A library mapping, protocol component or family link carries no standalone grade.
-- Use the same projected view for the page, offline file and `reference-data.json` download. Keep stable decision IDs, rule numbers and binding paths in the database. Link to the [public Atlas](https://tower1229.github.io/cryptographic-risk-atlas/) and the assessment owner's record. Use `view.edition.commit` for methodology links.
+- Use the same projected view for the page, offline file and `reference-data.json` download. Keep stable decision IDs, rule numbers and binding paths in the database. Link to the [public Atlas](https://qubit-zero.github.io/cryptographic-risk-atlas/) and the assessment owner's record. Use `view.edition.commit` for methodology links.
 - Compile `referencePlan(catalog, bytes)` on the publisher side. Check both published JSON files against the cross-platform hashes before deploying. The offline edition identifies its snapshot explicitly.
 - For a new release, [trace authority changes](AUTHORITY-SYNC.md), review the changed scopes and attributions, verify both public files and their entity pages, then update the edition pin atomically. Automatic disclosure never creates or revises a grade.
 
