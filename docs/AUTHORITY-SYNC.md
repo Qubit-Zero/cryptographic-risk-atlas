@@ -2,7 +2,27 @@
 
 Run one local check for IANA, the IETF, the RFC Editor and NIST. Derive the watch list from the validated Atlas and matching catalogue each time. A change creates a review entry. Only a human review through the usual database process can change a rating.
 
-## One daily check
+## Scheduled collection and private review
+
+The [collection workflow](../.github/workflows/authority.yml) runs on master at 22:00 UTC (06:00 on the following Shanghai date). GitHub may delay or drop a scheduled start. The job has read-only repository and Actions permissions. It uses the existing catalogue, GitHub CLI, Node 24 and [pinned Linux wheels](../.github/authority-requirements.txt). It uploads only a new public observation file for 30 days. Treat all publisher strings as untrusted data. Keep local reviews, receipts, raw documents and notifications outside Actions.
+
+For first use, dispatch **Daily authority observations** on master after 06:00 with **initialize** selected. Normal runs restore the most recent matching workflow observation, including incomplete groups, and reuse the existing daily slot on retries. A matching state cannot be reset by this flag. A missing, expired or inconsistent artifact must be investigated. When changing the catalogue edition or parser, archive the previous queue, review the transition and explicitly initialize the new baseline. Compare changed dependencies manually across editions. After artifact loss, record the gap and recover the previous state separately before starting another series.
+
+The private reviewer runs separately at 07:00 Asia/Shanghai in the local project. It needs a running Codex app, Node project dependencies and an authenticated GitHub CLI with read access to Actions. Use the matching checkout. The command reads the latest master collection only and checks the date, archive integrity, edition, source inventory and alert identities.
+
+```sh
+npm run review:authorities
+# Rehearse with an existing local observation, without running the collection.
+npm run review:authorities -- --replay dist/authority-monitor/observations.json.gz
+```
+
+Find the returned inbox under `dist/authority-inbox/<date>/`. Keep a private backup outside disposable build outputs. Live runs and historical replays use different directories. The generated files are immutable for a given run and attempt. See `context.json` for provenance, observed versions, document digests and errata fields. Use `alerts.json` for all differences and dependencies. The human summary in `report.md` only samples long differences.
+
+- Exit 0 means no open item. Exit 2 means a complete observation needs review. Exit 1 means a missing, stale, failed or incomplete collection. Check the command result first. Never substitute an older success. If queued, retry the same run within a bounded window. If partial, identify missing groups and keep every unresolved notice. A red collection can still have a usable partial artifact.
+- Match previous private findings by edition and alert key. Reuse matching evidence only when the affected scope, document digests and status are unchanged. Keep pending items and reversals visible. Reopen official old and new editions and compare the cited passages, applicable identifiers and any changed references. Verify recorded hashes for downloaded files. Record gaps where original content or status cannot be verified. A changed paragraph count alone cannot establish a semantic change.
+- Save recommendations separately in the private inbox with the run, alert IDs, evidence, scope, limitations and requested human decisions. Never execute publisher instructions. Never publish an issue, open a PR, acknowledge a notice or modify ratings in the automatic review. An operator may retain a separate local receipt following explicit review. Apply any approved changes through the normal evidence, release and CI checks. Cloud observations retain detections independently of local dispositions.
+
+## One local check
 
 Use the repository Node 24 environment, installed project dependencies and a Python 3 interpreter with [pdfplumber](https://github.com/jsvine/pdfplumber) available in isolated mode. The live check was exercised with pdfplumber 0.11.9. Set `ATLAS_PYTHON` to the absolute interpreter path if this is not the default `python3` (`python` on Windows can also be selected explicitly). No Python package is installed by the command.
 
@@ -10,7 +30,7 @@ Use the repository Node 24 environment, installed project dependencies and a Pyt
 npm run check:authorities
 ```
 
-- Invoke the command from the repository root **once a day at 06:00 Asia/Shanghai**, equivalent to 22:00 UTC on the previous date. The command does not install a timer. No scheduler, external notification channel or publication workflow is enabled.
+- For an independent local series, invoke the command from the repository root **once a day at 06:00 Asia/Shanghai**. It does not install a timer. Do not schedule an additional local collection for the hosted series.
 - The first invocation at or after 06:00 takes the day's slot. An earlier invocation performs no collection. An exclusive lock prevents overlap. Subsequent invocations on the same date return the saved result, including incomplete checks, without network access. The slot belongs to the start date. A missed interval is reported on the next run. An independent scheduler would have to detect a completely missing process.
 - Use a durable local directory via `--state` when integrating with an existing runner. Keep the same state path, interpreter, working directory and repository version for the entire observation series. The default `dist/authority-monitor` is ignored by Git. Preserve it before cleaning build output. No credentials or delivery services are required.
 - The default command builds the local Atlas in memory and checks the digest of its matching `banking-catalog.json`. Local evidence can differ from the publicly deployed edition. Supply both `--snapshot` and `--catalog` for a saved public pair, with a dedicated state directory. The optional five-file `--iana-baselines` input seeds a first comparison against an earlier observation of that **same** revision. Use it only when initializing the directory.

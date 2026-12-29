@@ -17,7 +17,7 @@ function replaceFile(path, bytes) {
   }
 }
 
-export function readStore(path, edition) {
+export function readObservation(path) {
   if (!existsSync(path)) return;
   if (!lstatSync(path).isFile()) throw Error('Expected a regular local observation file');
   const bytes = gunzipSync(readFileSync(path), { maxOutputLength: 192 * 1024 * 1024 });
@@ -26,10 +26,19 @@ export function readStore(path, edition) {
       !Array.isArray(state.coverage) || !Array.isArray(state.pending) || !Array.isArray(state.errors)) {
     throw Error('Invalid or damaged observation state');
   }
-  if (fingerprint(state.edition) !== fingerprint(edition)) {
+  return state;
+}
+
+export function readStore(path, edition) {
+  const state = readObservation(path);
+  if (state && fingerprint(state.edition) !== fingerprint(edition)) {
     throw Error('Observation state belongs to a different edition or parser. Use a separate directory.');
   }
   return state;
+}
+
+export function encodeObservation(state) {
+  return gzipSync(JSON.stringify({ state, hash: fingerprint(state) }));
 }
 
 function acknowledge(state, review, now) {
@@ -79,8 +88,7 @@ export async function runOnce({ directory, now = Date.now(), review, ...options 
     }
     if (!state) return { action, date, exitCode: 0 };
     if (action === 'checked' || review) {
-      const bytes = JSON.stringify({ state, hash: fingerprint(state) });
-      replaceFile(path, gzipSync(bytes));
+      replaceFile(path, encodeObservation(state));
     }
     const report = summarize(state);
     replaceFile(join(directory, 'alerts.json'), JSON.stringify(report, null, 2) + '\n');
