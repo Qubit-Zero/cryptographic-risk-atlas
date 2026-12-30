@@ -2,8 +2,9 @@ name: Daily authority observations
 
 on:
   schedule:
-    # 06:00 the next day in Asia/Shanghai.
-    - cron: '0 22 * * *'
+    # 06:07 and 06:37 Asia/Shanghai. Both share the same daily slot.
+    - cron: '7 22 * * *'
+    - cron: '37 22 * * *'
   workflow_dispatch:
     inputs:
       initialize:
@@ -34,11 +35,13 @@ jobs:
           node-version-file: .node-version
       - run: npm ci --ignore-scripts
       - name: Restore only an observation from this workflow
+        id: restore
         env:
           GH_TOKEN: ${{ github.token }}
           INITIALIZE: ${{ inputs.initialize }}
         run: node scripts/authority-daily.mjs restore
       - name: Prepare the document parser
+        if: steps.restore.outputs.reuse != 'true'
         run: |
           python3.12 -m venv "$RUNNER_TEMP/atlas-parser"
           python="$RUNNER_TEMP/atlas-parser/bin/python"

@@ -103,7 +103,7 @@ export function errataIndex(bytes) {
 export function textUnits(bytes, name) {
   const raw = text(bytes);
   const match = name.startsWith('draft-')
-    ? raw.slice(0, 4500).toLowerCase().includes(name.toLowerCase())
+    ? raw.slice(0, 4500).toLowerCase().split(/[^a-z0-9-]+/).includes(name.toLowerCase())
     : new RegExp('(?:Request for Comments:|RFC)\\s*0*' + name + '\\b', 'i').test(raw.slice(0, 4000));
   if (!match || /<(?:html|!doctype)\b/i.test(raw.slice(0, 400))) throw Error('Wrong document: ' + name);
   const units = {}, counts = new Map();

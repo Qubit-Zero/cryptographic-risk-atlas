@@ -34,6 +34,8 @@ export function selectArtifact({ restore, runId, attempt, initialize }, request 
   for (const run of runs) {
     const current = restore && run.id === runId;
     if (current && attempt === 1) continue;
+    // A queued fallback can be waiting on this very job's concurrency lock.
+    if (restore && !current && run.run_attempt === 1 && ['queued', 'pending'].includes(run.status)) continue;
     if (!current && run.status !== 'completed') throw Error('Collection still running: ' + run.id);
     const list = request('runs/' + run.id + '/artifacts?per_page=100');
     const candidates = list.artifacts.filter(item => {

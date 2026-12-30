@@ -34,17 +34,23 @@ function trace(job, changes, atlas, catalog) {
   return rows;
 }
 
-async function registry(job, atlas, catalog, get, previous) {
-  const { bytes } = await get(job.url);
+async function registry(job, atlas, catalog, get, previous, checked, date) {
+  const { bytes, url } = await get(job.url);
   const run = compareRegistries(atlas, previous ? Buffer.from(JSON.stringify(previous)) : bytes, bytes, catalog);
+  if (run.registry !== job.id) throw Error('Wrong IANA registry: ' + run.registry);
+  const receipt = {
+    before: previous ? { sha256: run.before.digest, updated: run.before.registryUpdated, date: checked ?? null } : null,
+    after: { url: job.url, resolved: url ?? job.url, sha256: run.after.digest, updated: run.after.registryUpdated, date },
+  };
   const changes = [...run.changes, ...run.issues, ...run.discovery.map(x => ({ ...x, discovery: true }))];
+  const result = { changes, rows: run.rows, receipt };
   // A deletion is actionable even though an incomplete registry cannot become
   // the next comparison baseline. Keep the old fingerprints in this case.
   try {
-    return { observation: registryBaseline(atlas, bytes), warnings: [], changes, rows: run.rows };
+    return { ...result, observation: registryBaseline(atlas, bytes) };
   } catch (error) {
     if (!changes.length) throw error;
-    return { changes, rows: run.rows, warnings: [{ url: job.url, message: error.message }] };
+    return { ...result, warnings: [{ url: job.url, message: error.message }] };
   }
 }
 
@@ -64,6 +70,7 @@ function event(job, result, affected, date) {
     id: fingerprint([key, date]).slice(0, 20), key, date, source: job.key,
     url: job.type === 'draft' ? 'https://datatracker.ietf.org/doc/' + job.id + '/' : job.url,
     changes, affected,
+    ...(result.receipt && { registry: result.receipt }),
   };
 }
 
@@ -91,6 +98,7 @@ function record(state, job, result, atlas, catalog) {
   }
   return {
     key, references: job.refs.length, ...describe(result.observation),
+    ...(result.receipt && { registry: result.receipt.after }),
     rows: result.rows ?? 0, changes: result.changes.length,
     status: warnings.length ? 'incomplete' : result.changes.length ? 'review' : current?.observed ? 'compared' : 'first observation',
   };
@@ -115,7 +123,7 @@ export async function scan({ atlas, catalog, jobs, edition, get, now, previous, 
       let result;
       try {
         result = job.type === 'iana'
-          ? await registry(job, atlas, catalog, get, existing)
+          ? await registry(job, atlas, catalog, get, existing, prior?.checked, date)
           : await observeDocument(job, indexes, get, existing);
       } catch (error) {
         result = { changes: [], warnings: [{ url: job.url, message: error.message }] };

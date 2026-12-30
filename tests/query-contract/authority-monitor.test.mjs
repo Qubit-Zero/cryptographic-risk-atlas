@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { prepare } from '../../scripts/authority-check.mjs';
+import { reviewPacket } from '../../scripts/authority-daily.mjs';
 import { collector, digest } from '../../scripts/authority/fetch.mjs';
 import { impacts, officialUrl } from '../../scripts/authority/inventory.mjs';
 import { readStore, runOnce } from '../../scripts/authority/store.mjs';
@@ -65,6 +66,46 @@ test('06:00 in Shanghai is inclusive and a repeat call makes no request even aft
   assert.equal(calls, 1);
 });
 
+test('06:37 collects after a missed primary and reuses a completed 06:07 slot', async t => {
+  const { run, state } = setup(t);
+  let calls = 0;
+  const slot = stamp => run('', null, {
+    now: Date.parse(stamp + ':00+08:00'), get: async () => { calls++; return { bytes: fixture }; },
+  });
+  assert.equal((await slot('2026-12-01T06:07')).action, 'checked');
+  const primary = state();
+  assert.equal((await slot('2026-12-01T06:37')).action, 'already checked');
+  assert.deepEqual(state(), primary);
+  assert.equal(calls, 1);
+  assert.equal((await slot('2026-12-02T06:37')).action, 'checked');
+  assert.equal(calls, 2);
+  assert.equal(state().coverage[0].status, 'compared');
+});
+
+test('registry XML receipts follow each change and reversal separately from current coverage', async t => {
+  const { run, state } = setup(t);
+  const packet = () => reviewPacket({ edition, jobs: [registry] }, state(), null);
+  await run('2026-12-01');
+  assert.equal(packet().documents[registry.key].files[0].sha256, digest(fixture));
+  const changed = Buffer.from(altered.toString().replace('2026-11-16', '2026-12-02'));
+  await run('2026-12-02', changed);
+  const doc = packet().documents[registry.key];
+  assert.deepEqual(doc.metadata, { date: '2026-12-02', updated: '2026-12-02', status: 'review' });
+  assert.deepEqual(doc.files, [{ url: registry.url, resolved: registry.url, sha256: digest(changed), type: 'xml' }]);
+  await run('2026-12-03');
+  const [forward, reverse] = packet().report.pending;
+  assert.deepEqual(forward.registry.before, { date: '2026-12-01', updated: '2026-11-16', sha256: digest(fixture) });
+  assert.equal(forward.registry.after.sha256, digest(changed));
+  assert.equal(reverse.registry.before.sha256, digest(changed));
+  assert.equal(reverse.registry.after.sha256, digest(fixture));
+  assert.equal(reverse.registry.after.date, '2026-12-03');
+  assert.equal(packet().documents[registry.key].files[0].sha256, digest(fixture));
+  await run('2026-12-04', Buffer.from('invalid'));
+  assert.equal(packet().exitCode, 1);
+  assert.equal(packet().documents[registry.key], undefined);
+  assert.deepEqual(packet().report.pending, [forward, reverse]);
+});
+
 test('field-only changes, repeated warnings and reversals preserve manual review and the immutable dataset', async t => {
   const { run, report, path, state } = setup(t);
   const hash = digest(JSON.stringify(atlas));
@@ -109,11 +150,15 @@ test('incomplete XML and failed retrieval preserve the previous good sample and 
 });
 
 test('a removed cited key is reported even if it cannot form a new baseline', async t => {
-  const { run, report } = setup(t);
+  const { run, report, state } = setup(t);
   await run('2026-12-01');
   const removed = Buffer.from(fixture.toString().replace('<value>A128GCM</value>', '<value>removed</value>'));
   const day2 = await run('2026-12-02', removed);
   assert.equal(day2.exitCode, 1);
+  const doc = reviewPacket({ edition, jobs: [registry] }, state(), null).documents[registry.key];
+  assert.equal(doc.metadata.status, 'incomplete');
+  assert.equal(doc.files[0].sha256, digest(removed));
+  assert.equal(state().records[registry.key].observed.sha256, digest(fixture));
   assert.equal(report().pending[0].changes.find(x => x.type === 'removed').code, 'A128GCM');
   const review = { id: report().pending[0].id, reviewer: 'Test', note: 'Not actionable yet' };
   await assert.rejects(run('2026-12-02', null, { review }), /Incomplete/);

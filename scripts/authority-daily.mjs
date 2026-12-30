@@ -45,7 +45,10 @@ function start() {
     restore: true, runId: Number(process.env.GITHUB_RUN_ID),
     attempt: Number(process.env.GITHUB_RUN_ATTEMPT), initialize,
   });
-  const mode = initializeWorkspace(directory, prepare(), prior, initialize);
+  const now = Date.now();
+  const mode = initializeWorkspace(directory, prepare(), prior, initialize, now);
+  const reuse = mode === 'resume' && prior.state.date === localDate(now).date;
+  writeFileSync(process.env.GITHUB_OUTPUT, 'reuse=' + reuse + '\n', { flag: 'a' });
   console.log(JSON.stringify({ mode, previous: prior?.origin?.run }));
 }
 
@@ -67,8 +70,18 @@ export function reviewPacket(inputs, state, origin, now = Date.now()) {
   if (origin && state.date !== localDate(now).date) throw Error('No observation for today in run ' + origin.run);
   const report = summarize(state);
   const documents = {};
+  for (const { key, registry, status } of state.coverage) {
+    if (!registry) continue;
+    const { url, resolved, sha256, updated, date } = registry;
+    documents[key] = {
+      metadata: { updated, date, status },
+      files: [{ url, resolved, sha256, type: 'xml' }],
+    };
+  }
   for (const { source } of state.pending) {
-    const record = state.records[source]?.observed;
+    const current = state.records[source];
+    // A failed successor fetch must not present yesterday's files as today's.
+    const record = current?.checked === state.date ? current.observed : undefined;
     if (!record?.files) continue;
     documents[source] = {
       metadata: record.metadata, errata: record.errata,

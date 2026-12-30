@@ -53,6 +53,14 @@ test('missing or delayed runs are not presented as successful reviews', () => {
   assert.equal(selectArtifact({ restore: true, initialize: true }, api([], {})), null);
 });
 
+test('a delayed primary can restore while the fallback waits, but review still waits for completion', () => {
+  const primary = { ...run, id: 11, run_number: 11, status: 'in_progress' };
+  const fallback = { ...run, id: 12, run_number: 12, status: 'pending' };
+  const request = api([fallback, primary, run], { 10: [artifact] });
+  assert.equal(selectArtifact({ restore: true, runId: 11, attempt: 1 }, request).run, 10);
+  assert.throws(() => selectArtifact({}, request), /still running: 12/);
+});
+
 test('a retry resumes existing same-run state, and a failed upload can use the last saved state', () => {
   const retry = { ...run, status: 'in_progress', run_attempt: 2 };
   const request = api([retry], { 10: [artifact] });
@@ -96,18 +104,27 @@ test('handoff distinguishes historical replay, complete, stale, incomplete and p
   const packet = reviewPacket(inputs, { ...state, pending }, run, now);
   assert.equal(packet.exitCode, 2);
   assert.equal(packet.report.ratingsModified, false);
-  assert.equal(reviewPacket(inputs, { ...state, pending, errors: [{ days: 1 }] }, run, now).exitCode, 1);
+  const prior = { checked: '2026-01-01', observed: { files: { old: { sha256: 'old' } } } };
+  const incomplete = reviewPacket(inputs, { ...state, pending, records: { [source]: prior },
+    errors: [{ source, days: 1 }] }, run, now);
+  assert.equal(incomplete.exitCode, 1);
+  assert.deepEqual(incomplete.documents, {});
+  assert.deepEqual(incomplete.report.pending, pending);
   assert.equal(reviewPacket(inputs, state, { ...run, conclusion: 'failure' }, now).exitCode, 1);
   assert.throws(() => reviewPacket(inputs, { ...state, pending: [{ ...pending[0], changes: [] }] }, run, now), /identity/);
 });
 
 test('daily workflow is read-only and only uploads the fresh public observation file', () => {
   const flow = parse(readFileSync('.github/workflows/authority.yml', 'utf8'));
-  assert.deepEqual(flow.on.schedule, [{ cron: '0 22 * * *' }]);
+  assert.deepEqual(flow.on.schedule, [{ cron: '7 22 * * *' }, { cron: '37 22 * * *' }]);
+  assert.deepEqual(flow.concurrency, { group: 'authority-observations-master', 'cancel-in-progress': false });
   assert.deepEqual(flow.permissions, { actions: 'read', contents: 'read' });
   const steps = flow.jobs.collect.steps;
   assert.equal(steps.filter(x => x.env?.GH_TOKEN).length, 1);
   assert.equal(steps.find(x => x.env?.GH_TOKEN).run, 'node scripts/authority-daily.mjs restore');
+  assert.equal(steps.find(x => x.env?.GH_TOKEN).id, 'restore');
+  assert.equal(steps.find(x => x.run?.includes('pip install')).if, "steps.restore.outputs.reuse != 'true'");
+  assert.equal(steps.find(x => x.id === 'observation').if, undefined);
   for (const step of steps.filter(x => x.uses)) assert.match(step.uses, /@[a-f0-9]{40}$/);
   assert.deepEqual(steps.filter(x => x.uses?.includes('upload-artifact')).map(x => x.with.path),
     ['dist/authority-cloud/observations.json.gz']);

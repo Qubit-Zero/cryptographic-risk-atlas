@@ -135,18 +135,52 @@ test('expired, withdrawn and replaced drafts follow the exact registered revisio
   inputs.series = full(old);
   assert.equal((await observeDocument(example, inputs, getDraft)).warnings.length, 1);
   inputs.series = full(old, row(name, '03', 'Active'));
+  inputs.current.set(name, '03');
   const first = await observeDocument(example, inputs, getDraft);
   assert.deepEqual(first.warnings, []);
   assert.equal(first.changes[0].replacement, name);
-  assert.equal(Object.keys(first.observation.files).length, 2);
+  const original = example.url + '-02.txt';
+  const successor = 'https://www.ietf.org/archive/id/draft-example-new-03.txt';
+  assert.equal(Object.keys(first.observation.files).length, 3);
+  assert.equal(first.observation.files[successor].sha256, (await getDraft(successor)).sha256);
+  assert.equal(first.observation.metadata.latest.revision, '02');
+  assert.ok(first.changes.some(t => t.path[0] === 'successor' && t.path[1] === original && t.path[2] === successor));
+  const legacy = structuredClone(first.observation);
+  delete legacy.files[successor];
+  const upgraded = await observeDocument(example, inputs, getDraft, legacy);
+  assert.deepEqual(upgraded.observation, first.observation);
+  assert.ok(upgraded.changes.some(t => t.path[0] === 'successor'));
+  assert.deepEqual((await observeDocument(example, inputs, getDraft, upgraded.observation)).changes, []);
   inputs.series = full(old, row(name, '04', 'Active'));
+  const conflict = await observeDocument(example, inputs, getDraft, first.observation);
+  assert.equal(conflict.warnings.length, 1);
+  assert.deepEqual(conflict.changes, []);
+  inputs.current.set(name, '04');
   const next = await observeDocument(example, inputs, getDraft, first.observation);
-  assert.deepEqual(next.changes.map(t => t.path.join('.')), ['metadata.successor.revision']);
+  assert.ok(next.changes.some(t => t.path.join('.') === 'metadata.successor.revision'));
+  assert.ok(next.changes.some(t => t.path[0] === 'successor' && t.path[1] === successor && t.path[2].endsWith('-04.txt')));
   inputs.series.clear();
   const absent = await observeDocument(example, inputs, getDraft, first.observation);
   assert.equal(absent.warnings.length, 1);
   assert.deepEqual(absent.changes, []);
   assert.equal(absent.observation.metadata.replacement, name);
+});
+
+test('successor text is checked even at the same revision and an unavailable or wrong file fails closed', async () => {
+  const inputs = fixtures(), name = 'draft-example-new';
+  inputs.index.drafts.clear();
+  inputs.current = new Map([[name, '03']]);
+  inputs.series = full(row(draft, '02', 'Replaced', '', name), row(name, '03', 'Active'));
+  const prior = (await observeDocument(example, inputs, getDraft)).observation;
+  const successor = 'https://www.ietf.org/archive/id/draft-example-new-03.txt';
+  const read = handler => observeDocument(example, inputs, url =>
+    url === successor ? handler(url) : getDraft(url), prior);
+  const changed = await read(url => reply(name + '-03\n\n1. Scope\n\nAmended paragraph.', url));
+  assert.deepEqual(changed.changes.map(t => t.path), [[successor, 'section 1/paragraph 2']]);
+  assert.ok(!JSON.stringify(changed).includes('Amended paragraph'));
+  await assert.rejects(read(() => { throw Error('Unavailable successor'); }), /Unavailable successor/);
+  await assert.rejects(read(url => reply(name + '-02\n\n1. Scope\n\nIncorrect.', url)), /Wrong document/);
+  await assert.rejects(read(url => reply(name + '-030\n\n1. Scope\n\nIncorrect.', url)), /Wrong document/);
 });
 
 test('conflicting active and full indexes cannot advance an observed revision', async () => {

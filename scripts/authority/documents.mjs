@@ -50,27 +50,41 @@ async function rfc(job, indexes, get, previous) {
   return { files, metadata, errata: indexes.errata.get(job.id) || {} };
 }
 
-function seriesStatus(indexes, job, current, published) {
+const draftStatuses = new Map([
+  ['Active', 'current'], ['RFC', 'published'], ['Replaced', 'replaced'], ['Expired', 'expired'],
+  ['Withdrawn by Submitter', 'withdrawn by submitter'], ['Withdrawn by IETF', 'withdrawn by IETF'],
+]);
+
+function validSeries(indexes, id, row) {
+  if (!row || !draftStatuses.has(row.status) || !/^\d{4}-\d\d-\d\d$/.test(row.date)) return false;
+  const published = indexes.index.drafts.get(id) ?? [];
+  return (indexes.current.get(id) ?? null) === (row.status === 'Active' ? row.revision : null) &&
+    (row.status === 'RFC' ? published.includes(row.rfc) : !published.length && !row.rfc);
+}
+
+function seriesStatus(indexes, job) {
   const row = indexes.series?.get(job.id);
   if (!row) throw Error(indexes.errors.series || 'Missing IETF series: ' + job.id);
-  const status = new Map([
-    ['Active', 'current'], ['RFC', 'published'], ['Replaced', 'replaced'], ['Expired', 'expired'],
-    ['Withdrawn by Submitter', 'withdrawn by submitter'], ['Withdrawn by IETF', 'withdrawn by IETF'],
-  ]).get(row.status);
-  if (!status || !/^\d{4}-\d\d-\d\d$/.test(row.date) ||
-      (current ?? null) !== (status === 'current' ? row.revision : null) ||
-      (status === 'published' ? !published.includes(row.rfc) : published.length || row.rfc) ||
-      job.refs.some(ref => Number(ref.revision) > Number(row.revision))) {
+  if (!validSeries(indexes, job.id, row) || job.refs.some(ref => Number(ref.revision) > Number(row.revision))) {
     throw Error('IETF index conflict or incomplete series: ' + job.id);
   }
+  const status = draftStatuses.get(row.status);
   const fields = { status, revisionDate: row.date, stage: row.stage || null };
   if (status === 'replaced') {
     const next = indexes.series.get(row.replacement);
-    if (!next || row.replacement === job.id || !next.status) throw Error('Unresolved replacement: ' + job.id);
+    if (row.replacement === job.id || !validSeries(indexes, row.replacement, next)) {
+      throw Error('Unresolved replacement: ' + job.id);
+    }
     fields.replacement = row.replacement;
     fields.successor = { revision: next.revision, status: next.status, date: next.date };
   } else if (row.replacement) throw Error('Conflicting IETF replacement: ' + job.id);
   return { fields, revision: row.revision };
+}
+
+const draftUrl = (id, revision) => 'https://www.ietf.org/archive/id/' + id + '-' + revision + '.txt';
+
+function successorUrl(metadata) {
+  if (metadata.replacement) return draftUrl(metadata.replacement, metadata.successor.revision);
 }
 
 async function draft(job, indexes, get, warnings, previous) {
@@ -80,7 +94,7 @@ async function draft(job, indexes, get, warnings, previous) {
   const metadata = { current: seen ?? null, published, status: seen ? 'current' : 'not listed' };
   if (published.length) metadata.status = 'published';
   try {
-    const series = seriesStatus(indexes, job, seen, published);
+    const series = seriesStatus(indexes, job);
     known.add(series.revision);
     Object.assign(metadata, series.fields);
   } catch (error) {
@@ -92,16 +106,17 @@ async function draft(job, indexes, get, warnings, previous) {
       Object.assign(metadata, previous.metadata);
     } else Object.assign(metadata, { current: null, published: [], status: 'not listed' });
   }
-  async function read(revision) {
-    const url = job.url + '-' + revision + '.txt';
+  async function read(id, revision) {
+    const url = draftUrl(id, revision);
     const record = await get(url);
-    const units = textUnits(record.bytes, job.id + '-' + revision);
+    const units = textUnits(record.bytes, id + '-' + revision);
     const expires = record.bytes.toString('utf8', 0, 3800).match(/Expires:\s*(\d{1,2} [a-z]+ \d{4}|[a-z]+ \d{1,2}, \d{4})/i)?.[1];
     files[url] = { url: record.url, sha256: record.sha256, type: 'draft', units };
     return { revision, expires: expires ?? null };
   }
   let latest;
-  for (const version of [...known].sort((a, b) => Number(a) - Number(b))) latest = await read(version);
+  for (const version of [...known].sort((a, b) => Number(a) - Number(b))) latest = await read(job.id, version);
+  if (metadata.replacement) await read(metadata.replacement, metadata.successor.revision);
   return { files, metadata: { ...metadata, latest } };
 }
 
@@ -114,7 +129,7 @@ function initialSignals(job, observation) {
     }
     for (const revision of new Set(job.refs.map(ref => ref.revision))) {
       if (revision === latest.revision) continue;
-      const file = version => observation.files[job.url + '-' + version + '.txt'];
+      const file = version => observation.files[draftUrl(job.id, version)];
       const delta = fields(file(revision).units, file(latest.revision).units, ['draft', revision, latest.revision]);
       changes.push({ path: ['series', 'revision'], before: revision, after: latest.revision, differences: delta });
     }
@@ -142,8 +157,19 @@ export async function observeDocument(job, indexes, get, previous) {
   if (previous && job.type === 'draft' &&
       previous.metadata.latest.revision !== result.metadata.latest.revision) {
     const old = previous.metadata.latest.revision, current = result.metadata.latest.revision;
-    const path = rev => job.url + '-' + rev + '.txt';
+    const path = rev => draftUrl(job.id, rev);
     changes.push(...fields(previous.files[path(old)].units, result.files[path(current)].units, ['draft', old, current]));
+  }
+  if (job.type === 'draft' && result.metadata.replacement) {
+    const next = successorUrl(result.metadata);
+    // Existing baselines may have successor metadata but no successor text.
+    // Same-URL edits are already handled by documentChanges.
+    if (!previous?.files[next]) {
+      const prior = previous && successorUrl(previous.metadata);
+      const from = prior && previous.files[prior] ? prior : draftUrl(job.id, result.metadata.latest.revision);
+      const before = previous?.files[from] ?? result.files[from];
+      changes.push(...fields(before.units, result.files[next].units, ['successor', from, next]));
+    }
   }
   return { observation: result, changes, warnings };
 }
