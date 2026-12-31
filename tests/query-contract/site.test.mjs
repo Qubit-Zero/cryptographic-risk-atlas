@@ -10,7 +10,7 @@ import { publicDataset } from '../../scripts/export-public.mjs';
 import { jsonBytes, withTemporaryDirectory } from '../../scripts/cli-files.mjs';
 import { buildSite } from '../../scripts/site/build.mjs';
 import { referenceFiles } from '../../scripts/banking/reference-view.mjs';
-import { selections } from '../../scripts/site/topics.mjs';
+import { browseSelections as selections } from '../../scripts/site/topics.mjs';
 import { scopeLabel } from '../../scripts/site/assessments.mjs';
 import { esc } from '../../scripts/site/escape.mjs';
 import { riskViews, sourceLinks } from '../../scripts/site/risk.mjs';
@@ -55,6 +55,14 @@ test('offline catalogue uses approved bytes and resolves every local link, asset
     assert.match(ssh.split('<section id="records">')[1], /<summary>Record ID and lookup fields<\/summary>/);
     assert.doesNotMatch(ssh, /Some components are alternatives/);
     assert.match(read('entities/ikev2-ke-20.html'), /<p class="definition">Key exchange method 20 identifies P-384/);
+    assert.match(read('entities/hpke-kem-0041.html'), /<b>HPKE KEM identifier<\/b> <code>0x0041<\/code>/);
+    const operational = read('entities/ssh-mldsa44-ed25519.html').split('<section id="records">')[0];
+    assert.match(operational, /<h2>Operational assumptions<\/h2>/);
+    assert.match(operational, /href="#ssh-mldsa44-ed25519-all-components"/);
+    const positions = read('entities/ecdsa-signature-fips186.html').split('<section id="records">')[0];
+    assert.match(positions, /<summary>Institutional positions/);
+    assert.match(positions, /processing-protected-information/);
+    assert.match(positions, /href="#ecdsa-signature-fips186-nist-ecdsa-verifying-/);
     assert.match(read('entities/ssh-rsa.html'), /<p class="definition">An ssh-rsa public key can also be used with rsa-sha2-256/);
     assert.match(ssh, /href="x25519.html">X25519<\/a><\/dt><dd>Ephemeral ECDH contribution/);
     assert.match(ssh, /href="sha-256.html">SHA-256<\/a><\/dt>/);
@@ -299,6 +307,7 @@ test('browser filters distinguish FIPS 204 from 2048 and mark external OID match
   for (const [term, id] of [
     ['23', 'secp256r1'], ['0x1302', 'tls-aes-256-gcm-sha384'], ['0x13, 0x03', 'tls-chacha20-poly1305-sha256'],
     ['iana.ikev2.ke:20', 'ikev2-ke-20'], ['iana.ikev2.encr:20', 'esp-aes-gcm-16'],
+    ['iana.hpke.kem:0x0041', 'hpke-kem-0041'], ['oid:2.16.840.1.101.3.4.3.33', 'hash-ml-dsa-65-with-sha512'],
     ['iana.ikev2.ke:31', 'ikev2-ke-31'], ['iana.tls-supported-groups 31', 'brainpoolp256r1'],
     ['iana.tls-supported-groups:0x11ec', 'tls-x25519mlkem768'], ['iana.ssh.kex:curve25519-sha256@libssh.org', 'ssh-curve25519-sha256'],
     ['iana.jose.crv:Ed25519', 'rfc8032-ed25519'], ['iana.jose.alg:Ed25519', 'jose-ed25519'],

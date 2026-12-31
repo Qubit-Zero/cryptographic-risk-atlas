@@ -68,9 +68,9 @@ test('every citation has one explicit policy and the dependency counts are indep
   const report = { edition, date: day, lastComplete: {}, coverage: jobs.map(j => ({ key: j.key, status: 'compared' })) };
   const { rows, summary } = sourceCoverage(inputs, report);
   assert.deepEqual(summary, {
-    references: 647, daily: 382, periodic: 265, periodicDirect: 116, observedToday: 382,
+    references: 681, daily: 416, periodic: 265, periodicDirect: 116, observedToday: 416,
     outside: 265, incomplete: 0, notDue: 0, manualDue: 0,
-    pairs: { facts: 3821, decisions: 1348, projections: 201 },
+    pairs: { facts: 4410, decisions: 1348, projections: 201 },
   });
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
   assert.equal(rows.filter(row => row.observation === 'outside this observation' && row.decisions.length).length, 116);

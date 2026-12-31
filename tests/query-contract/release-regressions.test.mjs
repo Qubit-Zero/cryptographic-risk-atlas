@@ -113,7 +113,7 @@ function exportWithRsaSource(script, mutate) {
     syncBuiltinESMExports();
   `;
   return spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(importer),
-    `scripts/${script}.mjs`], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+    `scripts/${script}.mjs`], { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 }
 
 test('P1-1 both normal exporters reject the real c16ee07 project sentence inserted into source YAML', () => {
@@ -151,7 +151,7 @@ test('P1-1 source context accepts institutional wording and rejects a paraphrase
   const positive = exportWithRsaSource('export-public', (entity) => {
     entity.notes.push({ scope: { entity: entity.id }, statement: comment, facts: ['rsa-2048-sig-131a-acceptable'] });
   });
-  assert.equal(positive.status, 0, positive.stderr);
+  assert.equal(positive.status, 0, positive.error ?? positive.stderr);
   const query = cli('lookup', ['--snapshot', json('institutional-source.json', JSON.parse(positive.stdout)),
     'rsa-2048-signature']);
   assert.ok(query.entities[0].notes.some((note) => note.statement === comment));

@@ -247,6 +247,6 @@ export const rejected = [
   'iana.ssh.kex:mlkem768x25519-sha256@libssh.org',
   'iana.ssh.pubkey:ecdsa-sha2-nistp224',
   'asn1.oid:1.3.6.1.5.5.7.6.55',
-  'asn1.oid:2.16.840.1.101.3.4.3.32',
+  'asn1.oid:2.16.840.1.101.3.4.3.32.0',
   'wrong.field:31',
 ];

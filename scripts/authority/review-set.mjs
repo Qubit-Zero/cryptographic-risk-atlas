@@ -1,4 +1,5 @@
 import { sourceRecords } from './inventory.mjs';
+import { affectedRegistryRows } from './iana.mjs';
 import { affectedTimelines } from './transitions.mjs';
 import { extraTerms, searchResidue } from './residue.mjs';
 import {
@@ -17,9 +18,12 @@ function sourceSet(notice, jobs, records) {
   const direct = new Set(notice.affected.map(row => row.evidence));
   if (!group && !notice.source.startsWith('discovery:')) throw Error('Unknown source group');
   const timelines = affectedTimelines(group, notice.changes);
-  if (timelines) {
-    const ids = new Set(timelines.map(ref => ref.id));
-    if (direct.size !== ids.size || [...direct].some(id => !ids.has(id))) throw Error('Mismatched NIST timeline impact');
+  const idsByRow = affectedRegistryRows(group, notice);
+  if (timelines || idsByRow) {
+    const ids = idsByRow ?? new Set(timelines.map(ref => ref.id));
+    if (direct.size !== ids.size || [...direct].some(id => !ids.has(id))) {
+      throw Error(idsByRow ? 'Mismatched IANA row impact' : 'Mismatched NIST timeline impact');
+    }
     return { ids, direct };
   }
   if (group && (group.type !== 'iana' || (!direct.size && notice.changes.some(c => !c.discovery)))) {

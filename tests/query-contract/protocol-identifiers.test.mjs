@@ -57,6 +57,19 @@ test('inventory spellings resolve to the intended field, including two public-on
     'tls-rsa-pss-pss-sha384');
 });
 
+test('registered pre-hash and HPKE codes resolve in the Atlas without expanding the banking profile', () => {
+  for (const [namespace, value, id] of [
+    ['asn1.oid', '2.16.840.1.101.3.4.3.32', 'hash-ml-dsa-44-with-sha512'],
+    ['iana.hpke.kem', '0x0041', 'hpke-kem-0041'],
+  ]) {
+    assert.deepEqual(exact(value, namespace).map(e => e.id), [id]);
+    const match = resolveIdentifier(snapshot, { namespace, value });
+    assert.equal(match.route, 'snapshot');
+    assert.equal(match.entityId, id);
+    assert.deepEqual(hits(namespace + ':' + value), []);
+  }
+});
+
 test('unknown spellings, malformed codes and wrong fields cannot fall back to an unrelated identity', () => {
   assert.equal(new Set(rejected).size, 28);
   for (const q of rejected) {

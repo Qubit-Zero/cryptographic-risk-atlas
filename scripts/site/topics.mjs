@@ -1,9 +1,17 @@
 // Editorial shortcuts, independent of the approved entity kinds and risk scopes.
 // Each entry is an existing record. A grouping never authorizes a projection.
-// Keep the bank profile explicit. New snapshot records require an editorial
-// selection here before becoming website data.
+// The banking catalogue uses an explicit subset of the site's topics.
 const slhSets = ['sha2', 'shake'].flatMap(hash => ['128s', '128f', '192s', '192f', '256s', '256f']
   .map(set => hash + '-' + set));
+const prehashProfiles = [
+  ...[44, 65, 87].map(n => 'hash-ml-dsa-' + n + '-with-sha512'),
+  ...slhSets.map(set => {
+    const small = set.includes('-128');
+    const digest = set.startsWith('sha2') ? (small ? 'sha256' : 'sha512') : (small ? 'shake128' : 'shake256');
+    return 'hash-slh-dsa-' + set + '-with-' + digest;
+  }),
+];
+const pqKemIds = ['0040', '0041', '0042', '0050', '0051', '647a'].map(id => 'hpke-kem-' + id);
 export const certificateCombinations = [
   'x509-mldsa44-rsa2048-pss-sha256', 'x509-mldsa44-rsa2048-pkcs15-sha256',
   'x509-mldsa44-ed25519-sha512', 'x509-mldsa44-ecdsa-p256-sha256',
@@ -70,6 +78,15 @@ selections.get('JWE').push(
   'jose-a128cbc-hs256', 'jose-a192cbc-hs384', 'jose-a256cbc-hs512',
 );
 selections.get('IPsec transforms').push(...[14, 19, 20, 21, 31, 32, 35, 36, 37].map(n => 'ikev2-ke-' + n));
+
+// Browsing a reviewed profile does not enroll it in the banking catalogue.
+export const browseSelections = new Map(selections);
+for (const [name, extra] of [
+  ['Hashes & MACs', ['kmac']],
+  ['Key exchange & transport', ['hpke-kem-0010', 'hpke-kem-0012', 'hpke-kem-0020', ...pqKemIds]],
+  ['Post-quantum', [...prehashProfiles, ...pqKemIds]],
+  ['Signatures & certificates', prehashProfiles],
+]) browseSelections.set(name, [...selections.get(name), ...extra]);
 
 const titles = {
   'aes-kw': 'AES-KW · Key wrap', 'aes-kwp': 'AES-KWP · Key wrap with padding',
@@ -154,6 +171,7 @@ export const exchangeSummary = x =>
   'The ' + (x.hash ? 'SSH' : 'TLS') + ' client and server combine two shared secrets to establish keys for the connection.';
 
 const fieldLabels = new Map([
+  ['iana.hpke.kem', 'HPKE KEM identifier'],
   ['iana.tls-supported-groups', 'TLS key exchange group'],
   ['iana.tls-signature-schemes', 'TLS signature scheme'],
   ['iana.tls-cipher-suites', 'TLS cipher suite'],

@@ -2,6 +2,21 @@
 
 These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. These comparisons supply no exceptions.
 
+## RFC 9958 profiles and operational checks on 2026-12-31
+
+Codex checked the [source and scope notes](rfc9958-profiles.md) and the
+[change receipt](../../releases/rfc9958-profiles.review.json) in two passes by the same agent.
+All 333 banking entries and 384 assessment rows remain. Only the publication status of the ML-DSA
+and SLH-DSA families changes within the entries. The wider Atlas contains separate pre-hash
+profiles and HPKE KEM identifiers. No component decision transfers through these links.
+
+| Input | Identifier |
+|---|---|
+| Atlas | `24b12553e7a7d0e41fcd34f436d834e0c06865d67b8becc1378183b52c3dbb1d` |
+| Banking catalogue | `c4cc68de17587e6b950e7423ee6351810b5488619e8f19542abaf05522fae1cb` |
+| Source commit | `19fb3570e875af64d985eb54e7a3c7d9e25022c07ea8388719d73f248473c2de` |
+| Methodology | 0.3.2 |
+
 ## NIST transitions on 2026-12-31
 
 Codex checked the [December 30 project notice](https://csrc.nist.gov/projects/crypto-transitions),

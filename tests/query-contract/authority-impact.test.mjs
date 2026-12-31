@@ -269,7 +269,8 @@ test('incomplete, forged, missing or repeated records and incompatible old boole
 test('each component role and each parameter owner gets an independent disposition', () => {
   const rows = reviewedRows(atlas, inputs.catalog);
   assert.equal(rows.mappings.size, 831);
-  assert.equal(rows.parameters.size, 294);
+  assert.equal(atlas.parameters.length, 524);
+  assert.equal(rows.parameters.size, 524 + 79); // Fact values plus independently reviewed binding values.
   const source = id => {
     const group = [...jobs, ...inputs.periodic].find(g => g.refs.some(ref => ref.id === id));
     const item = { ...alert, source: group.key, affected: [{ evidence: id }] };

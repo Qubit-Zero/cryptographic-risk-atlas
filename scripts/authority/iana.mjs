@@ -53,6 +53,26 @@ export function readRegistry(bytes) {
   };
 }
 
+// A shared download can contain individually cited rows. Only narrow a review
+// when every locator is explicit and the changes agree with the adapter.
+export function affectedRegistryRows(job, { changes, affected }) {
+  if (job?.type !== 'iana' || affected.some(r => r.scope !== 'row' || r.ambiguous?.length)) return;
+  const rows = changes.filter(c => !c.discovery);
+  if (!rows.length || rows.some(c => !c.table || !c.code || c.type === 'table')) return;
+  const targets = new Set();
+  const found = new Set();
+  for (const ref of job.refs) {
+    const exact = ref.locator.match(/^registry\[@id="([^"]+)"\]\/record\[value="([^"]+)"\](?:,|$)/);
+    if (!exact || ref.locator.includes(']/record[', exact[0].length)) return;
+    for (const change of rows) {
+      if (change.table !== exact[1] || change.code !== exact[2]) continue;
+      targets.add(ref.id);
+      found.add(change);
+    }
+  }
+  if (found.size === rows.length) return targets;
+}
+
 export function selectors(atlas, registry) {
   const watches = [];
   for (const source of atlas.evidence) {

@@ -1,7 +1,7 @@
 import { buildCatalog } from '../banking/catalog.mjs';
 import { paymentGuide } from '../banking/payments.mjs';
 import { exchangeDetails } from './exchange.mjs';
-import { browseTerms, declaredParameters, displayName, fieldLabel, hybridExchange, selections } from './topics.mjs';
+import { browseSelections, browseTerms, declaredParameters, displayName, fieldLabel, hybridExchange } from './topics.mjs';
 import { assessments, caseCount, curveReferences, overview, riskViews, sourceLinks } from './risk.mjs';
 import { atlas, coverage } from './atlas.mjs';
 import { esc } from './escape.mjs';
@@ -106,7 +106,7 @@ function catalogue(entities, views, external) {
   const openssl = entities.filter(e => e.identifiers.some(i => i.namespace === 'openssl.cipher'));
   const namespaces = new Set([...engineeringIdentifiers()].map(i => i.namespace));
   const software = [...external].filter(([, rows]) => rows.some(r => namespaces.has(r.input.namespace)));
-  const topics = [...selections, ['OpenSSL cipher names', openssl.map(e => e.id)],
+  const topics = [...browseSelections, ['OpenSSL cipher names', openssl.map(e => e.id)],
     ['Engineering identifiers', software.map(([id]) => id)]];
   return heading('Risk catalogue', 'Find an algorithm, curve or protocol by name, alias or identifier. Explore <a href="entities/secp256r1.html">P-256</a>, <a href="entities/ssh-mlkem768x25519-sha256.html">SSH hybrid key exchange</a> or <a href="entities/ml-kem-768.html">ML-KEM-768</a>.') +
     filters('Search names, identifiers or aliases', entities.length, topics) +
@@ -172,6 +172,19 @@ function operationGuide(guide) {
     </details></section>`;
 }
 
+function guidance({ operational_assumptions: assumptions = [], institutional_stances: positions = [] }) {
+  const references = ids => list(ids, id => `<a class="cite" href="#${esc(id)}">${esc(id)}</a>`);
+  const checks = assumptions.length ? `<section class="components"><h2>Operational assumptions</h2>
+    ${list(assumptions, row => `<article><p>${esc(row.statement)}</p>
+      <p>When unmet · ${esc(row.violation_effect)}</p>${references(row.facts)}</article>`)}</section>` : '';
+  if (!positions.length) return checks;
+  return checks + `<section class="components"><details><summary>Institutional positions · ${positions.length}</summary>
+    <p>Check the issuing body, edition and conditions for each use. A policy date alone does not set a technical rating.</p>
+    ${list(positions, row => `<article><h3>${esc([row.institution, row.document_version].filter(Boolean).join(' · '))}</h3>
+      ${json(row.scope)}<p>${esc(row.original_status)}</p>${references(row.facts)}</article>`)}
+    </details></section>`;
+}
+
 function detail(e, view, context, guide, external = []) {
   const { revision, names, evidence } = context;
   const parts = e.facts.filter(f => f.relation?.kind === 'component');
@@ -193,6 +206,7 @@ function detail(e, view, context, guide, external = []) {
     ${assessments(view, context)}
     ${curveReferences(view, context)}
     ${operationGuide(guide)}
+    ${guidance(e)}
     ${parts.length ? `<section class="components"><h2>Component roles</h2>
       <p>Check each role separately. A component assessment applies only within its stated scope.</p>
       <dl>${list(parts, ({ relation: r }) => `<dt><a href="${r.target}.html">${esc(names.get(r.target))}</a></dt><dd>${esc(r.role ?? "Component")}</dd>`)}</dl></section>` : ''}
