@@ -1,0 +1,4 @@
+interface:
+  display_name: "Atlas Authority Review"
+  short_description: "Review daily source changes, gaps and historical packets"
+  default_prompt: "Use $atlas-authority-review to check the latest Atlas authority observation, trace affected records and prepare private recommendations."

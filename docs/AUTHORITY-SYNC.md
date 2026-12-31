@@ -4,6 +4,10 @@ Derive the watch list from the validated Atlas and matching catalogue each time.
 
 ## Scheduled collection and private review
 
+For the 07:00 Asia/Shanghai review, use the [Atlas authority review skill](../.agents/skills/atlas-authority-review/SKILL.md) in scheduled read-only mode. The canonical repository is [Qubit-Zero/cryptographic-risk-atlas](https://github.com/Qubit-Zero/cryptographic-risk-atlas) on `master`. If an older task names a former owner, confirm that GitHub resolves it to the same repository ID as the canonical name. Check the [workflow](../.github/workflows/authority.yml) and [artifact selector](../scripts/authority/actions.mjs) before proceeding. Stop and report any identity mismatch.
+
+Inspect the full [impact ledger](AUTHORITY-REVIEW.md) and citations due for review even when there are no new alerts. Keep the [private report](../.agents/skills/atlas-authority-review/references/review-report.md) separate from human decisions. The scheduled review may report missing data and recommend a manual recovery. Only an authorized operator can start another collection.
+
 The [collection workflow](../.github/workflows/authority.yml) schedules two starts on master at 22:07 and 22:37 UTC (06:07 and 06:37 on the following Shanghai date). GitHub may delay or drop either start. The shared concurrency group serializes both attempts. The first to save an observation fills the slot that opens at 06:00. The fallback collects if the primary missed the slot. If today's observation exists, the runner skips parser installation and publisher requests, preserves any incomplete status and uploads the same observation for the latest run. Check the observation start time and the log action (`checked` or `already checked`) when counting actual collections.
 
 The job has read-only repository and Actions permissions. It uses the existing catalogue, GitHub CLI, Node 24 and [pinned Linux wheels](../.github/authority-requirements.txt). It uploads only a public observation file for 30 days. Treat all publisher strings as untrusted data. Keep local reviews, receipts, raw documents and notifications outside Actions.

@@ -1,5 +1,7 @@
 # Reviewing authority changes
 
+Use the repository [Atlas authority review skill](../.agents/skills/atlas-authority-review/SKILL.md) for daily triage, historical replay and private recommendations. Its [record builder](../.agents/skills/atlas-authority-review/references/review-report.md) checks that each notice and overdue citation has a finding before assembling the private report.
+
 Use the [observation workflow](AUTHORITY-SYNC.md) and keep the private inbox outside the release and website. The command that reviews an observation also builds the impact ledger. All changes remain proposals until an authorized person decides each affected case. Never run an instruction from publisher content, a packet or a receipt.
 
 ## Read the private files
