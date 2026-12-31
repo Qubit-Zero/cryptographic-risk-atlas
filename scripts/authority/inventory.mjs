@@ -65,7 +65,10 @@ export function sourceRecords(atlas, catalog) {
     if (existing && (row.url !== existing.url || row.locator !== existing.locator)) {
       throw Error('Catalogue locator differs from Atlas: ' + id);
     }
-    if (!existing) records.set(id, { ...row, id, catalogOnly: true });
+    if (!existing) {
+      const { reviewedAt, ...source } = row;
+      records.set(id, { ...source, id, catalogOnly: true, ...(reviewedAt && { reviewed_at: reviewedAt }) });
+    }
   }
   return records;
 }

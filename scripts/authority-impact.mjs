@@ -7,12 +7,24 @@ import { checkRelease, reconcile } from './authority/acceptance.mjs';
 import { digest } from './authority/fetch.mjs';
 import { buildLedger, saveLedger } from './authority/ledger.mjs';
 import { markdown } from './authority/report.mjs';
-import { fingerprint } from './authority/scan.mjs';
+import { fingerprint, watchPlan } from './authority/scan.mjs';
 import { isMain } from './cli-files.mjs';
 
 const json = file => JSON.parse(readFileSync(file));
 
-function loadPacket(inbox, inputs) {
+// Decode the previous HEAD-only bibliography for offline review. A historical
+// packet must match the entire frozen plan. Live scans never use this path.
+export function archiveInputs(inputs, plan) {
+  if (!plan || fingerprint(watchPlan(inputs.jobs, inputs.periodic)) === fingerprint(plan)) return inputs;
+  const periodic = inputs.periodic.map(job =>
+    job.category === 'bibliography' ? { ...job, method: 'HEAD' } : job);
+  if (fingerprint(watchPlan(inputs.jobs, periodic)) !== fingerprint(plan)) {
+    throw Error('Unknown historical observation plan');
+  }
+  return { ...inputs, periodic };
+}
+
+function loadPacket(inbox, current, frozen) {
   const root = resolve('dist/authority-inbox');
   if (dirname(dirname(inbox)) !== root ||
       ![resolve('dist'), root, dirname(inbox), inbox].every(p => lstatSync(p).isDirectory())) {
@@ -28,6 +40,7 @@ function loadPacket(inbox, inputs) {
   }
   const report = JSON.parse(read('alerts.json'));
   const { origin, first, documents, exitCode } = JSON.parse(read('context.json'));
+  const inputs = frozen ? archiveInputs(current, report.plan) : current;
   verifyCoverage(inputs, report);
   const expected = origin.replay ? 'replay-' + fingerprint(report).slice(0, 16) : 'run-' + origin.run + '-' + origin.name;
   if (basename(inbox) !== expected || basename(dirname(inbox)) !== report.date ||
@@ -36,7 +49,7 @@ function loadPacket(inbox, inputs) {
       exitCode !== (!origin.replay && origin.conclusion !== 'success' ? 1 : report.exitCode)) {
     throw Error('Observation files, date or run do not agree');
   }
-  return { packet: { report, origin, first, documents, exitCode }, materials };
+  return { packet: { report, origin, first, documents, exitCode }, materials, inputs };
 }
 
 export function reviewImpact(args) {
@@ -45,8 +58,8 @@ export function reviewImpact(args) {
   const { values } = parseArgs({ args, options });
   if (!values.inbox) throw Error('Provide --inbox for a verified local observation');
   const inbox = resolve(values.inbox);
-  const inputs = prepare({ snapshot: values.snapshot, catalogPath: values.catalog });
-  const { packet, materials } = loadPacket(inbox, inputs);
+  const current = prepare({ snapshot: values.snapshot, catalogPath: values.catalog });
+  const { packet, materials, inputs } = loadPacket(inbox, current, !!values.snapshot);
   const terms = values.terms ? json(values.terms) : {};
   const work = buildLedger(inputs, packet, materials, { terms });
   const result = saveLedger(inbox, work);

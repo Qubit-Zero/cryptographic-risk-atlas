@@ -2,17 +2,29 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepare } from '../../scripts/authority-check.mjs';
 import { reviewPacket, verifyCoverage } from '../../scripts/authority-daily.mjs';
+import { archiveInputs } from '../../scripts/authority-impact.mjs';
 import { sourceCoverage } from '../../scripts/authority/coverage.mjs';
 import { discoveryJobs, discover } from '../../scripts/authority/discovery.mjs';
 import { collector, digest } from '../../scripts/authority/fetch.mjs';
 import { periodicJobs, periodicUrl, observePeriodic } from '../../scripts/authority/periodic.mjs';
 import { reviewSet } from '../../scripts/authority/review-set.mjs';
-import { scan } from '../../scripts/authority/scan.mjs';
+import { scan, watchPlan } from '../../scripts/authority/scan.mjs';
 import { reviewedRows } from '../../scripts/authority/targets.mjs';
 
 const inputs = prepare();
 const { atlas, catalog, jobs, periodic, edition } = inputs;
 const day = '2026-12-31';
+
+test('only a complete historical plan can recover the former HEAD-only bibliography offline', async () => {
+  const legacy = periodic.map(job => job.category === 'bibliography' ? { ...job, method: 'HEAD' } : job);
+  const plan = watchPlan(jobs, legacy);
+  const historical = archiveInputs(inputs, plan);
+  assert.deepEqual(historical.periodic, legacy);
+  assert.equal(archiveInputs(inputs, watchPlan(jobs, periodic)), inputs);
+  assert.throws(() => archiveInputs(inputs, watchPlan(jobs, legacy.slice(1))), /Unknown historical/);
+  assert.throws(() => archiveInputs(inputs, { ...plan, sha256: 'corrupt' }), /Unknown historical/);
+  await assert.rejects(scan({ ...inputs, now: Date.now(), previous: { plan }, get: assert.fail }), /policy differs/);
+});
 
 test('an isolated notice for every citation reaches its cases, component roles and catalogue pages', () => {
   const pending = [...jobs, ...periodic].flatMap(group => group.refs.map(({ id }) => ({
@@ -51,13 +63,14 @@ test('every citation has one explicit policy and the dependency counts are indep
   assert.ok(periodic.every(j => j.category !== 'unclassified'));
   assert.equal(periodic.filter(j => j.priority === 'decision').length, 104);
   assert.equal(periodic.filter(j => j.priority === 'projection').length, 3);
-  assert.equal(periodic.filter(j => j.method === 'HEAD').length, 26);
+  assert.equal(periodic.filter(j => j.method === 'HEAD').length, 22);
+  assert.equal(periodic.filter(j => j.category === 'bibliography').length, 26);
   const report = { edition, date: day, lastComplete: {}, coverage: jobs.map(j => ({ key: j.key, status: 'compared' })) };
   const { rows, summary } = sourceCoverage(inputs, report);
   assert.deepEqual(summary, {
-    references: 617, daily: 352, periodic: 265, periodicDirect: 116, observedToday: 352,
-    outside: 265, incomplete: 0, notDue: 0, manualDue: 43,
-    pairs: { facts: 3450, decisions: 1348, projections: 201 },
+    references: 618, daily: 353, periodic: 265, periodicDirect: 116, observedToday: 353,
+    outside: 265, incomplete: 0, notDue: 0, manualDue: 0,
+    pairs: { facts: 3453, decisions: 1348, projections: 201 },
   });
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
   assert.equal(rows.filter(row => row.observation === 'outside this observation' && row.decisions.length).length, 116);
@@ -84,8 +97,8 @@ test('shared URLs retain both locators and use the higher priority. Unknown host
   }
 });
 
-test('bibliography checks never consume bodies or follow cross-origin redirects. Missing validators fail closed', async () => {
-  const job = periodic.find(j => j.category === 'bibliography');
+test('HEAD checks never consume bodies or follow cross-origin redirects. Missing validators fail closed', async () => {
+  const job = periodic.find(j => j.method === 'HEAD');
   const get = response => collector({ resolveUrl: periodicUrl, request: async (url, options) => {
     assert.equal(url, job.url);
     assert.equal(options.method, 'HEAD');

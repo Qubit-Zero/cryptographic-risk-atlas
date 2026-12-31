@@ -1,6 +1,8 @@
 import { sourceRecords } from './inventory.mjs';
 import { extraTerms, searchResidue } from './residue.mjs';
-import { bindingParameterKey, factParameterKey, identifierKey, mappingKey, statementKinds } from './targets.mjs';
+import {
+  bindingParameterKey, factParameterKey, identifierKey, mappingKey, reviewCondition, statementKinds, versionSensitive,
+} from './targets.mjs';
 
 const sorted = items => [...items].sort();
 const overlaps = (items, keys) => items?.some(id => keys.has(id));
@@ -88,8 +90,11 @@ function dependencies({ atlas, catalog }, refs) {
     entities.add(scope.entity);
     if (path) bindings.add(path);
     for (const [key, value] of Object.entries(scope.when ?? {})) {
-      if (typeof value === 'boolean') conditions.add(id + '/' + key);
-      if (/draft|profile|edition|revision|version/.test(key)) terms.add(key);
+      if (reviewCondition(key, value)) conditions.add(id + '/' + key);
+      if (versionSensitive(key)) {
+        terms.add(key);
+        if (typeof value === 'string') terms.add(value);
+      }
     }
   }
   for (const entity of atlas.entities) {

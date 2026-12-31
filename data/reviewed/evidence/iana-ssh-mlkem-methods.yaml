@@ -5,12 +5,12 @@ publisher: IANA
 title: Key Exchange Method Names
 url: https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xml
 document_id: Key Exchange Method Names
-document_version: Registry last updated 2026-09-08
+document_version: Registry last updated 2026-12-24
 locator: registry[@id="ssh-parameters-16"]/record[value="mlkem512-sha256" or value="mlkem768-sha256"
   or value="mlkem1024-sha384"]
 source_published_at: 2025-02-18
-accessed_at: 2026-12-21T07:36:01Z
-reviewed_at: 2026-12-21T07:56:04.244Z
+accessed_at: 2026-12-31T01:48:45.784Z
+reviewed_at: 2026-12-31T01:51:15.000Z
 review_status: reviewed
 specification_status: not_applicable
 license_note: Original factual summary and locator. Consult the publisher for reuse terms.

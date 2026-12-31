@@ -8,6 +8,10 @@ export const factParameterKey = row => 'fact/' + row.fact + '/' + row.name;
 export const bindingParameterKey = (id, name) => 'binding/' + id + '/' + name;
 export const statementKinds = ['institutional_stances', 'operational_assumptions', 'notes'];
 
+export const versionSensitive = name => /draft|profile|edition|revision|version/.test(name);
+export const reviewCondition = (name, value) => typeof value === 'boolean' ||
+  (typeof value === 'string' && versionSensitive(name));
+
 function add(index, key, row) {
   if (index.has(key)) throw Error('Ambiguous review target: ' + key);
   index.set(key, row);
@@ -37,7 +41,7 @@ export function reviewedRows(atlas, catalog) {
   }
   for (const row of [...atlas.decisions, ...atlas.projections]) {
     for (const [name, value] of Object.entries(row.scope.when ?? {})) {
-      if (typeof value === 'boolean') add(rows.conditions, row.id + '/' + name, value);
+      if (reviewCondition(name, value)) add(rows.conditions, row.id + '/' + name, value);
     }
   }
   for (const [id, ref] of Object.entries(catalog.sources)) {

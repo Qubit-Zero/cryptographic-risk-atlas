@@ -7,7 +7,7 @@ const rfc = (n, title, locator) => ({
   url: 'https://www.rfc-editor.org/rfc/rfc' + n + '.html',
 });
 const aws = (page, title, locator) => ({
-  title, publisher: 'AWS Payment Cryptography', version: 'Online documentation, 2026-12-21', locator,
+  title, publisher: 'AWS Payment Cryptography', version: 'Online documentation, 2026-12-31', locator,
   url: 'https://docs.aws.amazon.com/payment-cryptography/latest/' + page + '.html',
 });
 export const references = {
@@ -36,10 +36,10 @@ export const references = {
   'derived-keys': aws('DataAPIReference/API_DukptAttributes', 'DukptAttributes', 'DukptDerivationType, valid values'),
   'emv-issuer': aws('userguide/use-cases-issuers.generalfunctions.arqc', 'Verify an EMV ARQC and generate an ARPC', 'Issuer example, TDES_2KEY master key and optional response'),
   'arpc-response': aws('DataAPIReference/API_CryptogramAuthResponse', 'CryptogramAuthResponse', 'Request verification and response methods 1 and 2'),
-  'pin-translation': aws('userguide/translate-pin-data', 'Translate PIN data', 'Example translating ISO 4 DUKPT input to ISO 0 TDES output'),
+  'pin-translation': aws('userguide/translate-pin-data', 'Translate PIN data', 'First example, body and request attributes. ISO 4 DUKPT input to ISO 0 TDES output. The heading reverses the direction.'),
   'pin-formats': {
     publisher: 'PCI SSC', title: 'Implementing ISO Format 4 PIN Blocks', version: 'September 2021 information supplement',
-    locator: 'Format table and §§3–4, AES and TDEA translation examples',
+    locator: 'Format table (p. 7), §3 Figure 3.5 and §4 closing note (p. 11), terminal migration examples for formats 0, 3 and 4',
     url: 'https://listings.pcisecuritystandards.org/documents/Implementing_ISO_Format_4_PIN_Blocks_Information_Supplement.pdf',
   },
 };

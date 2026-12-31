@@ -3,11 +3,11 @@
   "audience": "banking",
   "language": "en",
   "snapshot": {
-    "sha256": "6890a9812ee21704453e5850fa2ee2c759afd1f6613e7a81e3fbba3421f08381",
+    "sha256": "f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845",
     "schema": "0.6.0",
     "methodology_revision": "0.3.2",
     "criteria_revision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27",
-    "data_revision": "sha256:507aedabe4a7ff9835378c7c44ed1ade98c3468db41e76789ff6d176637c0e54"
+    "data_revision": "sha256:fabfdc55c58948929ad3f1cde2408e628747d5b77e528de1d8675233fecae6c4"
   },
   "dimensions": [
     {
@@ -16630,6 +16630,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
+            "draft-sshm-mlkem-04",
             "draft-ssh-mlkem-01",
             "rfc4253-kex-host-negotiation"
           ],
@@ -16645,6 +16646,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
+            "draft-sshm-mlkem-04",
             "draft-ssh-mlkem-01",
             "rfc4253-kex-host-negotiation"
           ],
@@ -16660,6 +16662,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
+            "draft-sshm-mlkem-04",
             "draft-ssh-mlkem-01",
             "rfc4253-kex-host-negotiation"
           ],
@@ -16772,6 +16775,7 @@
         "iana-ssh-ed448",
         "rfc8709-ed448-signature",
         "iana-ssh-mlkem-methods",
+        "draft-sshm-mlkem-04",
         "draft-ssh-mlkem-01",
         "iana-ssh-ml-dsa",
         "draft-ssh-mldsa-08",
@@ -36590,7 +36594,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36605,7 +36609,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36616,6 +36620,7 @@
       ],
       "sourceIds": [
         "iana-ssh-mlkem-methods",
+        "draft-sshm-mlkem-04",
         "draft-ssh-mlkem-01",
         "rfc4253-kex-host-negotiation"
       ],
@@ -36632,6 +36637,7 @@
               "key_exchange": "mlkem512-sha256",
               "method_selected": true,
               "draft_profile_confirmed": true,
+              "draft_profile_revision": "draft-harrison-sshm-mlkem-04",
               "kem_operation_compliant": true,
               "exchange_completed": true,
               "rbg_strength": {
@@ -36644,7 +36650,7 @@
           "criteria": [
             "M-QS-001"
           ],
-          "reason": "The ML-KEM-512 shared secret meets the NIST floor for SSH method mlkem512-sha256 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows the cited draft. Host authentication and derived SSH keys are separate.",
+          "reason": "The ML-KEM-512 shared secret meets the NIST floor for SSH method mlkem512-sha256 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows draft-harrison-sshm-mlkem-04. Host authentication and derived SSH keys are separate.",
           "basis": [
             "ssh-mlkem512-sha256-kem-secret"
           ],
@@ -36654,7 +36660,7 @@
               "fact": "ssh-mlkem512-sha256-kem-secret"
             },
             {
-              "source": "draft-ssh-mlkem-01",
+              "source": "draft-sshm-mlkem-04",
               "fact": "ssh-mlkem512-sha256-kem-secret"
             },
             {
@@ -36680,7 +36686,7 @@
         "quantum-safe"
       ],
       "specificationStatus": "draft",
-      "summary": "The IANA method uses ML-KEM-512 and SHA-256 without a classical key exchange. The registry cites an expired draft. Its registration request and section headings differ in hyphenation.",
+      "summary": "The registered SSH method mlkem512-sha256 uses ML-KEM-512 and SHA-256 without a classical key exchange. The IANA entry cites draft-harrison-sshm-mlkem-04, an Internet-Draft.",
       "definitionFact": "ssh-mlkem512-sha256-definition",
       "assessmentState": "scoped",
       "searchTerms": [
@@ -36719,7 +36725,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36734,7 +36740,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36745,6 +36751,7 @@
       ],
       "sourceIds": [
         "iana-ssh-mlkem-methods",
+        "draft-sshm-mlkem-04",
         "draft-ssh-mlkem-01",
         "rfc4253-kex-host-negotiation"
       ],
@@ -36761,6 +36768,7 @@
               "key_exchange": "mlkem768-sha256",
               "method_selected": true,
               "draft_profile_confirmed": true,
+              "draft_profile_revision": "draft-harrison-sshm-mlkem-04",
               "kem_operation_compliant": true,
               "exchange_completed": true,
               "rbg_strength": {
@@ -36773,7 +36781,7 @@
           "criteria": [
             "M-QS-001"
           ],
-          "reason": "The ML-KEM-768 shared secret meets the NIST floor for SSH method mlkem768-sha256 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows the cited draft. Host authentication and derived SSH keys are separate.",
+          "reason": "The ML-KEM-768 shared secret meets the NIST floor for SSH method mlkem768-sha256 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows draft-harrison-sshm-mlkem-04. Host authentication and derived SSH keys are separate.",
           "basis": [
             "ssh-mlkem768-sha256-kem-secret"
           ],
@@ -36783,7 +36791,7 @@
               "fact": "ssh-mlkem768-sha256-kem-secret"
             },
             {
-              "source": "draft-ssh-mlkem-01",
+              "source": "draft-sshm-mlkem-04",
               "fact": "ssh-mlkem768-sha256-kem-secret"
             },
             {
@@ -36809,7 +36817,7 @@
         "quantum-safe"
       ],
       "specificationStatus": "draft",
-      "summary": "The IANA method uses ML-KEM-768 and SHA-256 without a classical key exchange. The registry cites an expired draft. Its registration request and section headings differ in hyphenation.",
+      "summary": "The registered SSH method mlkem768-sha256 uses ML-KEM-768 and SHA-256 without a classical key exchange. The IANA entry cites draft-harrison-sshm-mlkem-04, an Internet-Draft.",
       "definitionFact": "ssh-mlkem768-sha256-definition",
       "assessmentState": "scoped",
       "searchTerms": [
@@ -36848,7 +36856,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36863,7 +36871,7 @@
           ],
           "sourceIds": [
             "iana-ssh-mlkem-methods",
-            "draft-ssh-mlkem-01",
+            "draft-sshm-mlkem-04",
             "rfc4253-kex-host-negotiation"
           ],
           "origin": "snapshot"
@@ -36874,6 +36882,7 @@
       ],
       "sourceIds": [
         "iana-ssh-mlkem-methods",
+        "draft-sshm-mlkem-04",
         "draft-ssh-mlkem-01",
         "rfc4253-kex-host-negotiation"
       ],
@@ -36890,6 +36899,7 @@
               "key_exchange": "mlkem1024-sha384",
               "method_selected": true,
               "draft_profile_confirmed": true,
+              "draft_profile_revision": "draft-harrison-sshm-mlkem-04",
               "kem_operation_compliant": true,
               "exchange_completed": true,
               "rbg_strength": {
@@ -36902,7 +36912,7 @@
           "criteria": [
             "M-QS-001"
           ],
-          "reason": "The ML-KEM-1024 shared secret meets the NIST floor for SSH method mlkem1024-sha384 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows the cited draft. Host authentication and derived SSH keys are separate.",
+          "reason": "The ML-KEM-1024 shared secret meets the NIST floor for SSH method mlkem1024-sha384 after a completed exchange with FIPS 203 randomness and input checks. Confirm the implementation follows draft-harrison-sshm-mlkem-04. Host authentication and derived SSH keys are separate.",
           "basis": [
             "ssh-mlkem1024-sha384-kem-secret"
           ],
@@ -36912,7 +36922,7 @@
               "fact": "ssh-mlkem1024-sha384-kem-secret"
             },
             {
-              "source": "draft-ssh-mlkem-01",
+              "source": "draft-sshm-mlkem-04",
               "fact": "ssh-mlkem1024-sha384-kem-secret"
             },
             {
@@ -36938,7 +36948,7 @@
         "quantum-safe"
       ],
       "specificationStatus": "draft",
-      "summary": "The IANA method uses ML-KEM-1024 and SHA-384 without a classical key exchange. The registry cites an expired draft. Its registration request and section headings differ in hyphenation.",
+      "summary": "The registered SSH method mlkem1024-sha384 uses ML-KEM-1024 and SHA-384 without a classical key exchange. The IANA entry cites draft-harrison-sshm-mlkem-04, an Internet-Draft.",
       "definitionFact": "ssh-mlkem1024-sha384-definition",
       "assessmentState": "scoped",
       "searchTerms": [
@@ -46930,8 +46940,15 @@
       "publisher": "IANA",
       "title": "Key Exchange Method Names",
       "url": "https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xml",
-      "version": "Registry last updated 2026-09-08",
+      "version": "Registry last updated 2026-12-24",
       "locator": "registry[@id=\"ssh-parameters-16\"]/record[value=\"mlkem512-sha256\" or value=\"mlkem768-sha256\" or value=\"mlkem1024-sha384\"]"
+    },
+    "draft-sshm-mlkem-04": {
+      "publisher": "IETF Datatracker",
+      "title": "Module-Lattice Key Exchange in SSH",
+      "url": "https://www.ietf.org/archive/id/draft-harrison-sshm-mlkem-04.txt",
+      "version": "draft-harrison-sshm-mlkem-04",
+      "locator": "§§3, 3.1.1–3.1.3 and 5, exchange messages, method names, parameter sets, exchange hashes and registration request. This individual Internet-Draft replaces the earlier draft-harrison-mlkem-ssh series."
     },
     "draft-ssh-mlkem-01": {
       "publisher": "IETF Datatracker",
@@ -47320,51 +47337,58 @@
     "key-export": {
       "title": "Export keys",
       "publisher": "AWS Payment Cryptography",
-      "version": "Online documentation, 2026-12-21",
+      "version": "Online documentation, 2026-12-31",
       "locator": "TR-34 asymmetric export and TR-31 header table, Version ID",
-      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/keys-export.html"
+      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/keys-export.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "derived-keys": {
       "title": "DukptAttributes",
       "publisher": "AWS Payment Cryptography",
-      "version": "Online documentation, 2026-12-21",
+      "version": "Online documentation, 2026-12-31",
       "locator": "DukptDerivationType, valid values",
-      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/DataAPIReference/API_DukptAttributes.html"
+      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/DataAPIReference/API_DukptAttributes.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "pin-formats": {
       "publisher": "PCI SSC",
       "title": "Implementing ISO Format 4 PIN Blocks",
       "version": "September 2021 information supplement",
-      "locator": "Format table and §§3–4, AES and TDEA translation examples",
-      "url": "https://listings.pcisecuritystandards.org/documents/Implementing_ISO_Format_4_PIN_Blocks_Information_Supplement.pdf"
+      "locator": "Format table (p. 7), §3 Figure 3.5 and §4 closing note (p. 11), terminal migration examples for formats 0, 3 and 4",
+      "url": "https://listings.pcisecuritystandards.org/documents/Implementing_ISO_Format_4_PIN_Blocks_Information_Supplement.pdf",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "emv-issuer": {
       "title": "Verify an EMV ARQC and generate an ARPC",
       "publisher": "AWS Payment Cryptography",
-      "version": "Online documentation, 2026-12-21",
+      "version": "Online documentation, 2026-12-31",
       "locator": "Issuer example, TDES_2KEY master key and optional response",
-      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/use-cases-issuers.generalfunctions.arqc.html"
+      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/use-cases-issuers.generalfunctions.arqc.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "pin-translation": {
       "title": "Translate PIN data",
       "publisher": "AWS Payment Cryptography",
-      "version": "Online documentation, 2026-12-21",
-      "locator": "Example translating ISO 4 DUKPT input to ISO 0 TDES output",
-      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/translate-pin-data.html"
+      "version": "Online documentation, 2026-12-31",
+      "locator": "First example, body and request attributes. ISO 4 DUKPT input to ISO 0 TDES output. The heading reverses the direction.",
+      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/userguide/translate-pin-data.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "arpc-response": {
       "title": "CryptogramAuthResponse",
       "publisher": "AWS Payment Cryptography",
-      "version": "Online documentation, 2026-12-21",
+      "version": "Online documentation, 2026-12-31",
       "locator": "Request verification and response methods 1 and 2",
-      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/DataAPIReference/API_CryptogramAuthResponse.html"
+      "url": "https://docs.aws.amazon.com/payment-cryptography/latest/DataAPIReference/API_CryptogramAuthResponse.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "bc-secp256k1-oid": {
       "title": "SECObjectIdentifiers",
       "publisher": "Bouncy Castle",
       "version": "prov 1.87",
       "locator": "secp256k1 · ASN.1 object identifier",
-      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/asn1/sec/SECObjectIdentifiers.html#secp256k1"
+      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/asn1/sec/SECObjectIdentifiers.html#secp256k1",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "sha2-oids": {
       "title": "Cryptographic Algorithm Object Registration",
@@ -47392,252 +47416,288 @@
       "version": "prov 1.87",
       "title": "Bouncy Castle · field",
       "locator": "org.bouncycastle.asn1.sec.SECObjectIdentifiers.secp256k1",
-      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/asn1/sec/SECObjectIdentifiers.html#secp256k1"
+      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/asn1/sec/SECObjectIdentifiers.html#secp256k1",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openbsd-crypt-pref-8977593c59": {
       "publisher": "OpenBSD",
       "version": "7.7",
       "title": "OpenBSD crypt · crypt-pref",
       "locator": "crypt_newhash(3) · explicit bcrypt preference and base-2 cost",
-      "url": "https://man.openbsd.org/OpenBSD-7.7/crypt_newhash.3"
+      "url": "https://man.openbsd.org/OpenBSD-7.7/crypt_newhash.3",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-cng-algorithm-4e704d54d3": {
       "publisher": "Microsoft",
-      "version": "Documentation checked 2026-12-21",
+      "version": "Documentation checked 2026-12-31",
       "title": "Windows CNG · algorithm",
       "locator": "CNG Algorithm Identifiers · Bcrypt.h constants",
-      "url": "https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers"
+      "url": "https://learn.microsoft.com/en-us/windows/win32/seccng/cng-algorithm-identifiers",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-boringssl-symbol-1a063324e5": {
       "publisher": "BoringSSL",
       "version": "f825229291043d674fffa6bad2086ebdc2a0b936",
       "title": "BoringSSL · symbol",
       "locator": "include/openssl/aead.h · AES-GCM and ChaCha20-Poly1305 AEAD declarations",
-      "url": "https://raw.githubusercontent.com/google/boringssl/f825229291043d674fffa6bad2086ebdc2a0b936/include/openssl/aead.h"
+      "url": "https://raw.githubusercontent.com/google/boringssl/f825229291043d674fffa6bad2086ebdc2a0b936/include/openssl/aead.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-jca-signature-94deb11a63": {
       "publisher": "Oracle",
       "version": "Java SE 21",
       "title": "Java JCA / JCE · signature",
       "locator": "Standard Algorithm Names, signature names",
-      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html"
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-jca-mac-94deb11a63": {
       "publisher": "Oracle",
       "version": "Java SE 21",
       "title": "Java JCA / JCE · mac",
       "locator": "Standard Algorithm Names, mac names",
-      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html"
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-jca-cipher-94deb11a63": {
       "publisher": "Oracle",
       "version": "Java SE 21",
       "title": "Java JCA / JCE · cipher",
-      "locator": "Standard Algorithm Names, cipher names",
-      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html"
+      "locator": "Cipher and mode tables, AESWrap and AESWrapPad equivalence to AES with KW or KWP and NoPadding",
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-pkcs11-mechanism-73e45d1b6a": {
       "publisher": "Oracle",
       "version": "Java SE 21",
       "title": "PKCS #11 · mechanism",
       "locator": "SunPKCS11 provider mapping table, Cipher, Mac and Signature mechanisms",
-      "url": "https://docs.oracle.com/en/java/javase/21/security/pkcs11-reference-guide1.html"
+      "url": "https://docs.oracle.com/en/java/javase/21/security/pkcs11-reference-guide1.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-pkcs11-mechanism-ccb01eab7b": {
       "publisher": "OASIS",
       "version": "3.1",
       "title": "PKCS #11 Specification Version 3.1",
       "locator": "§§6.16.1–6.16.3, CKM_AES_KEY_WRAP and CKM_AES_KEY_WRAP_KWP. Check IV and input formatting separately.",
-      "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html"
+      "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/os/pkcs11-spec-v3.1-os.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-package-29887dd94e": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · package",
       "locator": "crypto/ecdsa",
-      "url": "https://pkg.go.dev/crypto/ecdsa@go1.24.0"
+      "url": "https://pkg.go.dev/crypto/ecdsa@go1.24.0",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-package-5c1b7b590e": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · package",
       "locator": "crypto/mlkem",
-      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0"
+      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-symbol-8ffad9be53": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · symbol",
       "locator": "crypto/sha256.Sum256",
-      "url": "https://pkg.go.dev/crypto/sha256@go1.24.0#Sum256"
+      "url": "https://pkg.go.dev/crypto/sha256@go1.24.0#Sum256",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-symbol-aa44f56a32": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · symbol",
       "locator": "crypto/sha512.Sum384",
-      "url": "https://pkg.go.dev/crypto/sha512@go1.24.0#Sum384"
+      "url": "https://pkg.go.dev/crypto/sha512@go1.24.0#Sum384",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-symbol-0df05176a1": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · symbol",
       "locator": "crypto/sha512.Sum512",
-      "url": "https://pkg.go.dev/crypto/sha512@go1.24.0#Sum512"
+      "url": "https://pkg.go.dev/crypto/sha512@go1.24.0#Sum512",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-bc-class-e240180719": {
       "publisher": "Bouncy Castle",
       "version": "prov 1.87",
       "title": "Bouncy Castle · class",
       "locator": "org.bouncycastle.crypto.digests.SHA256Digest",
-      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/digests/SHA256Digest.html"
+      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/digests/SHA256Digest.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-bc-class-f12295108d": {
       "publisher": "Bouncy Castle",
       "version": "prov 1.87",
       "title": "Bouncy Castle · class",
       "locator": "org.bouncycastle.crypto.engines.AESWrapEngine",
-      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/engines/AESWrapEngine.html"
+      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/engines/AESWrapEngine.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-bc-class-e2e210c400": {
       "publisher": "Bouncy Castle",
       "version": "prov 1.87",
       "title": "Bouncy Castle · class",
       "locator": "org.bouncycastle.crypto.engines.AESWrapPadEngine",
-      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/engines/AESWrapPadEngine.html"
+      "url": "https://downloads.bouncycastle.org/java/docs/bcprov-jdk18on-javadoc/org/bouncycastle/crypto/engines/AESWrapPadEngine.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-gmssl-symbol-038a641731": {
       "publisher": "GmSSL",
       "version": "3.1.1",
       "title": "GmSSL · symbol",
       "locator": "sm2_sign declaration in sm2.h",
-      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm2.h"
+      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm2.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-gmssl-symbol-befce28c42": {
       "publisher": "GmSSL",
       "version": "3.1.1",
       "title": "GmSSL · symbol",
       "locator": "sm3_digest declaration in sm3.h",
-      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm3.h"
+      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm3.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-gmssl-symbol-884cf76c40": {
       "publisher": "GmSSL",
       "version": "3.1.1",
       "title": "GmSSL · symbol",
       "locator": "sm4_encrypt declaration in sm4.h",
-      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm4.h"
+      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm4.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-gmssl-symbol-92c28b2fce": {
       "publisher": "GmSSL",
       "version": "3.1.1",
       "title": "GmSSL · symbol",
       "locator": "sm9_encrypt declaration in sm9.h",
-      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm9.h"
+      "url": "https://raw.githubusercontent.com/guanzhi/GmSSL/v3.1.1/include/gmssl/sm9.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.kdf-9975b2e397": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_KDF-KB",
       "locator": "Name and description · EVP_KDF-KB",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-KB/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-KB/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.kdf-e291efe34d": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_KDF-SS",
       "locator": "Name and description · EVP_KDF-SS",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-SS/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-SS/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.kdf-d8e132adb5": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_KDF-SCRYPT",
       "locator": "Name and description · EVP_KDF-SCRYPT",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-SCRYPT/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_KDF-SCRYPT/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.rand-a754470847": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_RAND-CTR-DRBG",
       "locator": "Name and description · EVP_RAND-CTR-DRBG",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-CTR-DRBG/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-CTR-DRBG/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.rand-68f85f6119": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_RAND-HMAC-DRBG",
       "locator": "Name and description · EVP_RAND-HMAC-DRBG",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-HMAC-DRBG/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-HMAC-DRBG/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.rand-1d1976882b": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_RAND-HASH-DRBG",
       "locator": "Name and description · EVP_RAND-HASH-DRBG",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-HASH-DRBG/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_RAND-HASH-DRBG/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-gnark-package-e6845eda6c": {
       "publisher": "Consensys gnark-crypto",
       "version": "v0.18.0",
       "title": "gnark-crypto · package",
       "locator": "github.com/consensys/gnark-crypto/ecc/bls12-381",
-      "url": "https://pkg.go.dev/github.com/consensys/gnark-crypto@v0.18.0/ecc/bls12-381"
+      "url": "https://pkg.go.dev/github.com/consensys/gnark-crypto@v0.18.0/ecc/bls12-381",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.cipher-05a642b945": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_CIPHER-AES",
       "locator": "Algorithm names · GCM, WRAP, WRAP-PAD and XTS",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_CIPHER-AES/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-symbol-0fca1a31fc": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · symbol",
       "locator": "crypto/mlkem.GenerateKey768",
-      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0#GenerateKey768"
+      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0#GenerateKey768",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-go-symbol-db809cadc2": {
       "publisher": "Go",
       "version": "go1.24.0",
       "title": "Go cryptography · symbol",
       "locator": "crypto/mlkem.GenerateKey1024",
-      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0#GenerateKey1024"
+      "url": "https://pkg.go.dev/crypto/mlkem@go1.24.0#GenerateKey1024",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-liboqs-symbol-c320f99c11": {
       "publisher": "Open Quantum Safe",
       "version": "0.14.0",
       "title": "liboqs · symbol",
       "locator": "src/kem/kem.h · ML-KEM macros",
-      "url": "https://raw.githubusercontent.com/open-quantum-safe/liboqs/0.14.0/src/kem/kem.h"
+      "url": "https://raw.githubusercontent.com/open-quantum-safe/liboqs/0.14.0/src/kem/kem.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.kem-d76e1a7ce3": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_KEM-ML-KEM",
       "locator": "Name and description · EVP_KEM-ML-KEM",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-liboqs-symbol-aeffc32c7f": {
       "publisher": "Open Quantum Safe",
       "version": "0.14.0",
       "title": "liboqs · symbol",
       "locator": "src/sig/sig.h · ML-DSA macros",
-      "url": "https://raw.githubusercontent.com/open-quantum-safe/liboqs/0.14.0/src/sig/sig.h"
+      "url": "https://raw.githubusercontent.com/open-quantum-safe/liboqs/0.14.0/src/sig/sig.h",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-openssl-evp.signature-5d24d81bc2": {
       "publisher": "OpenSSL",
       "version": "3.5",
       "title": "EVP_SIGNATURE-ML-DSA",
       "locator": "Name and description · EVP_SIGNATURE-ML-DSA",
-      "url": "https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/"
+      "url": "https://docs.openssl.org/3.5/man7/EVP_SIGNATURE-ML-DSA/",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     },
     "adapter-jca-digest-94deb11a63": {
       "publisher": "Oracle",
       "version": "Java SE 21",
       "title": "Java JCA / JCE · digest",
       "locator": "Standard Algorithm Names, digest names",
-      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html"
+      "url": "https://docs.oracle.com/en/java/javase/21/docs/specs/security/standard-names.html",
+      "reviewedAt": "2026-12-31T01:56:03.000Z"
     }
   },
   "factValuations": {

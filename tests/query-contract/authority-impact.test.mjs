@@ -21,11 +21,12 @@ import { distributionFiles } from '../../scripts/distribution/build.mjs';
 
 const inputs = prepare();
 const { atlas, jobs, edition } = inputs;
-const job = jobs.find(j => j.refs.some(ref => ref.id === 'draft-ssh-mlkem-01'));
+const job = jobs.find(j => j.refs.some(ref => ref.id === 'draft-sshm-mlkem-04'));
+const revision = 'draft-harrison-sshm-mlkem-04';
 const date = '2026-12-31';
 const now = Date.parse(date + 'T06:07:00+08:00');
 const lookupMethods = [['mlkem512-sha256', 128], ['mlkem768-sha256', 192], ['mlkem1024-sha384', 256]];
-const original = { url: job.url + '-01.txt', sha256: digest('old') };
+const original = { url: job.url + '-04.txt', sha256: digest('old') };
 const replacement = { url: 'https://www.ietf.org/archive/id/draft-example-04.txt', sha256: digest('new') };
 const changes = [{ path: ['series', 'status'], before: 'current', after: 'replaced', replacement: 'draft-example' }];
 const key = fingerprint([job.key, changes]);
@@ -39,7 +40,7 @@ const state = {
 };
 const packet = reviewPacket(inputs, state, { run: 1, conclusion: 'success' }, now);
 const files = [
-  ['guides/other.md', 'Unlinked text\nThe registry cites an\nexpired draft.'],
+  ['guides/other.md', 'Unlinked text\nThe method cites draft-harrison-\nsshm-mlkem-04.'],
   ['releases/example.json', '{"method":"mlkem512_sha256"}'],
   ['notes.md', 'This additional phrase is only in this file.'],
 ];
@@ -56,6 +57,7 @@ test('the review set covers raw citations, conditions, alias hits, navigation an
   assert.deepEqual(item.selected.parents, ['ssh']);
   assert.equal(item.selected.entries.length, 3);
   assert.ok(item.selected.conditions.includes('ssh-mlkem512-sha256-kem-secret-decision/draft_profile_confirmed'));
+  assert.ok(item.selected.conditions.includes('ssh-mlkem512-sha256-kem-secret-decision/draft_profile_revision'));
   assert.ok(item.coCitations.includes('iana-ssh-mlkem-methods'));
   assert.deepEqual(item.selected.files, files.map(([path]) => path));
   assert.deepEqual(item.residue[0].hits[0].lines, [2]);
@@ -172,9 +174,13 @@ function queryCases(value, bits) {
     exchange_completed: true, rbg_strength: { eq: bits, unit: 'bits' } };
   const base = { protocol: 'SSH', use: 'key-establishment', property: 'shared-secret-confidentiality',
     threat: 'An adversary with quantum computing capabilities.' };
-  return [['conditional', {}], ['conditional', { ...base, when }],
-    ['excluded', { ...base, when: { ...when, draft_profile_confirmed: false } }],
-    ['matched', { ...base, when: { ...when, draft_profile_confirmed: true } }]]
+  const versioned = { ...when, draft_profile_revision: revision };
+  const confirmed = { ...when, draft_profile_confirmed: true };
+  return [['conditional', {}], ['conditional', { ...base, when: versioned }],
+    ['conditional', { ...base, when: confirmed }],
+    ['excluded', { ...base, when: { ...confirmed, draft_profile_revision: 'draft-harrison-mlkem-ssh-01' } }],
+    ['excluded', { ...base, when: { ...versioned, draft_profile_confirmed: false } }],
+    ['matched', { ...base, when: { ...versioned, draft_profile_confirmed: true } }]]
     .map(([expected, observations]) => ({ id, value, namespace: 'iana.ssh.kex', observations,
       before: expected, after: expected, legacy: expected === 'matched' }));
 }
@@ -195,10 +201,31 @@ function example() {
   return form;
 }
 
-test('all twelve SSH query boundaries are executed against the actual snapshot for the named case', () => {
+test('the earlier SSH series remains historical across the Atlas and all three catalogue summaries', () => {
+  const historical = atlas.evidence_usage['draft-ssh-mlkem-01'];
+  const successor = atlas.evidence_usage['draft-sshm-mlkem-04'];
+  const stems = lookupMethods.map(([value]) => 'ssh-' + value).sort();
+  assert.deepEqual(historical, { facts: stems.map(id => id + '-definition'), decisions: [], projections: [] });
+  assert.deepEqual(successor.decisions, stems.map(id => id + '-kem-secret-decision'));
+  assert.equal(successor.facts.length, 12);
+  assert.equal(job.refs.find(ref => ref.id === 'draft-sshm-mlkem-04').revision, '04');
+  for (const id of stems) {
+    const entry = inputs.catalog.items[id];
+    assert.ok(entry.summary.includes(revision));
+    assert.ok(!entry.summary.includes('draft-harrison-mlkem-ssh-01'));
+    assert.ok(entry.sourceIds.includes('draft-sshm-mlkem-04'));
+    assert.ok(entry.sourceIds.includes('draft-ssh-mlkem-01'));
+    const decision = atlas.decisions.find(row => row.id === id + '-kem-secret-decision');
+    assert.equal(decision.scope.when.draft_profile_revision, revision);
+    assert.equal(decision.scope.when.draft_profile_confirmed, true);
+    assert.equal(entry.specificationStatus, 'draft');
+  }
+});
+
+test('SSH profile and revision boundaries run against each named method in the actual snapshot', () => {
   const form = example();
   const [row] = form.items;
-  assert.equal(row.probes.length, 12);
+  assert.equal(row.probes.length, 18);
   assert.equal(reconcile(ledger, form, inputs, inputs, candidate).reconciled, row.targets.length);
   row.probes[0].after = 'matched';
   assert.throws(() => reconcile(ledger, form, inputs, inputs, candidate), /Unexpected applicability/);
@@ -225,6 +252,8 @@ test('incomplete, forged, missing or repeated records and incompatible old boole
     [(_, row) => { row.targets.find(t => t.kind === 'conditions').compatibility = null; }, /historical condition/],
     [(_, row) => { row.probes = row.probes.filter(p => p.before !== 'excluded'); }, /boundaries/],
     [(_, row) => { row.probes = row.probes.filter(p => p.before !== 'conditional' || !p.observations.when); }, /isolated/],
+    [(_, row) => { row.probes = row.probes.filter(p => p.observations.when?.draft_profile_revision !==
+      'draft-harrison-mlkem-ssh-01'); }, /isolated.*draft_profile_revision/],
     [(_, row) => {
       row.targets.find(t => t.id.endsWith('/draft_profile_confirmed')).compatibility = 'incompatible';
     }, /Legacy/],

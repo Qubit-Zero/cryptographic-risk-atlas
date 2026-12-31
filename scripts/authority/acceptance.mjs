@@ -9,7 +9,7 @@ import { lookup } from '../query.mjs';
 import { assertReceipt } from '../review-release.mjs';
 import { digest } from './fetch.mjs';
 import { ledgerId } from './ledger.mjs';
-import { reviewedRows } from './targets.mjs';
+import { reviewCondition, reviewedRows, versionSensitive } from './targets.mjs';
 
 const filled = value => typeof value === 'string' && !!value.trim();
 const targetKey = (kind, id) => JSON.stringify([kind, id]);
@@ -62,22 +62,29 @@ function probeResult(atlas, id, probe) {
   return [...entity.decisions, ...entity.excluded_decisions].find(row => row.id === id)?.applicability ?? 'absent';
 }
 
-function checkBoolean(id, field, probes, incompatible) {
-  const positives = probes.filter(p => p.before === 'matched' &&
-    typeof p.observations?.when?.[field] === 'boolean' && (!incompatible || p.legacy === true));
+function checkCondition(id, field, expected, probes, incompatible, side) {
+  const positives = probes.filter(p => p[side] === 'matched' &&
+    p.observations?.when?.[field] === expected && (!incompatible || p.legacy === true));
   for (const positive of positives) {
     const omitted = structuredClone(positive.observations);
     delete omitted.when[field];
-    const contrary = structuredClone(positive.observations);
-    contrary.when[field] = !contrary.when[field];
     const sameCaller = probes.filter(p => p.value === positive.value && p.namespace === positive.namespace);
-    if (sameCaller.some(p => p.before === 'conditional' && isDeepStrictEqual(p.observations, omitted)) &&
-        sameCaller.some(p => p.before === 'excluded' && isDeepStrictEqual(p.observations, contrary))) return;
+    if (!sameCaller.some(p => p[side] === 'conditional' && isDeepStrictEqual(p.observations, omitted))) continue;
+    for (const other of sameCaller) {
+      const value = other.observations?.when?.[field];
+      if (other[side] !== 'excluded' || value === expected || typeof value !== typeof expected) continue;
+      if (typeof value === 'string' && !filled(value)) continue;
+      const contrary = structuredClone(positive.observations);
+      contrary.when[field] = value;
+      if (isDeepStrictEqual(other.observations, contrary)) return;
+    }
   }
-  throw Error('Missing isolated Boolean boundaries: ' + id + '/' + field);
+  throw Error('Missing isolated condition boundaries: ' + id + '/' + field + ' (' + side + ')');
 }
 
-function checkProbes(id, probes, before, after, replacement, sensitive) {
+function checkProbes(previous, proposedCase, probes, before, after, sensitive) {
+  const id = previous.id;
+  const replacement = proposedCase?.id ?? null;
   const incompatible = sensitive.some(t => t.compatibility === 'incompatible');
   const seen = new Set(), proposed = new Set();
   for (const probe of probes) {
@@ -97,7 +104,13 @@ function checkProbes(id, probes, before, after, replacement, sensitive) {
     throw Error('Missing historical caller probe for ' + id);
   }
   for (const condition of sensitive) {
-    checkBoolean(id, condition.id.slice(id.length + 1), probes, condition.compatibility === 'incompatible');
+    const key = condition.id.slice(id.length + 1);
+    checkCondition(id, key, previous.scope.when[key], probes, condition.compatibility === 'incompatible', 'before');
+  }
+  for (const [key, value] of Object.entries(proposedCase?.scope.when ?? {})) {
+    if (versionSensitive(key) && reviewCondition(key, value)) {
+      checkCondition(id, key, value, probes, false, 'after');
+    }
   }
 }
 
@@ -119,10 +132,10 @@ function checkCases(item, targets, probes, before, after) {
     const conditions = item.selected.conditions.filter(k => k.startsWith(id + '/'))
       .map(k => targets.get(targetKey('conditions', k)));
     const sensitive = conditions.filter(t => t.compatibility === 'incompatible' ||
-      /draft|edition|profile|revision|version/.test(t.id.split('/').at(-1)));
+      versionSensitive(t.id.split('/').at(-1)));
     const required = changed || row.action !== 'retain' || sensitive.length > 0;
     const cases = probes.filter(p => p.id === id);
-    if (required || cases.length) checkProbes(id, cases, before, after, nextId, sensitive);
+    if (required || cases.length) checkProbes(old, next, cases, before, after, sensitive);
   }
 }
 

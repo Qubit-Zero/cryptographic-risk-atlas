@@ -1,6 +1,6 @@
-// Pin one public release. Disclosure is computed from its records and sources.
+// Pin both verified exports. The commit supplies an immutable methodology link.
 export const edition = Object.freeze({
-  commit: '38dd369cadd718d3d8e593f52064518a6252a13e41c68574a4c7a74ca862fdf2',
-  snapshot: '6890a9812ee21704453e5850fa2ee2c759afd1f6613e7a81e3fbba3421f08381',
-  catalog: '4539df19f56294653de5b6c53e554d0aea8b50e3931282d1dbb85d69264ef493',
+  commit: '03e30a35da493ad51171df5fcd09b70030f7f5e062637a7ee9cee8d718934b77',
+  snapshot: 'f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845',
+  catalog: 'a8dd67af2432f055af8c93495982d9ca97f4ce270349a3c7f5e927bfa1dd1555',
 });

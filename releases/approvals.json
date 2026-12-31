@@ -77,6 +77,12 @@
       "after_sha256": "6890a9812ee21704453e5850fa2ee2c759afd1f6613e7a81e3fbba3421f08381",
       "receipt": "banking-algorithm-scopes.review.json",
       "receipt_sha256": "c5e259369989690b3ff1d0f61ce191bbf5f8f8f0924b45a93ad99db1b0527b0d"
+    },
+    {
+      "before_commit": "03e30a35da493ad51171df5fcd09b70030f7f5e062637a7ee9cee8d718934b77",
+      "after_sha256": "f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845",
+      "receipt": "ssh-draft-profile.review.json",
+      "receipt_sha256": "9402b7b9bab848accfe2ccee3e7643675d6a19a51e3b50a4c723976d272628ae"
     }
   ]
 }

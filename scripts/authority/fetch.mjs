@@ -4,7 +4,53 @@ import { officialUrl } from './inventory.mjs';
 
 export const digest = value => createHash('sha256').update(value).digest('hex');
 
-async function download(input, method, { request, maxBytes, timeoutMs, resolveUrl }) {
+function retryTime(value, now) {
+  if (!value) return;
+  const time = /^\d+$/.test(value) ? now + Number(value) * 1000 : Date.parse(value);
+  if (time > now) return Math.min(time, 8.64e15);
+}
+
+function publisherChallenge(headers) {
+  return ['cf-mitigated', 'x-vercel-mitigated'].some(key => headers.get(key)?.toLowerCase() === 'challenge');
+}
+
+function responseError(response, now, challenge) {
+  const { status, headers } = response;
+  const suffix = challenge ? ' (publisher challenge)' : status === 403 ? ' (access denied)' : '';
+  return Object.assign(Error('HTTP ' + status + suffix), {
+    status, transient: !challenge && [408, 429, 500, 502, 503, 504].includes(status),
+    retryAt: retryTime(headers.get('retry-after'), now),
+  });
+}
+
+async function readResponse(response, method, maxBytes, htmlDigestOnly) {
+  if (method === 'HEAD') {
+    await response.body?.cancel();
+    const etag = response.headers.get('etag');
+    const modified = response.headers.get('last-modified');
+    if (!etag?.trim() && !Number.isFinite(Date.parse(modified))) {
+      throw Error('Publisher supplied no metadata validator');
+    }
+    return { sha256: digest(JSON.stringify({ etag, modified })) };
+  }
+  if (htmlDigestOnly && !/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type') ?? '')) {
+    await response.body?.cancel();
+    throw Error('Expected a bibliographic HTML page');
+  }
+  const chunks = [];
+  const hash = createHash('sha256');
+  let length = 0;
+  for await (const part of response.body ?? []) {
+    length += part.length;
+    if (length > maxBytes) throw Error('Publisher input too large');
+    hash.update(part);
+    if (!htmlDigestOnly) chunks.push(part);
+  }
+  if (!length) throw Error('Empty publisher response');
+  return { sha256: hash.digest('hex'), ...(!htmlDigestOnly && { bytes: Buffer.concat(chunks) }) };
+}
+
+async function download(input, method, { request, maxBytes, timeoutMs, resolveUrl, now, htmlDigestOnly }) {
   let url = resolveUrl(input);
   const signal = AbortSignal.timeout(timeoutMs);
   for (let i = 0; i < 5; i++) {
@@ -12,65 +58,70 @@ async function download(input, method, { request, maxBytes, timeoutMs, resolveUr
       method, redirect: 'manual', signal, credentials: 'omit',
       headers: { 'user-agent': 'Cryptographic-Risk-Atlas/1.0 (public evidence review)' },
     });
-    if (response.status !== 200) {
+    const challenge = publisherChallenge(response.headers);
+    if (response.status !== 200 || challenge) {
       await response.body?.cancel();
-      if ([301, 302, 303, 307, 308].includes(response.status) && response.headers.has('location')) {
+      const error = responseError(response, now(), challenge);
+      if ([301, 302, 303, 307, 308].includes(response.status) && response.headers.has('location') &&
+          !challenge && !htmlDigestOnly && !error.retryAt) {
         url = resolveUrl(response.headers.get('location'), url);
         continue;
       }
-      const retry = response.headers.get('retry-after');
-      const delay = retry && (/^\d+$/.test(retry) ? Number(retry) * 1000 : Date.parse(retry) - Date.now());
-      throw Object.assign(Error('HTTP ' + response.status), {
-        status: response.status, transient: [408, 429, 500, 502, 503, 504].includes(response.status), delay,
-      });
+      throw error;
     }
-    if (method === 'HEAD') {
-      await response.body?.cancel();
-      const etag = response.headers.get('etag');
-      const modified = response.headers.get('last-modified');
-      if (!etag?.trim() && !Number.isFinite(Date.parse(modified))) {
-        throw Error('Publisher supplied no metadata validator');
-      }
-      return { url, sha256: digest(JSON.stringify({ etag, modified })), checked: new Date().toISOString() };
-    }
-    const chunks = [];
-    let length = 0;
-    for await (const part of response.body) {
-      length += part.length;
-      if (length > maxBytes) throw Error('Publisher input too large');
-      chunks.push(part);
-    }
-    if (!length) throw Error('Empty publisher response');
-    const bytes = Buffer.concat(chunks);
-    return { bytes, url, sha256: digest(bytes), checked: new Date().toISOString() };
+    const record = await readResponse(response, method, maxBytes, htmlDigestOnly);
+    return { ...record, url, checked: new Date(now()).toISOString() };
   }
   throw Error('Too many publisher redirects');
 }
 
-// Bound retries, total input, redirects and per-host request cadence. A publisher
-// asking for a long pause should be checked later instead of retrying early.
+function failure(input, error, retryAt, now) {
+  const message = error.cause?.code || error.message;
+  const later = retryAt > now ? new Date(retryAt).toISOString() : undefined;
+  return Object.assign(Error(input + ' — ' + message + (later ? ' (retry after ' + later + ')' : '')),
+    { status: error.status, ...(later && { retryAt: later }) });
+}
+
+// Serialize each publisher through the complete request and retry cycle.
+// Requests already queued must see a rate limit returned by the first request.
 export function collector({ request = fetch, interval = 400, maxBytes = 32 * 1024 * 1024, retries = 2,
-  timeoutMs = 60_000, resolveUrl = officialUrl } = {}) {
-  const next = new Map(), paused = new Map();
-  return async function obtain(input, method = 'GET') {
+  timeoutMs = 60_000, resolveUrl = officialUrl, now = Date.now, sleep = pause, maxWaitMs = 30_000 } = {}) {
+  const next = new Map(), active = new Map();
+  async function read(host, input, method, { htmlDigestOnly, deadline = Infinity, retryAfter }) {
+    if (retryAfter > (next.get(host) ?? 0)) next.set(host, retryAfter);
+    for (let attempt = 0; ; attempt++) {
+      const start = Math.max(now(), next.get(host) ?? 0);
+      if (start - now() > maxWaitMs || start >= deadline) {
+        const reason = start >= deadline ? 'Periodic observation budget exhausted' : 'Publisher requested a later retry';
+        throw failure(input, Error(reason), start, now());
+      }
+      if (start > now()) await sleep(start - now());
+      if (now() >= deadline) throw failure(input, Error('Periodic observation budget exhausted'));
+      next.set(host, now() + interval);
+      try {
+        return await download(input, method, { request, maxBytes, timeoutMs, resolveUrl, now, htmlDigestOnly });
+      } catch (error) {
+        const transient = error.transient || error.name === 'TimeoutError' || error.cause?.code;
+        const backoff = error.status === 429 ? 15_000 * 2 ** attempt : 1000 * 2 ** attempt;
+        const waitUntil = Math.max(error.retryAt ?? 0, transient ? now() + backoff : 0);
+        next.set(host, Math.max(next.get(host), waitUntil));
+        if (!transient || attempt >= retries || waitUntil - now() > maxWaitMs || waitUntil >= deadline) {
+          throw failure(input, error, waitUntil, now());
+        }
+      }
+    }
+  }
+  return async function obtain(input, method = 'GET', options = {}) {
     if (!['GET', 'HEAD'].includes(method)) throw Error('Unsupported observation method');
     const host = new URL(resolveUrl(input)).host;
-    for (let attempt = 0; ; attempt++) {
-      const start = Math.max(Date.now(), next.get(host) ?? 0);
-      next.set(host, start + interval);
-      if (start > Date.now()) await pause(start - Date.now());
-      if (paused.get(host) > Date.now()) throw Error('Publisher requested a later retry: ' + host);
-      try {
-        return await download(input, method, { request, maxBytes, timeoutMs, resolveUrl });
-      } catch (err) {
-        const transient = err.transient || err.name === 'TimeoutError' || err.cause?.code;
-        if (err.delay > 0) paused.set(host, Date.now() + err.delay);
-        if (!transient || attempt >= retries || err.delay > 30_000) {
-          throw Object.assign(Error(input + ' — ' + (err.cause?.code || err.message)), { status: err.status });
-        }
-        const wait = Math.max(err.delay || 0, 1000 * (2 ** attempt) + Math.random() * 500);
-        next.set(host, Math.max(next.get(host), Date.now() + wait));
-      }
+    const prior = active.get(host);
+    const task = () => read(host, input, method, options);
+    const pending = prior ? prior.then(task, task) : task();
+    active.set(host, pending);
+    try {
+      return await pending;
+    } finally {
+      if (active.get(host) === pending) active.delete(host);
     }
   };
 }

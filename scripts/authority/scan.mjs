@@ -137,8 +137,18 @@ async function inBatches(jobs, concurrency, visit) {
 
 // Never count carried fingerprints as observations made today. Failures stay
 // due and retry in the next slot. Keep a separate time budget for this tier.
-async function periodicPass(jobs, state, get, inspect, results) {
-  const deadline = Date.now() + 4 * 60_000;
+async function periodicPass(jobs, state, get, inspect, results, priorErrors = []) {
+  const deadline = Date.now() + 10 * 60_000;
+  const hosts = new Map(jobs.map(job => [job.key, new URL(job.url).host]));
+  const paused = new Map();
+  for (const { source, warnings } of priorErrors) {
+    const host = hosts.get(source);
+    if (!host) continue;
+    for (const warning of warnings) {
+      const until = Date.parse(warning.retryAt);
+      if (until > (paused.get(host) ?? 0)) paused.set(host, until);
+    }
+  }
   await inBatches(jobs, 4, async job => {
     const previous = state.records[job.key];
     const last = previous?.checked;
@@ -150,7 +160,7 @@ async function periodicPass(jobs, state, get, inspect, results) {
     }
     const outcome = await inspect(job, () => {
       if (Date.now() >= deadline) throw Error('Periodic observation budget exhausted');
-      return observePeriodic(job, get, previous?.observed);
+      return observePeriodic(job, get, previous?.observed, { deadline, retryAfter: paused.get(hosts.get(job.key)) });
     });
     const checked = state.records[job.key]?.checked;
     results.push({ ...outcome, ...schedule, last: checked ?? null,
@@ -176,7 +186,9 @@ export async function scan({ atlas, catalog, jobs, edition, get, now, previous, 
     try {
       result = await read();
     } catch (error) {
-      result = { changes: [], warnings: [{ url: job.url, message: error.message }] };
+      const warning = { url: job.url, message: error.message };
+      if (error.retryAt) warning.retryAt = error.retryAt;
+      result = { changes: [], warnings: [warning] };
     }
     return record(state, job, result, atlas, catalog);
   }
@@ -198,7 +210,7 @@ export async function scan({ atlas, catalog, jobs, edition, get, now, previous, 
       state.discovery[job.id] = candidates;
       results.push({ ...result, candidates: candidates && Object.keys(candidates).length });
     }
-    await periodicPass(periodic, state, getPeriodic, inspect, results);
+    await periodicPass(periodic, state, getPeriodic, inspect, results, previous?.errors);
   }
   state.coverage = results.sort((a, b) => a.key.localeCompare(b.key));
   state.pending.sort((a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source));

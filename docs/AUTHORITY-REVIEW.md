@@ -32,7 +32,7 @@ npm run impact:authorities -- --inbox "$INBOX"
 npm run impact:authorities -- --inbox "$INBOX" --snapshot "$OLD_PUBLIC" --catalog "$OLD_CATALOG" --terms "$TERMS"
 ```
 
-The offline command preserves the observation exit status. Exit 2 means that review is pending. Exit 1 indicates missing, failed or inconsistent evidence. Building a ledger does not acknowledge an alert. A replay is for inspection only.
+The offline command preserves the observation exit status. Exit 2 means that review is pending. Exit 1 indicates missing, failed or inconsistent evidence. Building a ledger does not acknowledge an alert. A replay is for inspection only. A frozen pair can reconstruct the earlier HEAD-only bibliography plan when its entire fingerprint matches. Its historical checks remain metadata observations. A live collection requires the current plan.
 
 ## Verify approved work
 
@@ -47,7 +47,7 @@ Record the returned `candidate` in the human form after checking the exact outpu
 
 - Record `sourceCheck.scope` and the two source checks `before` and `after`. Each needs `url`, `version`, `status`, `locator`, `sha256` and `verified`. Use original publications or index snapshots for additions and removals. Keep the item pending if either side is unavailable. Header validators are insufficient for passage verification.
 - Each target needs `action` (`retain`, `revise` or `withdraw`), `reason` and the actual human's `confirmedBy`. Use `replacement` for an ID change on a revision. A missing, duplicate, extra or pending disposition prevents completion. The verifier compares structured records in both editions. It keeps the roles of a shared component separate and distinguishes a fact parameter from a binding parameter. File matches, discovery candidates and the alert itself require human interpretation.
-- Check every Boolean condition for `compatibility` (`equivalent` or `incompatible`). An incompatible premise requires a historical caller test and a distinct condition or other explicit change that prevents accidental reuse.
+- Check every Boolean condition and every string naming a draft, profile, edition, revision or version for `compatibility` (`equivalent` or `incompatible`). An incompatible premise requires a historical caller test and a distinct condition or other explicit change that prevents accidental reuse. Test version-sensitive fields separately in both the previous and the proposed case, including new revision fields.
 - Supply `probes` for changed cases and version-sensitive premises. Each probe carries the old case `id`, lookup `value`, optional `namespace`, independent `observations` and expected applicability `before` and `after`. Exercise matched, conditional and excluded inputs. For a withdrawal the removed case returns `absent`. Mark a historical positive input with `legacy: true` when a premise changed incompatibly. Verify missing and explicitly contrary observations separately.
 
 ```sh

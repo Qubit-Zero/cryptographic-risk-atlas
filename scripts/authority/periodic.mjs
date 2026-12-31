@@ -34,10 +34,21 @@ const categories = {
 const publishers = new Map(Object.entries(categories).flatMap(([group, hosts]) => hosts.map(h => [h, group])));
 const intervals = { software: [7, 30], network: [7, 30], standard: [14, 30], policy: [7, 14], bibliography: [30, 90] };
 
+// These HTML pages intermittently or permanently omit validators. Keep one
+// comparable byte signal across runs, even when Last-Modified reappears.
+const bibliographyPages = new Set([
+  'https://www.cwi.nl/en/news/2012/cwi-cryptanalist-discovers-new-cryptographic-attack-variant-in-flame-spy-malware/',
+  'https://www.schneier.com/academic/archives/1994/09/description_of_a_new.html',
+  'https://www.schneier.com/academic/fortuna/',
+  'https://ir.cwi.nl/pub/26763',
+]);
+
 export function periodicUrl(input, parent) {
   const url = new URL(input, parent);
   if (url.protocol !== 'https:' || url.username || url.password || url.port || !publishers.has(url.hostname) ||
-      (parent && url.origin !== new URL(parent).origin)) throw Error('Unsupported periodic publisher or redirect');
+      (parent && url.origin !== new URL(parent).origin)) {
+    throw Error(parent ? 'Unsupported redirect outside the original HTTPS origin' : 'Unsupported periodic publisher');
+  }
   url.hash = '';
   return url.href;
 }
@@ -53,7 +64,7 @@ export function periodicJobs(atlas, catalog, daily) {
     const url = category === 'unclassified' ? target.href : periodicUrl(target.href);
     const key = 'periodic:' + digest(url);
     if (!groups.has(key)) groups.set(key, { key, type: 'periodic', category, url, refs: [],
-      method: category === 'bibliography' ? 'HEAD' : 'GET' });
+      method: category === 'bibliography' && !bibliographyPages.has(url) ? 'HEAD' : 'GET' });
     groups.get(key).refs.push(ref);
   }
   for (const job of groups.values()) {
@@ -71,9 +82,11 @@ export function nextReview(checked, days) {
 
 // A successful HEAD proves only that a bibliographic validator was returned.
 // All other responses remain opaque bytes. Do not parse code, PDFs or scripts.
-export async function observePeriodic(job, get, previous) {
+export async function observePeriodic(job, get, previous, timing = {}) {
   if (job.category === 'unclassified') throw Error('Publisher needs a monitoring policy');
-  const record = await get(job.url, job.method);
+  const htmlDigestOnly = job.category === 'bibliography' && job.method === 'GET';
+  if (htmlDigestOnly && !bibliographyPages.has(job.url)) throw Error('Unsupported bibliographic page');
+  const record = await get(job.url, job.method, { ...timing, htmlDigestOnly });
   if (!record.sha256 || !record.url || periodicUrl(record.url, job.url) !== record.url) {
     throw Error('Invalid periodic observation');
   }

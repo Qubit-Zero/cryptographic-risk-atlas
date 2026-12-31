@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: draft-sshm-mlkem-04
+publisher: IETF Datatracker
+title: Module-Lattice Key Exchange in SSH
+url: https://www.ietf.org/archive/id/draft-harrison-sshm-mlkem-04.txt
+document_id: draft-harrison-sshm-mlkem
+document_version: draft-harrison-sshm-mlkem-04
+locator: §§3, 3.1.1–3.1.3 and 5, exchange messages, method names, parameter sets,
+  exchange hashes and registration request. This individual Internet-Draft replaces
+  the earlier draft-harrison-mlkem-ssh series.
+source_published_at: 2026-12-18
+accessed_at: 2026-12-31T01:48:48.070Z
+reviewed_at: 2026-12-31T01:51:15.000Z
+review_status: reviewed
+specification_status: draft
+license_note: Original factual summary and locator. Consult the publisher for reuse terms.

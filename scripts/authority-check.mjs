@@ -6,6 +6,7 @@ import { readBaseline } from './authority/baseline.mjs';
 import { collector, digest } from './authority/fetch.mjs';
 import { inventory } from './authority/inventory.mjs';
 import { periodicJobs, periodicUrl } from './authority/periodic.mjs';
+import { periodicRequest } from './authority/periodic-request.mjs';
 import { runOnce } from './authority/store.mjs';
 import { isMain, jsonBytes } from './cli-files.mjs';
 import { buildDataset } from './export-data.mjs';
@@ -35,8 +36,8 @@ export function prepare({ snapshot, catalogPath, seedPath } = {}) {
 }
 
 export function collectors() {
-  return { get: collector(), getPeriodic: collector({ resolveUrl: periodicUrl, interval: 750,
-    retries: 0, timeoutMs: 15_000, maxBytes: 16 * 1024 * 1024 }) };
+  return { get: collector(), getPeriodic: collector({ request: periodicRequest, resolveUrl: periodicUrl,
+    interval: 750, retries: 2, maxWaitMs: 60_000, timeoutMs: 15_000, maxBytes: 16 * 1024 * 1024 }) };
 }
 
 export async function check(args, get) {
