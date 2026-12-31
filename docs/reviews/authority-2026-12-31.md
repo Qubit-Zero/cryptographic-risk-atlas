@@ -24,6 +24,19 @@ The [43 individual receipts](../../catalogs/banking-source-reviews.json) cover 3
 
 The [catalogue builder](../../scripts/banking/source-reviews.mjs) binds each review to its own locator and uses. It rejects a stale review before stamping the output. The original access timestamp, review date and publication version have distinct meanings. The next scheduled review for these 43 references is 2027-06-29 unless an earlier change requires another check.
 
+## Follow-up on NSA migration guidance
+
+On 2026-12-31 Codex reopened [NSA release 4662430 of December 2](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and [advisory PP-26-4956, December 2026, version 1.0](https://www.aha.org/system/files/media/file/2026/12/national-security-agency-cybersecurity-advisory-immediate-actions-to-push-toward-post-quantum-december-2026.pdf#page=1). This was a second pass by the same reviewer. The opening paragraph addresses NSS owners, operators and vendors about accelerating migration. Under “What should organizations do now?” the NSA says NSS owners and operators **must** prioritize implementation of CNSA 2.0. The advisory covers the inventory of key establishment and signatures in section 1 on page 1. Footnote 1 identifies the NSS scope.
+
+The [policy receipt](../../releases/nsa-nss-policy.review.json) corrects “should” in six statements. It preserves the broader migration stance and adds no deadline. The source check establishes the wording on the review date. It does not establish when the discrepancy arose.
+
+| Use | Reviewed entities |
+| --- | --- |
+| Digital signature | [RSA](../../data/reviewed/entity/rsa-signature-fips186.yaml), [ECDSA](../../data/reviewed/entity/ecdsa-signature-fips186.yaml), [EdDSA](../../data/reviewed/entity/eddsa-signature-fips186.yaml) |
+| Key establishment | [RSA](../../data/reviewed/entity/rsa-key-establishment-sp80056b.yaml), [elliptic curve DH and MQV](../../data/reviewed/entity/ecc-dh-mqv-sp80056a.yaml), [finite field DH and MQV](../../data/reviewed/entity/ffc-dh-mqv-sp80056a.yaml) |
+
+Each entity links its `-nsa-nss-acceleration` fact to `nsa-nss-pqc-acceleration` and `nsa-pp-26-4956-inventory`. The policy and full views return the revised wording. No decision, binding or projection relies on these facts. The existing evidence and entity review dates describe the original batches. This review covers only the six statements.
+
 ## Collection boundaries
 
 The previous observation recorded 24 incomplete periodic groups covering 26 references. Preserve that failure history. The [collection policy](../AUTHORITY-SYNC.md) limits retries, checks only original publisher addresses and separates validator checks from byte digests. A challenge, a redirect outside the permitted origin or a persistent rate limit remains a gap. A successful release comparison does not establish that a publisher was reachable.

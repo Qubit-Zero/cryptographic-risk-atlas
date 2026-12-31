@@ -1,6 +1,6 @@
-// Pin both verified exports and the revision that supplied the source data.
+// Pin both verified exports. The commit supplies an immutable methodology link.
 export const edition = Object.freeze({
-  commit: 'a030b3968fef979f725c3fdf1e70ce49c2295e4056a5626382811c67a22251ee',
-  snapshot: 'f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845',
-  catalog: 'a8dd67af2432f055af8c93495982d9ca97f4ce270349a3c7f5e927bfa1dd1555',
+  commit: '66c64c3987d74c2b2e161e1a8e54d88b21aec0435889cf98248aee11ca69790b',
+  snapshot: 'f0a2d33dcf6a5b4fe83e86ad2ea575f0cf15f9c142838ee7f477bbcae1c9364c',
+  catalog: 'a9a7721b7db07dcb1f330e15feee48cf65f718d37f6bdd62e8881a1e57b2469d',
 });

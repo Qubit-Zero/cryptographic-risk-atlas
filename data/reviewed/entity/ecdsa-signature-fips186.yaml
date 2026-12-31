@@ -118,8 +118,9 @@ facts:
     kind: policy
     scope: {entity: ecdsa-signature-fips186, use: digital-signature}
     statement: NSA calls on US National Security Systems owners, operators and vendors to accelerate
-      migration immediately. Its inventory covers public-key dependencies and signatures. NSS owners
-      and operators should prioritize CNSA 2.0. The advice applies to a system using this mechanism.
+      migration immediately. Its inventory covers public-key dependencies and signatures.
+      NSS owners and operators must prioritize implementation of CNSA 2.0.
+      The advice applies to a system using this mechanism.
     evidence: [nsa-nss-pqc-acceleration, nsa-pp-26-4956-inventory]
 decisions:
   - id: ecdsa-signature-qv

@@ -3,11 +3,11 @@
   "audience": "banking",
   "language": "en",
   "snapshot": {
-    "sha256": "f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845",
+    "sha256": "f0a2d33dcf6a5b4fe83e86ad2ea575f0cf15f9c142838ee7f477bbcae1c9364c",
     "schema": "0.6.0",
     "methodology_revision": "0.3.2",
     "criteria_revision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27",
-    "data_revision": "sha256:fabfdc55c58948929ad3f1cde2408e628747d5b77e528de1d8675233fecae6c4"
+    "data_revision": "sha256:1cd12e4b2a914e91c2cd3ca9ac4c1de5d3e3cf5db496a9256cf3e0c2c8aa2636"
   },
   "dimensions": [
     {

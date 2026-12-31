@@ -143,16 +143,37 @@ test('optional components cannot recommend mutually exclusive configurations', (
   ['hpke-ech-base-dhkem-confidentiality']);
 });
 
-test('migration policy remains distinct from assessed properties and hybrid evidence gaps', () => {
-  const owner = id => snapshot.entities.find(entity => entity.id === id);
-  assert.deepEqual(owner('sha-1').institutional_stances.map(x => x.original_status), ['Deprecated', 'Disallowed after 2030']);
-  assert.equal(decision('sha-1-preimage-resistance-decision').status, 'quantum-safe');
-  for (const id of ['rsa-signature-fips186', 'rsa-key-establishment-sp80056b', 'ecdsa-signature-fips186',
-    'eddsa-signature-fips186', 'ecc-dh-mqv-sp80056a', 'ffc-dh-mqv-sp80056a']) {
-    const positions = owner(id).institutional_stances;
+test('NSA addresses vendors on migration and requires NSS owners and operators to prioritize CNSA 2.0', () => {
+  for (const [id, use] of [
+    ['rsa-signature-fips186', 'digital-signature'],
+    ['ecdsa-signature-fips186', 'digital-signature'],
+    ['eddsa-signature-fips186', 'digital-signature'],
+    ['rsa-key-establishment-sp80056b', 'key-establishment'],
+    ['ecc-dh-mqv-sp80056a', 'key-establishment'],
+    ['ffc-dh-mqv-sp80056a', 'key-establishment'],
+  ]) {
+    const policy = lookup(snapshot, id, undefined, 'policy');
+    const positions = policy.entities[0].institutional_stances;
     assert.ok(positions.some(x => x.original_status === 'Accelerate planned PQC migration'));
-    assert.ok(positions.some(x => x.institution === 'NSA' && /National Security Systems/.test(JSON.stringify(x.scope))));
+    const nsa = positions.find(x => x.institution === 'NSA');
+    assert.equal(nsa.original_status, 'Immediately accelerate the transition to PQC');
+    assert.deepEqual(nsa.scope, { entity: id, use,
+      conditions: ['Owners and operators of US National Security Systems and their vendors.'] });
+    const factId = id + '-nsa-nss-acceleration';
+    assert.deepEqual(nsa.facts, [factId]);
+    const fact = policy.facts.find(row => row.id === factId);
+    assert.deepEqual(fact.scope, { entity: id, use });
+    assert.deepEqual(fact.evidence, ['nsa-nss-pqc-acceleration', 'nsa-pp-26-4956-inventory']);
+    assert.match(fact.statement, /owners, operators and vendors to accelerate migration immediately\./);
+    assert.match(fact.statement, /\. NSS owners and operators must prioritize implementation of CNSA 2\.0\./);
+    assert.ok(!lookup(snapshot, id, undefined, 'risk').facts.some(row => row.id === factId));
   }
+});
+
+test('migration policy remains distinct from assessed properties and hybrid evidence gaps', () => {
+  const sha1 = snapshot.entities.find(entity => entity.id === 'sha-1');
+  assert.deepEqual(sha1.institutional_stances.map(x => x.original_status), ['Deprecated', 'Disallowed after 2030']);
+  assert.equal(decision('sha-1-preimage-resistance-decision').status, 'quantum-safe');
   for (const id of ['sha-224', 'sha-512-224', 'sha3-224']) {
     assert.deepEqual(decision(id + '-collision-resistance-decision').criteria, ['M-QV-002']);
   }
