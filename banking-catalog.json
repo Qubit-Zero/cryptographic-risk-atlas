@@ -3,11 +3,11 @@
   "audience": "banking",
   "language": "en",
   "snapshot": {
-    "sha256": "24b12553e7a7d0e41fcd34f436d834e0c06865d67b8becc1378183b52c3dbb1d",
+    "sha256": "f0a4fb78c2de56b506eacead7bf4d1eb21a88c4296105935a5f35395fe88bf18",
     "schema": "0.6.0",
     "methodology_revision": "0.3.2",
     "criteria_revision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27",
-    "data_revision": "sha256:25e0166ad879140b46b8af62a47b17d55859217f4acef19bb51defd861855435"
+    "data_revision": "sha256:bdf0095883a7d62677d43d715ce99135d30562fed26d213a7ff7131033cf5bb7"
   },
   "dimensions": [
     {
@@ -9966,10 +9966,10 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of security strength."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 192,
                 "unit": "bits"
@@ -10064,10 +10064,10 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of security strength."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 256,
                 "unit": "bits"
@@ -10373,11 +10373,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 128 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 128,
                 "unit": "bits"
@@ -10462,11 +10462,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 128 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 128,
                 "unit": "bits"
@@ -10551,11 +10551,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 192,
                 "unit": "bits"
@@ -10640,11 +10640,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 192,
                 "unit": "bits"
@@ -10729,11 +10729,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 256,
                 "unit": "bits"
@@ -10818,11 +10818,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 256,
                 "unit": "bits"
@@ -10907,11 +10907,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 128 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 128,
                 "unit": "bits"
@@ -10996,11 +10996,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 128 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 128,
                 "unit": "bits"
@@ -11085,11 +11085,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 192,
                 "unit": "bits"
@@ -11174,11 +11174,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 192,
                 "unit": "bits"
@@ -11263,11 +11263,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 256,
                 "unit": "bits"
@@ -11361,11 +11361,11 @@
             "property": "signature-unforgeability",
             "threat": "An adversary with quantum computing capabilities.",
             "conditions": [
-              "The original message is signed directly using the standard's pure signature interface.",
               "Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of security strength.",
               "At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability under chosen-message attack (EUF-CMA)."
             ],
             "when": {
+              "signature_interface": "pure-direct",
               "rbg_strength": {
                 "ge": 256,
                 "unit": "bits"
@@ -20239,7 +20239,7 @@
               "fact": "jose-rsa-oaep-256-transport"
             },
             {
-              "source": "rfc9958-agreement-and-signatures",
+              "source": "rfc9958-key-transport",
               "fact": "jose-rsa-oaep-256-transport"
             }
           ]
@@ -20646,7 +20646,7 @@
               "fact": "jose-rsa1-5-transport"
             },
             {
-              "source": "rfc9958-agreement-and-signatures",
+              "source": "rfc9958-key-transport",
               "fact": "jose-rsa1-5-transport"
             }
           ]
@@ -20769,7 +20769,7 @@
               "fact": "jose-rsa-oaep-transport"
             },
             {
-              "source": "rfc9958-agreement-and-signatures",
+              "source": "rfc9958-key-transport",
               "fact": "jose-rsa-oaep-transport"
             }
           ]
@@ -46197,6 +46197,13 @@
       "versionKind": "review-date",
       "reviewedAt": "2026-12-21T06:01:21.958Z",
       "locator": "registry[@id=\"web-signature-encryption-algorithms\"]/record[value=\"RSA-OAEP-256\"]. JOSE values in the alg usage location. Row dates apply to all listed values."
+    },
+    "rfc9958-key-transport": {
+      "publisher": "RFC Editor",
+      "title": "Post-Quantum Cryptography for Engineers",
+      "url": "https://www.rfc-editor.org/rfc/rfc9958.html#section-4",
+      "version": "RFC 9958",
+      "locator": "Section 4, key agreement and key transport paragraph. RSA key transport for establishing a shared key. Informational RFC."
     },
     "iana-jose-jwe-gcm": {
       "publisher": "Internet Assigned Numbers Authority (IANA)",

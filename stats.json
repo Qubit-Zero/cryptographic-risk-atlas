@@ -2,7 +2,7 @@
   "statsVersion": 1,
   "snapshot": {
     "schemaVersion": "0.6.0",
-    "dataRevision": "sha256:25e0166ad879140b46b8af62a47b17d55859217f4acef19bb51defd861855435",
+    "dataRevision": "sha256:bdf0095883a7d62677d43d715ce99135d30562fed26d213a7ff7131033cf5bb7",
     "methodologyRevision": "0.3.2",
     "criteriaRevision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27"
   },
@@ -16,7 +16,7 @@
         "composite": 29
       }
     },
-    "evidenceRecords": 621,
+    "evidenceRecords": 622,
     "facts": 2231,
     "directAssessments": {
       "total": 486,

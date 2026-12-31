@@ -44,7 +44,7 @@ facts:
       - rfc7518-jwe-algorithms
       - rfc7516-header-fields
       - nist-ir8547-key-establishment
-      - rfc9958-agreement-and-signatures
+      - rfc9958-key-transport
 decisions:
   - id: jose-rsa-oaep-256-transport-decision
     scope:
@@ -55,5 +55,5 @@ decisions:
     reason: The NIST RSA key transport assessment applies to the encrypted key for this recipient.
       Evaluate the content cipher separately.
 review:
-  reviewed_at: 2026-12-23T03:23:58.274Z
-  reviewer: Codex, protocol scope review and same-agent second pass
+  reviewed_at: 2026-12-31T08:54:08.645Z
+  reviewer: Codex primary-source review and same-agent recheck

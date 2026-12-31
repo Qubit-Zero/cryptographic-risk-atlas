@@ -5,7 +5,7 @@ name: ML-DSA-65
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewed_at: 2026-12-31T08:54:08.645Z
   reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
@@ -36,10 +36,10 @@ facts:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of
           security strength.
       when:
+        signature_interface: pure-direct
         rbg_strength: &a1
           ge: 192
           unit: bits
@@ -72,10 +72,10 @@ facts:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of
           security strength.
       when:
+        signature_interface: pure-direct
         rbg_strength:
           ge: 192
           unit: bits
@@ -152,10 +152,10 @@ decisions:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 192 bits of
           security strength.
       when:
+        signature_interface: pure-direct
         rbg_strength: *a1
     status: quantum-safe
     criteria:

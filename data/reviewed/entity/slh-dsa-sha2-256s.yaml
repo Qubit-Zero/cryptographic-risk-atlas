@@ -5,7 +5,7 @@ name: SLH-DSA-SHA2-256s
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewed_at: 2026-12-31T08:54:08.645Z
   reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
@@ -36,12 +36,12 @@ facts:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of
           security strength.
         - At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability
           under chosen-message attack (EUF-CMA).
       when:
+        signature_interface: pure-direct
         rbg_strength: &a1
           ge: 256
           unit: bits
@@ -77,12 +77,12 @@ facts:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of
           security strength.
         - At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability
           under chosen-message attack (EUF-CMA).
       when:
+        signature_interface: pure-direct
         rbg_strength:
           ge: 256
           unit: bits
@@ -153,12 +153,12 @@ decisions:
       property: signature-unforgeability
       threat: An adversary with quantum computing capabilities.
       conditions:
-        - The original message is signed directly using the standard's pure signature interface.
         - Key generation uses an approved, standards-compliant random bit generator with at least 256 bits of
           security strength.
         - At most 2^64 messages are signed per key pair; the assessed property is existential unforgeability
           under chosen-message attack (EUF-CMA).
       when:
+        signature_interface: pure-direct
         rbg_strength: *a1
         log2_messages_per_key: *a2
     status: quantum-safe

@@ -101,6 +101,12 @@
       "after_sha256": "24b12553e7a7d0e41fcd34f436d834e0c06865d67b8becc1378183b52c3dbb1d",
       "receipt": "rfc9958-profiles.review.json",
       "receipt_sha256": "e0a303a36213d6b29bbb00725cf62f11a682fce09ee8f7c231d4f4a54b92b1d9"
+    },
+    {
+      "before_commit": "82a963657a778f4080454695cadf13b0f948dae04799d5341236818912a6d227",
+      "after_sha256": "f0a4fb78c2de56b506eacead7bf4d1eb21a88c4296105935a5f35395fe88bf18",
+      "receipt": "rfc9958-interfaces.review.json",
+      "receipt_sha256": "be284d17c860c3877d0d8aaa0a6203603811622aa345d00096f6194963b2417a"
     }
   ]
 }
