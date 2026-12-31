@@ -1,0 +1,127 @@
+schema_version: 0.6.0
+record_type: entity
+id: hpke-kem-647a
+name: HPKE KEM 0x647A — X-Wing
+kind: registry_mapping
+review_status: reviewed
+review:
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+specification_status: draft
+identifiers:
+  - namespace: iana.hpke.kem
+    value: "0x647A"
+    facts:
+      - hpke-kem-647a-registration
+facts:
+  - id: hpke-kem-647a-registration
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+    statement: IANA assigns HPKE KEM 0x647A to X-Wing. Its listed references are
+      draft-connolly-cfrg-xwing-kem-06. These fields describe one KEM and do not select the outer KDF, AEAD,
+      HPKE mode or application.
+    evidence:
+      - iana-hpke-kem-647a
+    values:
+      hpke_kem: X-Wing
+      hpke_kem_id: "0x647A"
+      registry_reference:
+        - draft-connolly-cfrg-xwing-kem-06
+  - id: hpke-kem-647a-encoding
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+    statement: The HPKE registry gives Nenc 1120, Npk 1216, Nsk 32 and Nsecret 32 bytes for X-Wing. These are
+      serialized KEM fields, excluding outer protocol framing.
+    evidence:
+      - iana-hpke-kem-647a
+      - draft-xwing-kem-06
+    values:
+      hpke_nenc:
+        eq: 1120
+        unit: bytes
+      hpke_npk:
+        eq: 1216
+        unit: bytes
+      hpke_nsk:
+        eq: 32
+        unit: bytes
+      hpke_nsecret:
+        eq: 32
+        unit: bytes
+  - id: hpke-kem-647a-auth-flag
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+    statement: The IANA Auth flag is no for RFC 9180 AuthEncap and AuthDecap. A separate PSK or an application
+      authentication layer has its own requirements.
+    evidence:
+      - iana-hpke-kem-647a
+      - rfc9180-auth-modes
+    values:
+      rfc9180_auth_interface: false
+  - id: hpke-kem-647a-base-psk-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Base
+          - PSK
+    statement: Base and PSK use the ordinary KEM interface under RFC 9180. PSK requires separate shared key
+      material. Check the application profile and the selected suite.
+    evidence:
+      - iana-hpke-kem-647a
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: true
+  - id: hpke-kem-647a-authenticated-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Auth
+          - AuthPSK
+    statement: Auth and AuthPSK require an interface this KEM entry lacks under RFC 9180.
+    evidence:
+      - iana-hpke-kem-647a
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: false
+  - id: hpke-kem-647a-draft-name
+    kind: definition
+    scope:
+      entity: hpke-kem-647a
+    statement: Revision 05 requests MLKEM768-X25519 at 0x647A. The November registry still names X-Wing and
+      cites the X-Wing revision 06 specification. A requested change does not rename the assigned row.
+    evidence:
+      - iana-hpke-kem-647a
+      - draft-hpke-pq-05
+      - draft-xwing-kem-06
+  - id: hpke-kem-647a-component-ml-kem-768
+    scope:
+      entity: hpke-kem-647a
+    evidence:
+      - iana-hpke-kem-647a
+      - draft-xwing-kem-06
+    relation:
+      kind: component
+      target: ml-kem-768
+      reuse: false
+      role: KEM parameter set
+  - id: hpke-kem-647a-component-x25519
+    scope:
+      entity: hpke-kem-647a
+    evidence:
+      - iana-hpke-kem-647a
+      - draft-xwing-kem-06
+    relation:
+      kind: component
+      target: x25519
+      reuse: false
+      role: Key agreement component
+decisions: []

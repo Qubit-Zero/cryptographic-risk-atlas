@@ -1,0 +1,18 @@
+schema_version: 0.6.0
+record_type: evidence
+id: iso-18033-2-amd2-listing
+publisher: ISO
+title: ISO/IEC 18033-2:2006/Amd 2:2026
+url: https://www.iso.org/standard/86890.html
+document_id: ISO/IEC 18033-2:2006/Amd 2:2026
+document_version: Edition 1, June 2026
+locator: Published amendment listing and publication date. The listing does not establish individual
+  algorithm clauses.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: null
+review_status: candidate
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2026-06
+gaps:
+  - Obtain the original normative clauses before assigning an algorithm to this ISO edition.

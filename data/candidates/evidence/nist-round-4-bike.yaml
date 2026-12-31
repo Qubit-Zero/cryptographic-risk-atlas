@@ -1,0 +1,16 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-round-4-bike
+publisher: NIST
+title: Post-Quantum Cryptography, Round 4 Submissions
+url: https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/round-4-submissions
+document_id: null
+document_version: Round 4
+locator: BIKE submission listing. Identity only.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: null
+review_status: candidate
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+gaps:
+  - This is a historical submission. Check the exact edition and adoption status before promotion.

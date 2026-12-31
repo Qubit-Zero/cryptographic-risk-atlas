@@ -5,8 +5,8 @@ name: sntrup761x25519-sha512
 kind: composite
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:33:36.908Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers:
   - namespace: iana.ssh.kex
     value: sntrup761x25519-sha512
@@ -120,6 +120,46 @@ facts:
       exchange as sntrup761x25519-sha512. This is an implementation name outside the IANA list.
     evidence:
       - rfc9941-sntrup761
+  - id: ssh-sntrup761x25519-sha512-exchange-offered
+    kind: definition
+    scope:
+      entity: ssh-sntrup761x25519-sha512
+      protocol: SSH
+      use: key-agreement
+      when:
+        method_offered: true
+    statement: SSH method sntrup761x25519-sha512. A proposal list in KEXINIT establishes the offer at that
+      endpoint. It cannot by itself identify the agreed key exchange.
+    evidence:
+      - rfc4253-exchange-transcript
+      - rfc4253-kex-host-negotiation
+  - id: ssh-sntrup761x25519-sha512-exchange-selected
+    kind: definition
+    scope:
+      entity: ssh-sntrup761x25519-sha512
+      protocol: SSH
+      use: key-agreement
+      when:
+        method_selected: true
+    statement: SSH method sntrup761x25519-sha512. Resolve the agreed key exchange using both KEXINIT lists. The
+      host key algorithm is negotiated separately.
+    evidence:
+      - rfc4253-exchange-transcript
+      - rfc4253-kex-host-negotiation
+  - id: ssh-sntrup761x25519-sha512-exchange-completed
+    kind: definition
+    scope:
+      entity: ssh-sntrup761x25519-sha512
+      protocol: SSH
+      use: key-agreement
+      when:
+        method_selected: true
+        exchange_completed: true
+    statement: SSH method sntrup761x25519-sha512. Confirm the agreed method and both NEWKEYS messages for the
+      same exchange. Record the host signature and its verification separately.
+    evidence:
+      - rfc4253-exchange-transcript
+      - rfc4253-kex-host-negotiation
 decisions:
   - id: ssh-sntrup761x25519-sha512-hybrid-floor
     scope:

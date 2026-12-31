@@ -1,0 +1,80 @@
+schema_version: 0.6.0
+record_type: entity
+id: hash-slh-dsa-sha2-256s-with-sha512
+name: HashSLH-DSA-SHA2-256s with SHA-512
+kind: registry_mapping
+review_status: reviewed
+review:
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+specification_status: final
+identifiers:
+  - namespace: asn1.oid
+    value: 2.16.840.1.101.3.4.3.39
+    facts:
+      - hash-slh-dsa-sha2-256s-with-sha512-oid
+facts:
+  - id: hash-slh-dsa-sha2-256s-with-sha512-oid
+    kind: definition
+    scope:
+      entity: hash-slh-dsa-sha2-256s-with-sha512
+    statement: 2.16.840.1.101.3.4.3.39 identifies HashSLH-DSA-SHA2-256s with SHA-512 and its corresponding
+      public keys. The AlgorithmIdentifier parameters are absent. The pure member uses
+      2.16.840.1.101.3.4.3.24. The field determines whether this describes a key or a signature.
+    evidence:
+      - nist-csor-hash-slh-dsa
+      - fips205-interfaces
+      - nist-csor-slh-dsa-oids
+    values:
+      signature_interface: prehash
+      parameter_set: SLH-DSA-SHA2-256s
+      prehash_function: SHA-512
+  - id: hash-slh-dsa-sha2-256s-with-sha512-input
+    kind: definition
+    scope:
+      entity: hash-slh-dsa-sha2-256s-with-sha512
+      use: digital-signature
+      when:
+        signature_interface: prehash
+    statement: This standardized pre-hash interface uses SHA-512 with SLH-DSA-SHA2-256s. Passing an application
+      digest to a pure signing interface is a different operation. A protocol can define a structured
+      message as the signing input.
+    evidence:
+      - fips205-interfaces
+      - nist-csor-hash-slh-dsa
+      - rfc9958-input-interfaces
+  - id: hash-slh-dsa-sha2-256s-with-sha512-pkix
+    kind: definition
+    scope:
+      entity: hash-slh-dsa-sha2-256s-with-sha512
+      protocol: X.509
+    statement: RFC 9909 specifies this pre-hash identifier for PKIX with an empty context. Read the subject
+      public key separately from the issuer signature on a certificate or CRL.
+    evidence:
+      - rfc9909-modes
+      - rfc5280-certificate-fields
+    values:
+      pkix_signature_profile: true
+  - id: hash-slh-dsa-sha2-256s-with-sha512-component-slh-dsa-sha2-256s
+    scope:
+      entity: hash-slh-dsa-sha2-256s-with-sha512
+    evidence:
+      - nist-csor-hash-slh-dsa
+      - fips205-interfaces
+    relation:
+      kind: component
+      target: slh-dsa-sha2-256s
+      reuse: false
+      role: Underlying parameter set
+  - id: hash-slh-dsa-sha2-256s-with-sha512-component-sha-512
+    scope:
+      entity: hash-slh-dsa-sha2-256s-with-sha512
+    evidence:
+      - nist-csor-hash-slh-dsa
+      - fips205-interfaces
+    relation:
+      kind: component
+      target: sha-512
+      reuse: false
+      role: Pre-hash function
+decisions: []

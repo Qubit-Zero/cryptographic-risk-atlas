@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-sp800-208-lms-type-pairs
+publisher: NIST
+title: Recommendation for Stateful Hash-Based Signature Schemes
+url: https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-208.pdf#page=21
+document_id: NIST SP 800-208
+document_version: October 2020 Final
+locator: §4.1, Tables 1 and 2. SHA-256 with n and m equal to 32 bytes. Check both the LM-OTS and LMS types.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2020-10-29

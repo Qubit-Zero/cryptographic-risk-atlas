@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: iana-hpke-kem-0041
+publisher: IANA
+title: Hybrid Public Key Encryption (HPKE)
+url: https://www.iana.org/assignments/hpke/hpke.xml
+document_id: HPKE KEM Identifiers
+document_version: HPKE KEM 0x0041 registered 2024-11-21 (registry snapshot 2026-11-10)
+locator: registry[@id="hpke-kem-ids"]/record[value="0x0041"], KEM, Nsecret, Nenc, Npk, Nsk, Auth and
+  references. See the subregistry note on the RFC 9180 Auth interface.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:23:51.615Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+content_sha256: c266ccb736cb5bf87e1dab1236abf54943ee02d912daa19bdd5653ad119c7e43
+source_published_at: 2024-11-21

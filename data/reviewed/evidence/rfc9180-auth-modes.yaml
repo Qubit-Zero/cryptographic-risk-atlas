@@ -1,0 +1,16 @@
+schema_version: 0.6.0
+record_type: evidence
+id: rfc9180-auth-modes
+publisher: RFC Editor
+title: Hybrid Public Key Encryption
+url: https://www.rfc-editor.org/rfc/rfc9180.html
+document_id: RFC 9180
+document_version: RFC 9180
+locator: §§4–5 and 7.1, Table 2. KEM encodings and the AuthEncap and AuthDecap requirement of the Auth and
+  AuthPSK modes.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2022-02

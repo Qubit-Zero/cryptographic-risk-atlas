@@ -60,6 +60,63 @@ facts:
       - rfc9370-additional-exchanges
       - nist-ir8547-key-establishment
       - nist-ir8105-ffc-dh-key-exchange
+  - id: ikev2-ke-14-additional-initial
+    kind: definition
+    scope:
+      entity: ikev2-ke-14
+      protocol: IKEv2
+      use: key-agreement
+      when:
+        key_exchange: "14"
+        exchange: IKE_INTERMEDIATE
+        additional_slot:
+          - ADDKE1
+          - ADDKE2
+          - ADDKE3
+          - ADDKE4
+          - ADDKE5
+          - ADDKE6
+          - ADDKE7
+        method_selected: true
+        exchange_completed: true
+        additional_order_verified: true
+    statement: For the initial IKE SA, additional methods use ordered IKE_INTERMEDIATE exchanges after
+      IKE_SA_INIT and before IKE_AUTH. Record the selected slot for method 14, completion and increasing
+      transform order. An offer, the primary method and an additional slot are distinct. Fragmentation support
+      alone does not show that any packet was fragmented.
+    evidence:
+      - iana-ikev2-modp-14
+      - rfc9370-additional-stages
+      - rfc9242-intermediate-exchange
+  - id: ikev2-ke-14-additional-followup
+    kind: definition
+    scope:
+      entity: ikev2-ke-14
+      protocol: IKEv2
+      use: key-agreement
+      when:
+        key_exchange: "14"
+        exchange: IKE_FOLLOWUP_KE
+        additional_slot:
+          - ADDKE1
+          - ADDKE2
+          - ADDKE3
+          - ADDKE4
+          - ADDKE5
+          - ADDKE6
+          - ADDKE7
+        method_selected: true
+        exchange_completed: true
+        additional_order_verified: true
+    statement: Following CREATE_CHILD_SA, use the linked IKE_FOLLOWUP_KE exchanges for negotiated additional
+      methods. Complete each before the next and finish the sequence before treating the new SA as
+      established. Record the selected slot for method 14, completion and increasing transform order. An
+      offer, the primary method and an additional slot are distinct. Fragmentation support alone does not show
+      that any packet was fragmented.
+    evidence:
+      - iana-ikev2-modp-14
+      - rfc9370-additional-stages
+      - rfc9242-intermediate-exchange
 decisions:
   - id: ikev2-ke-14-agreement-decision
     scope:
@@ -70,5 +127,5 @@ decisions:
     reason: The assessment covers the primary MODP contribution only. Additional IKE exchanges and the
       resulting SA keys require separate evidence.
 review:
-  reviewed_at: 2026-12-23T03:23:58.592Z
-  reviewer: Codex, protocol scope review and same-agent second pass
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck

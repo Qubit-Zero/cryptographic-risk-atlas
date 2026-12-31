@@ -5,8 +5,8 @@ name: SLH-DSA
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:37:12.447Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers: []
 facts:
   - id: slh-dsa-parameter-domain
@@ -32,4 +32,51 @@ facts:
         - SLH-DSA-SHAKE-256s
         - SLH-DSA-SHAKE-256f
       exhaustive: true
+  - id: slh-dsa-publication
+    kind: definition
+    scope:
+      entity: slh-dsa
+    statement: FIPS 205 is the final standard for SLH-DSA, a stateless hash-based digital signature scheme.
+      Publication alone establishes neither an installed implementation nor an observed parameter set.
+    evidence:
+      - nist-fips205-publication
+    values:
+      algorithm_role: digital-signature
+      construction: stateless-hash-based
+  - id: slh-dsa-signing-interface
+    kind: definition
+    scope:
+      entity: slh-dsa
+      use: digital-signature
+    statement: The standard distinguishes pure signing from a specified pre-hash operation. The default hedged
+      signing procedure and the optional deterministic procedure are a separate choice. Key generation retains
+      its own randomness requirements.
+    evidence:
+      - fips205-interfaces
+      - rfc9958-input-interfaces
+    values:
+      signing_randomness:
+        - hedged
+        - deterministic
+      standardized_signature_interface:
+        - pure-direct
+        - prehash
+  - id: slh-dsa-pkix-signature
+    kind: definition
+    scope:
+      entity: slh-dsa
+      protocol: X.509
+      use: digital-signature
+    statement: RFC 9909 distinguishes pure and pre-hash identifiers and specifies the empty context for both in PKIX.
+    evidence:
+      - rfc9909-modes
+      - rfc5280-certificate-fields
+    values:
+      pkix_context_length:
+        eq: 0
+        unit: bytes
+      pkix_signature_interface:
+        - pure-direct
+        - prehash
 decisions: []
+specification_status: final

@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-fips204-publication
+publisher: NIST
+title: Module-Lattice-Based Digital Signature Standard
+url: https://csrc.nist.gov/pubs/fips/204/final
+document_id: FIPS 204
+document_version: 2024-08-13 Final
+locator: Final publication, title and abstract. Family role and construction.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2024-08-13

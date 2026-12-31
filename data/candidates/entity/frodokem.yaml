@@ -1,0 +1,24 @@
+schema_version: 0.6.0
+record_type: entity
+id: frodokem
+name: FrodoKEM
+kind: scheme
+review_status: candidate
+specification_status: unknown
+identifiers: []
+facts:
+  - id: frodokem-submission-identity
+    kind: definition
+    scope:
+      entity: frodokem
+    statement: FrodoKEM appears in the NIST round 3 submission list. This entry records only the submission identity.
+    evidence:
+      - nist-round-3-frodokem
+  - id: frodokem-iso-review
+    kind: definition
+    scope:
+      entity: frodokem
+    statement: The ISO listing dates the amendment to June 2026. The precise algorithm coverage remains unverified.
+    evidence:
+      - iso-18033-2-amd2-listing
+decisions: []

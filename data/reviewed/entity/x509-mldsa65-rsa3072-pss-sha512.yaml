@@ -68,6 +68,42 @@ facts:
       collision resistant. This is distinct from strong unforgeability.
     evidence:
       - rfc10073-composite-assurance
+  - id: x509-mldsa65-rsa3072-pss-sha512-key-separation
+    kind: definition
+    scope:
+      entity: x509-mldsa65-rsa3072-pss-sha512
+      protocol: X.509
+    statement: RFC 10073 requires fresh generation of both components and prohibits reuse of their key material
+      between a composite and a standalone key or across different composite keys. A component reference says
+      nothing about actual key history.
+    evidence:
+      - rfc10073-component-operations
+    values:
+      component_key_reuse_permitted: false
+      fresh_component_keys_required: true
+  - id: x509-mldsa65-rsa3072-pss-sha512-all-components
+    kind: definition
+    scope:
+      entity: x509-mldsa65-rsa3072-pss-sha512
+      protocol: X.509
+    statement: A composite signature is valid only when both component signatures verify for the prescribed
+      input and context. A result for one component cannot establish the composite result.
+    evidence:
+      - rfc10073-component-operations
+    values:
+      required_component_verifications:
+        eq: 2
+        unit: count
+  - id: x509-mldsa65-rsa3072-pss-sha512-certificate-operation
+    kind: definition
+    scope:
+      entity: x509-mldsa65-rsa3072-pss-sha512
+      protocol: X.509
+    statement: Separate the certified subject key from the issuer signature. Two independent certificates
+      require their own protocol binding and cannot be treated as one composite signature.
+    evidence:
+      - rfc10073-component-operations
+      - rfc5280-certificate-fields
 decisions:
   - id: x509-mldsa65-rsa3072-pss-sha512-open
     scope:
@@ -93,5 +129,17 @@ decisions:
 synonyms:
   - id-MLDSA65-RSA3072-PSS-SHA512
 review:
-  reviewed_at: 2026-12-23T03:23:59.908Z
-  reviewer: Codex, protocol scope review and same-agent second pass
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+operational_assumptions:
+  - statement: Confirm fresh component generation and check component key history across standalone and
+      composite uses.
+    violation_effect: If separation is unverified, record the missing history. Reused material fails the
+      separation requirement.
+    facts:
+      - x509-mldsa65-rsa3072-pss-sha512-key-separation
+  - statement: Require successful verification of both components of this composite signature.
+    violation_effect: A missing component result leaves verification unconfirmed. A failed component invalidates
+      the composite signature.
+    facts:
+      - x509-mldsa65-rsa3072-pss-sha512-all-components

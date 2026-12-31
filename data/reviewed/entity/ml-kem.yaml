@@ -5,7 +5,7 @@ name: ML-KEM
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewed_at: 2026-12-31T08:20:08.301Z
   reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
@@ -54,6 +54,54 @@ facts:
       sets ineligible.
     evidence:
       - nist-transition-ml-kem
+  - id: ml-kem-key-generation-role
+    kind: definition
+    scope:
+      entity: ml-kem
+      use: key-establishment
+      when:
+        kem_operation: key-generation
+    statement: The recipient generates an encapsulation key and a decapsulation key. This KEM operation does not
+      by itself establish peer identity, derive application traffic keys or encrypt application data.
+    evidence:
+      - fips203-csrc-abstract
+      - rfc9958-kem-roles
+  - id: ml-kem-encapsulation-role
+    kind: definition
+    scope:
+      entity: ml-kem
+      use: key-establishment
+      when:
+        kem_operation: encapsulation
+    statement: The sender uses an encapsulation key and obtains an encapsulation ciphertext and a shared secret.
+      This KEM operation does not by itself establish peer identity, derive application traffic keys or
+      encrypt application data.
+    evidence:
+      - fips203-csrc-abstract
+      - rfc9958-kem-roles
+  - id: ml-kem-decapsulation-role
+    kind: definition
+    scope:
+      entity: ml-kem
+      use: key-establishment
+      when:
+        kem_operation: decapsulation
+    statement: The recipient processes the ciphertext with the corresponding decapsulation key to obtain the
+      shared secret. This KEM operation does not by itself establish peer identity, derive application traffic
+      keys or encrypt application data.
+    evidence:
+      - fips203-csrc-abstract
+      - rfc9958-kem-roles
+  - id: ml-kem-protocol-flow
+    kind: definition
+    scope:
+      entity: ml-kem
+      use: key-establishment
+    statement: With a recipient key already available, the sender can transmit a single encapsulation. In an
+      interactive exchange the protocol defines each contribution, key derivation and authentication. Track
+      validation of the peer key separately from exchange completion.
+    evidence:
+      - rfc9958-kem-roles
 decisions: []
 institutional_stances:
   - institution: NIST

@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: draft-hpke-pq-05
+publisher: IETF Datatracker
+title: Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE
+url: https://www.ietf.org/archive/id/draft-ietf-hpke-pq-05.html
+document_id: draft-ietf-hpke-pq
+document_version: draft-ietf-hpke-pq-05
+locator: §§3–4 and 8.1–8.2. Draft request to update existing ML-KEM rows and replace the name at 0x647a.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: draft
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2026-07-06

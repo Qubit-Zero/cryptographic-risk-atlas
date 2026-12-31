@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-csor-hash-slh-dsa
+publisher: NIST
+title: Computer Security Objects Register (CSOR), Algorithm Registration
+url: https://csrc.nist.gov/projects/computer-security-objects-register/algorithm-registration
+document_id: null
+document_version: null
+locator: Digital Signature Algorithms, sigAlgs 35–46 for HashSLH-DSA, public keys, pre-hash functions and
+  identifier parameters.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.

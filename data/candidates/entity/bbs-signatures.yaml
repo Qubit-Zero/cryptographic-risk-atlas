@@ -1,0 +1,31 @@
+schema_version: 0.6.0
+record_type: entity
+id: bbs-signatures
+name: The BBS Signature Scheme
+kind: scheme
+review_status: candidate
+specification_status: draft
+identifiers: []
+facts:
+  - id: bbs-multi-message-signing
+    kind: definition
+    scope:
+      entity: bbs-signatures
+      use: digital-signature
+    statement: The BBS draft specifies signing multiple messages with a single signature. This is a distinct
+      scheme from BLS signatures.
+    evidence:
+      - draft-bbs-signatures-16
+  - id: bbs-selective-disclosure
+    kind: definition
+    scope:
+      entity: bbs-signatures
+      use: selective-disclosure
+    statement: The prover can present a proof derived from the signature and disclose a selected subset of the
+      signed messages. This operation is distinct from issuing the signature.
+    evidence:
+      - draft-bbs-signatures-16
+decisions: []
+synonyms:
+  - BBS signatures
+  - BBS

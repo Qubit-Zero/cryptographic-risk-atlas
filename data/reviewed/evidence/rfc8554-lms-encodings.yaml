@@ -1,0 +1,16 @@
+schema_version: 0.6.0
+record_type: evidence
+id: rfc8554-lms-encodings
+publisher: RFC Editor
+title: Leighton-Micali Hash-Based Signatures
+url: https://www.rfc-editor.org/rfc/rfc8554.html
+document_id: RFC 8554
+document_version: RFC 8554
+locator: §§4–5 and 6. LM-OTS and LMS typecodes, parameter tables and LMS signature layout, distinguished
+  from the HSS wrapper.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2019-04

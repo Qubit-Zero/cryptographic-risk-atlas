@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: draft-ssh-composite-operations-04
+publisher: IETF Datatracker
+title: Post-Quantum Composite Signatures in SSH
+url: https://datatracker.ietf.org/doc/html/draft-ietf-sshm-composite-sigs-04
+document_id: draft-ietf-sshm-composite-sigs
+document_version: draft-ietf-sshm-composite-sigs-04
+locator: §§4.2.2.4, 5 and 7. Component verification, certificate formats and key separation in revision 04.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: draft
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2026-12-23

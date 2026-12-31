@@ -58,6 +58,63 @@ facts:
       - rfc9370-additional-exchanges
       - nist-ir8547-key-establishment
       - rfc9958-agreement-and-signatures
+  - id: ikev2-ke-20-additional-initial
+    kind: definition
+    scope:
+      entity: ikev2-ke-20
+      protocol: IKEv2
+      use: key-agreement
+      when:
+        key_exchange: "20"
+        exchange: IKE_INTERMEDIATE
+        additional_slot:
+          - ADDKE1
+          - ADDKE2
+          - ADDKE3
+          - ADDKE4
+          - ADDKE5
+          - ADDKE6
+          - ADDKE7
+        method_selected: true
+        exchange_completed: true
+        additional_order_verified: true
+    statement: For the initial IKE SA, additional methods use ordered IKE_INTERMEDIATE exchanges after
+      IKE_SA_INIT and before IKE_AUTH. Record the selected slot for method 20, completion and increasing
+      transform order. An offer, the primary method and an additional slot are distinct. Fragmentation support
+      alone does not show that any packet was fragmented.
+    evidence:
+      - iana-ikev2-ecp-methods
+      - rfc9370-additional-stages
+      - rfc9242-intermediate-exchange
+  - id: ikev2-ke-20-additional-followup
+    kind: definition
+    scope:
+      entity: ikev2-ke-20
+      protocol: IKEv2
+      use: key-agreement
+      when:
+        key_exchange: "20"
+        exchange: IKE_FOLLOWUP_KE
+        additional_slot:
+          - ADDKE1
+          - ADDKE2
+          - ADDKE3
+          - ADDKE4
+          - ADDKE5
+          - ADDKE6
+          - ADDKE7
+        method_selected: true
+        exchange_completed: true
+        additional_order_verified: true
+    statement: Following CREATE_CHILD_SA, use the linked IKE_FOLLOWUP_KE exchanges for negotiated additional
+      methods. Complete each before the next and finish the sequence before treating the new SA as
+      established. Record the selected slot for method 20, completion and increasing transform order. An
+      offer, the primary method and an additional slot are distinct. Fragmentation support alone does not show
+      that any packet was fragmented.
+    evidence:
+      - iana-ikev2-ecp-methods
+      - rfc9370-additional-stages
+      - rfc9242-intermediate-exchange
 decisions:
   - id: ikev2-ke-20-selected-ecdh-decision
     scope:
@@ -69,5 +126,5 @@ decisions:
       method 20 on P-384 with both public shares available. This covers only the selected primary
       contribution. Proposals, additional exchange slots and combined IKE SA keys have separate scopes.
 review:
-  reviewed_at: 2026-12-22T02:23:48.594Z
-  reviewer: Codex, delegated source and scope review with a second pass by the same agent
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck

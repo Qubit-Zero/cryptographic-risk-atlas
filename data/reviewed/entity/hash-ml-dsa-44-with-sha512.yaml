@@ -1,0 +1,80 @@
+schema_version: 0.6.0
+record_type: entity
+id: hash-ml-dsa-44-with-sha512
+name: HashML-DSA-44 with SHA-512
+kind: registry_mapping
+review_status: reviewed
+review:
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+specification_status: final
+identifiers:
+  - namespace: asn1.oid
+    value: 2.16.840.1.101.3.4.3.32
+    facts:
+      - hash-ml-dsa-44-with-sha512-oid
+facts:
+  - id: hash-ml-dsa-44-with-sha512-oid
+    kind: definition
+    scope:
+      entity: hash-ml-dsa-44-with-sha512
+    statement: 2.16.840.1.101.3.4.3.32 identifies HashML-DSA-44 with SHA-512 and its corresponding public keys.
+      The AlgorithmIdentifier parameters are absent. The pure member uses 2.16.840.1.101.3.4.3.17. The field
+      determines whether this describes a key or a signature.
+    evidence:
+      - nist-csor-hash-ml-dsa
+      - fips204-interfaces
+      - nist-csor-ml-dsa-oids
+    values:
+      signature_interface: prehash
+      parameter_set: ML-DSA-44
+      prehash_function: SHA-512
+  - id: hash-ml-dsa-44-with-sha512-input
+    kind: definition
+    scope:
+      entity: hash-ml-dsa-44-with-sha512
+      use: digital-signature
+      when:
+        signature_interface: prehash
+    statement: This standardized pre-hash interface uses SHA-512 with ML-DSA-44. Passing an application digest
+      to a pure signing interface is a different operation. A protocol can define a structured message as
+      the signing input.
+    evidence:
+      - fips204-interfaces
+      - nist-csor-hash-ml-dsa
+      - rfc9958-input-interfaces
+  - id: hash-ml-dsa-44-with-sha512-pkix
+    kind: definition
+    scope:
+      entity: hash-ml-dsa-44-with-sha512
+      protocol: X.509
+    statement: RFC 9881 specifies only pure ML-DSA for certificate and CRL signatures with an empty context.
+      Computing the message representative externally does not select HashML-DSA.
+    evidence:
+      - rfc9881-pure-pkix
+      - rfc5280-certificate-fields
+    values:
+      pkix_signature_profile: false
+  - id: hash-ml-dsa-44-with-sha512-component-ml-dsa-44
+    scope:
+      entity: hash-ml-dsa-44-with-sha512
+    evidence:
+      - nist-csor-hash-ml-dsa
+      - fips204-interfaces
+    relation:
+      kind: component
+      target: ml-dsa-44
+      reuse: false
+      role: Underlying parameter set
+  - id: hash-ml-dsa-44-with-sha512-component-sha-512
+    scope:
+      entity: hash-ml-dsa-44-with-sha512
+    evidence:
+      - nist-csor-hash-ml-dsa
+      - fips204-interfaces
+    relation:
+      kind: component
+      target: sha-512
+      reuse: false
+      role: Pre-hash function
+decisions: []

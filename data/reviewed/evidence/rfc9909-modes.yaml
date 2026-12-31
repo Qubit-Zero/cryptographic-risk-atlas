@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: rfc9909-modes
+publisher: RFC Editor
+title: Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Stateless Hash-Based
+  Digital Signature Algorithm (SLH-DSA)
+url: https://www.rfc-editor.org/rfc/rfc9909.html
+document_id: RFC 9909
+document_version: RFC 9909
+locator: §§1, 3–6. Fast and small parameters, empty PKIX context and the distinct pure and pre-hash
+  identifiers in key and signature fields.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2025-12

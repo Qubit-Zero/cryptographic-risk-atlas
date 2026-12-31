@@ -1,0 +1,116 @@
+schema_version: 0.6.0
+record_type: entity
+id: hpke-kem-0050
+name: HPKE KEM 0x0050 — MLKEM768-P256
+kind: registry_mapping
+review_status: reviewed
+review:
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+specification_status: draft
+identifiers:
+  - namespace: iana.hpke.kem
+    value: "0x0050"
+    facts:
+      - hpke-kem-0050-registration
+facts:
+  - id: hpke-kem-0050-registration
+    kind: definition
+    scope:
+      entity: hpke-kem-0050
+    statement: IANA assigns HPKE KEM 0x0050 to MLKEM768-P256. Its listed references are draft-ietf-hpke-pq-04.
+      These fields describe one KEM and do not select the outer KDF, AEAD, HPKE mode or application.
+    evidence:
+      - iana-hpke-kem-0050
+    values:
+      hpke_kem: MLKEM768-P256
+      hpke_kem_id: "0x0050"
+      registry_reference:
+        - draft-ietf-hpke-pq-04
+  - id: hpke-kem-0050-encoding
+    kind: definition
+    scope:
+      entity: hpke-kem-0050
+    statement: The HPKE registry gives Nenc 1153, Npk 1249, Nsk 32 and Nsecret 32 bytes for MLKEM768-P256. These
+      are serialized KEM fields, excluding outer protocol framing.
+    evidence:
+      - iana-hpke-kem-0050
+      - draft-hpke-pq-04
+    values:
+      hpke_nenc:
+        eq: 1153
+        unit: bytes
+      hpke_npk:
+        eq: 1249
+        unit: bytes
+      hpke_nsk:
+        eq: 32
+        unit: bytes
+      hpke_nsecret:
+        eq: 32
+        unit: bytes
+  - id: hpke-kem-0050-auth-flag
+    kind: definition
+    scope:
+      entity: hpke-kem-0050
+    statement: The IANA Auth flag is no for RFC 9180 AuthEncap and AuthDecap. A separate PSK or an application
+      authentication layer has its own requirements.
+    evidence:
+      - iana-hpke-kem-0050
+      - rfc9180-auth-modes
+    values:
+      rfc9180_auth_interface: false
+  - id: hpke-kem-0050-base-psk-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-0050
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Base
+          - PSK
+    statement: Base and PSK use the ordinary KEM interface under RFC 9180. PSK requires separate shared key
+      material. Check the application profile and the selected suite.
+    evidence:
+      - iana-hpke-kem-0050
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: true
+  - id: hpke-kem-0050-authenticated-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-0050
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Auth
+          - AuthPSK
+    statement: Auth and AuthPSK require an interface this KEM entry lacks under RFC 9180.
+    evidence:
+      - iana-hpke-kem-0050
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: false
+  - id: hpke-kem-0050-component-ml-kem-768
+    scope:
+      entity: hpke-kem-0050
+    evidence:
+      - iana-hpke-kem-0050
+      - draft-hpke-pq-04
+    relation:
+      kind: component
+      target: ml-kem-768
+      reuse: false
+      role: KEM parameter set
+  - id: hpke-kem-0050-component-secp256r1
+    scope:
+      entity: hpke-kem-0050
+    evidence:
+      - iana-hpke-kem-0050
+      - draft-hpke-pq-04
+    relation:
+      kind: component
+      target: secp256r1
+      reuse: false
+      role: Key agreement component
+decisions: []

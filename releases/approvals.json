@@ -95,6 +95,12 @@
       "after_sha256": "3096daba9155e9e6700f4ff050fdfc0f807a1689365dec22904a0fc416fd5f80",
       "receipt": "nist-transitions.review.json",
       "receipt_sha256": "a6e3d04ba53168fa637686b07237456d0e2d62b1b5f5c39286f046c5aad5acf1"
+    },
+    {
+      "before_commit": "d88fb8c1f8ec135f19e6978ca71e133253c768f680d7a94a7c05f27810ead59e",
+      "after_sha256": "24b12553e7a7d0e41fcd34f436d834e0c06865d67b8becc1378183b52c3dbb1d",
+      "receipt": "rfc9958-profiles.review.json",
+      "receipt_sha256": "e0a303a36213d6b29bbb00725cf62f11a682fce09ee8f7c231d4f4a54b92b1d9"
     }
   ]
 }

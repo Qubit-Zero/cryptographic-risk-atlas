@@ -5,8 +5,9 @@ name: LMS and HSS (SP 800-208)
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T03:45:44Z
+  reviewed_at: 2026-12-31T08:20:08.301Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -158,6 +159,616 @@ facts:
     evidence:
       - nist-ir8547-stateful-hbs-section-2-1-1
       - nist-sp800-208-scope-and-applications
+  - id: lms-sha256-m32-h5-w1-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 5
+          unit: count
+        winternitz_width:
+          eq: 1
+          unit: count
+    statement: LMS_SHA256_M32_H5 with LMOTS_SHA256_N32_W1 encodes a single LMS signature in 8684 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 8684
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H5
+      lmots_type: LMOTS_SHA256_N32_W1
+  - id: lms-sha256-m32-h10-w1-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 10
+          unit: count
+        winternitz_width:
+          eq: 1
+          unit: count
+    statement: LMS_SHA256_M32_H10 with LMOTS_SHA256_N32_W1 encodes a single LMS signature in 8844 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 8844
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H10
+      lmots_type: LMOTS_SHA256_N32_W1
+  - id: lms-sha256-m32-h15-w1-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 15
+          unit: count
+        winternitz_width:
+          eq: 1
+          unit: count
+    statement: LMS_SHA256_M32_H15 with LMOTS_SHA256_N32_W1 encodes a single LMS signature in 9004 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 9004
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H15
+      lmots_type: LMOTS_SHA256_N32_W1
+  - id: lms-sha256-m32-h20-w1-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 20
+          unit: count
+        winternitz_width:
+          eq: 1
+          unit: count
+    statement: LMS_SHA256_M32_H20 with LMOTS_SHA256_N32_W1 encodes a single LMS signature in 9164 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 9164
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H20
+      lmots_type: LMOTS_SHA256_N32_W1
+  - id: lms-sha256-m32-h25-w1-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 25
+          unit: count
+        winternitz_width:
+          eq: 1
+          unit: count
+    statement: LMS_SHA256_M32_H25 with LMOTS_SHA256_N32_W1 encodes a single LMS signature in 9324 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 9324
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H25
+      lmots_type: LMOTS_SHA256_N32_W1
+  - id: lms-sha256-m32-h5-w2-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 5
+          unit: count
+        winternitz_width:
+          eq: 2
+          unit: count
+    statement: LMS_SHA256_M32_H5 with LMOTS_SHA256_N32_W2 encodes a single LMS signature in 4460 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 4460
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H5
+      lmots_type: LMOTS_SHA256_N32_W2
+  - id: lms-sha256-m32-h10-w2-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 10
+          unit: count
+        winternitz_width:
+          eq: 2
+          unit: count
+    statement: LMS_SHA256_M32_H10 with LMOTS_SHA256_N32_W2 encodes a single LMS signature in 4620 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 4620
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H10
+      lmots_type: LMOTS_SHA256_N32_W2
+  - id: lms-sha256-m32-h15-w2-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 15
+          unit: count
+        winternitz_width:
+          eq: 2
+          unit: count
+    statement: LMS_SHA256_M32_H15 with LMOTS_SHA256_N32_W2 encodes a single LMS signature in 4780 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 4780
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H15
+      lmots_type: LMOTS_SHA256_N32_W2
+  - id: lms-sha256-m32-h20-w2-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 20
+          unit: count
+        winternitz_width:
+          eq: 2
+          unit: count
+    statement: LMS_SHA256_M32_H20 with LMOTS_SHA256_N32_W2 encodes a single LMS signature in 4940 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 4940
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H20
+      lmots_type: LMOTS_SHA256_N32_W2
+  - id: lms-sha256-m32-h25-w2-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 25
+          unit: count
+        winternitz_width:
+          eq: 2
+          unit: count
+    statement: LMS_SHA256_M32_H25 with LMOTS_SHA256_N32_W2 encodes a single LMS signature in 5100 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 5100
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H25
+      lmots_type: LMOTS_SHA256_N32_W2
+  - id: lms-sha256-m32-h5-w4-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 5
+          unit: count
+        winternitz_width:
+          eq: 4
+          unit: count
+    statement: LMS_SHA256_M32_H5 with LMOTS_SHA256_N32_W4 encodes a single LMS signature in 2348 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 2348
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H5
+      lmots_type: LMOTS_SHA256_N32_W4
+  - id: lms-sha256-m32-h10-w4-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 10
+          unit: count
+        winternitz_width:
+          eq: 4
+          unit: count
+    statement: LMS_SHA256_M32_H10 with LMOTS_SHA256_N32_W4 encodes a single LMS signature in 2508 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 2508
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H10
+      lmots_type: LMOTS_SHA256_N32_W4
+  - id: lms-sha256-m32-h15-w4-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 15
+          unit: count
+        winternitz_width:
+          eq: 4
+          unit: count
+    statement: LMS_SHA256_M32_H15 with LMOTS_SHA256_N32_W4 encodes a single LMS signature in 2668 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 2668
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H15
+      lmots_type: LMOTS_SHA256_N32_W4
+  - id: lms-sha256-m32-h20-w4-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 20
+          unit: count
+        winternitz_width:
+          eq: 4
+          unit: count
+    statement: LMS_SHA256_M32_H20 with LMOTS_SHA256_N32_W4 encodes a single LMS signature in 2828 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 2828
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H20
+      lmots_type: LMOTS_SHA256_N32_W4
+  - id: lms-sha256-m32-h25-w4-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 25
+          unit: count
+        winternitz_width:
+          eq: 4
+          unit: count
+    statement: LMS_SHA256_M32_H25 with LMOTS_SHA256_N32_W4 encodes a single LMS signature in 2988 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 2988
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H25
+      lmots_type: LMOTS_SHA256_N32_W4
+  - id: lms-sha256-m32-h5-w8-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 5
+          unit: count
+        winternitz_width:
+          eq: 8
+          unit: count
+    statement: LMS_SHA256_M32_H5 with LMOTS_SHA256_N32_W8 encodes a single LMS signature in 1292 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 1292
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H5
+      lmots_type: LMOTS_SHA256_N32_W8
+  - id: lms-sha256-m32-h10-w8-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 10
+          unit: count
+        winternitz_width:
+          eq: 8
+          unit: count
+    statement: LMS_SHA256_M32_H10 with LMOTS_SHA256_N32_W8 encodes a single LMS signature in 1452 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 1452
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H10
+      lmots_type: LMOTS_SHA256_N32_W8
+  - id: lms-sha256-m32-h15-w8-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 15
+          unit: count
+        winternitz_width:
+          eq: 8
+          unit: count
+    statement: LMS_SHA256_M32_H15 with LMOTS_SHA256_N32_W8 encodes a single LMS signature in 1612 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 1612
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H15
+      lmots_type: LMOTS_SHA256_N32_W8
+  - id: lms-sha256-m32-h20-w8-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 20
+          unit: count
+        winternitz_width:
+          eq: 8
+          unit: count
+    statement: LMS_SHA256_M32_H20 with LMOTS_SHA256_N32_W8 encodes a single LMS signature in 1772 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 1772
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H20
+      lmots_type: LMOTS_SHA256_N32_W8
+  - id: lms-sha256-m32-h25-w8-signature-length
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+      when:
+        signature_format: LMS
+        hash_variant: SHA-256
+        digest_size:
+          eq: 32
+          unit: bytes
+        tree_height:
+          eq: 25
+          unit: count
+        winternitz_width:
+          eq: 8
+          unit: count
+    statement: LMS_SHA256_M32_H25 with LMOTS_SHA256_N32_W8 encodes a single LMS signature in 1932 bytes,
+      including the leaf index, LM-OTS signature, LMS type and authentication path. HSS framing and signed
+      subordinate public keys are outside this size.
+    evidence:
+      - rfc9958-lms-lengths
+      - rfc8554-lms-encodings
+      - nist-sp800-208-lms-type-pairs
+    values:
+      signature_size:
+        eq: 1932
+        unit: bytes
+      lms_type: LMS_SHA256_M32_H25
+      lmots_type: LMOTS_SHA256_N32_W8
+  - id: lms-hss-state-continuity
+    kind: definition
+    scope:
+      entity: lms-hss-sp800208
+      use: digital-signature
+    statement: The signer must prevent reuse of a one-time signing key across operations, including after
+      interruption. The hardware and application restrictions of SP 800-208 still apply during recovery.
+    evidence:
+      - nist-sp800-208-scope-and-applications
+      - nist-sp800-208-conformance-key-sig-gen
 decisions:
   - id: lms-hss-qs-cat3
     scope:
@@ -337,3 +948,13 @@ institutional_stances:
     original_status: Not intended for general use; may be useful for applications like software and firmware signing
     facts:
       - lms-hss-not-general-use
+operational_assumptions:
+  - statement: Before resuming the same signer after a migration or recovery, verify state continuity, the next
+      unused signing position and remaining capacity inside the permitted hardware boundary. Do not export
+      secret material.
+    violation_effect: Suspend signing with that key if continuity or remaining capacity cannot be established.
+      Follow the approved replacement process.
+    facts:
+      - lms-hss-state-continuity
+      - lms-hss-state-prerequisite
+      - lms-hss-hardware-key-sig-gen

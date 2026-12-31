@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: entity
+id: ntru
+name: NTRU
+kind: scheme
+review_status: candidate
+specification_status: unknown
+identifiers: []
+facts:
+  - id: ntru-submission-identity
+    kind: definition
+    scope:
+      entity: ntru
+    statement: NTRU appears in the NIST round 3 submission list. This entry records only the submission identity.
+    evidence:
+      - nist-round-3-ntru
+decisions: []

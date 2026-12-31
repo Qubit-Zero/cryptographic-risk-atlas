@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: draft-hpke-mlkem-04
+publisher: IETF Datatracker
+title: ML-KEM for HPKE
+url: https://www.ietf.org/archive/id/draft-connolly-cfrg-hpke-mlkem-04.html
+document_id: draft-connolly-cfrg-hpke-mlkem
+document_version: draft-connolly-cfrg-hpke-mlkem-04
+locator: §3, ML-KEM usage. The decapsulation key representation is the 64-byte seed pair.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: draft
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2024-10-19

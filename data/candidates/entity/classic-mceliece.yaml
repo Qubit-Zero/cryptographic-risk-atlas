@@ -1,0 +1,25 @@
+schema_version: 0.6.0
+record_type: entity
+id: classic-mceliece
+name: Classic McEliece
+kind: scheme
+review_status: candidate
+specification_status: unknown
+identifiers: []
+facts:
+  - id: classic-mceliece-submission-identity
+    kind: definition
+    scope:
+      entity: classic-mceliece
+    statement: Classic McEliece appears in the NIST round 4 submission list. This entry records only the
+      submission identity.
+    evidence:
+      - nist-round-4-classic-mceliece
+  - id: classic-mceliece-iso-review
+    kind: definition
+    scope:
+      entity: classic-mceliece
+    statement: The ISO listing dates the amendment to June 2026. The precise algorithm coverage remains unverified.
+    evidence:
+      - iso-18033-2-amd2-listing
+decisions: []

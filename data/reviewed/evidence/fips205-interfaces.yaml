@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: fips205-interfaces
+publisher: NIST
+title: Stateless Hash-Based Digital Signature Standard
+url: https://nvlpubs.nist.gov/nistpubs/fips/nist.fips.205.pdf
+document_id: FIPS 205
+document_version: 2024-08-13 Final
+locator: §§9.2, 10.2.1, 10.2.2 and 10.3. Pure and pre-hash signing, verification and the choice of signing
+  randomness.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2024-08-13
+content_sha256: 8ef34228276f3386d23cb0da8c14592b8cfb0db3358016bba64df7a004f8d13d

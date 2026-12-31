@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: fips204-interfaces
+publisher: NIST
+title: Module-Lattice-Based Digital Signature Standard
+url: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
+document_id: FIPS 204
+document_version: 2024-08-13 Final
+locator: §§3.4, 5.2–5.5. Hedged and deterministic generation, pure ML-DSA and HashML-DSA signing and verification.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2024-08-13

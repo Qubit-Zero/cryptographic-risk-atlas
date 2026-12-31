@@ -5,7 +5,7 @@ name: ML-DSA
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewed_at: 2026-12-31T08:20:08.301Z
   reviewer: Codex primary-source review and same-agent recheck
 identifiers: []
 facts:
@@ -53,6 +53,51 @@ facts:
       sets ineligible.
     evidence:
       - nist-transition-ml-dsa
+  - id: ml-dsa-publication
+    kind: definition
+    scope:
+      entity: ml-dsa
+    statement: FIPS 204 is the final standard for ML-DSA, a module-lattice-based digital signature scheme.
+      Publication alone establishes neither an installed implementation nor an observed parameter set.
+    evidence:
+      - nist-fips204-publication
+    values:
+      algorithm_role: digital-signature
+      construction: module-lattice-based
+  - id: ml-dsa-signing-interface
+    kind: definition
+    scope:
+      entity: ml-dsa
+      use: digital-signature
+    statement: The standard distinguishes pure signing from a specified pre-hash operation. The default hedged
+      signing procedure and the optional deterministic procedure are a separate choice. Key generation retains
+      its own randomness requirements.
+    evidence:
+      - fips204-interfaces
+      - rfc9958-input-interfaces
+    values:
+      signing_randomness:
+        - hedged
+        - deterministic
+      standardized_signature_interface:
+        - pure-direct
+        - prehash
+  - id: ml-dsa-pkix-signature
+    kind: definition
+    scope:
+      entity: ml-dsa
+      protocol: X.509
+      use: digital-signature
+    statement: RFC 9881 specifies pure ML-DSA only, with an empty context for PKIX signatures. External
+      calculation of the message representative remains pure ML-DSA.
+    evidence:
+      - rfc9881-pure-pkix
+      - rfc5280-certificate-fields
+    values:
+      pkix_context_length:
+        eq: 0
+        unit: bytes
+      pkix_signature_interface: pure-direct
 decisions: []
 institutional_stances:
   - institution: NIST
@@ -73,3 +118,4 @@ institutional_stances:
     original_status: ML-DSA-65 recommended as the default parameter set
     facts:
       - ml-dsa-nist-default-ml-dsa-65
+specification_status: final

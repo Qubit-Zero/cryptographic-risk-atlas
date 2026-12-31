@@ -5,8 +5,8 @@ name: SLH-DSA-SHAKE-128f
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:55:12Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers:
@@ -136,6 +136,16 @@ facts:
       - nist-csor-slh-dsa-oids
       - rfc9909-slh-dsa-key-signature-oids
       - rfc5280-certificate-fields
+  - id: slh-dsa-shake-128f-design
+    kind: definition
+    scope:
+      entity: slh-dsa-shake-128f
+    statement: SLH-DSA-SHAKE-128f prioritizes key generation and signing speed. The suffix does not promise
+      faster verification.
+    evidence:
+      - rfc9909-modes
+    values:
+      design_priority: key-generation-and-signing-speed
 decisions:
   - id: slh-dsa-shake-128f-qs
     scope:

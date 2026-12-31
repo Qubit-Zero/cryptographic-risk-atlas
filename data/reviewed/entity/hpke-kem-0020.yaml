@@ -1,0 +1,130 @@
+schema_version: 0.6.0
+record_type: entity
+id: hpke-kem-0020
+name: HPKE KEM 0x0020 — DHKEM(X25519, HKDF-SHA256)
+kind: registry_mapping
+review_status: reviewed
+review:
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+specification_status: final
+identifiers:
+  - namespace: iana.hpke.kem
+    value: "0x0020"
+    facts:
+      - hpke-kem-0020-registration
+facts:
+  - id: hpke-kem-0020-registration
+    kind: definition
+    scope:
+      entity: hpke-kem-0020
+    statement: IANA assigns HPKE KEM 0x0020 to DHKEM(X25519, HKDF-SHA256). Its listed references are rfc5869 and
+      rfc7748. These fields describe one KEM and do not select the outer KDF, AEAD, HPKE mode or
+      application.
+    evidence:
+      - iana-hpke-kem-0020
+    values:
+      hpke_kem: DHKEM(X25519, HKDF-SHA256)
+      hpke_kem_id: "0x0020"
+      registry_reference:
+        - rfc5869
+        - rfc7748
+  - id: hpke-kem-0020-encoding
+    kind: definition
+    scope:
+      entity: hpke-kem-0020
+    statement: The HPKE registry gives Nenc 32, Npk 32, Nsk 32 and Nsecret 32 bytes for DHKEM(X25519,
+      HKDF-SHA256). These are serialized KEM fields, excluding outer protocol framing.
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-hpke-dhkem-base
+    values:
+      hpke_nenc:
+        eq: 32
+        unit: bytes
+      hpke_npk:
+        eq: 32
+        unit: bytes
+      hpke_nsk:
+        eq: 32
+        unit: bytes
+      hpke_nsecret:
+        eq: 32
+        unit: bytes
+  - id: hpke-kem-0020-auth-flag
+    kind: definition
+    scope:
+      entity: hpke-kem-0020
+    statement: The IANA Auth flag is yes for RFC 9180 AuthEncap and AuthDecap. This capability does not identify
+      the actual mode or authenticate a particular peer.
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-auth-modes
+    values:
+      rfc9180_auth_interface: true
+  - id: hpke-kem-0020-base-psk-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-0020
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Base
+          - PSK
+    statement: Base and PSK use the ordinary KEM interface under RFC 9180. PSK requires separate shared key
+      material. Check the application profile and the selected suite.
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: true
+  - id: hpke-kem-0020-authenticated-modes
+    kind: definition
+    scope:
+      entity: hpke-kem-0020
+      protocol: HPKE
+      when:
+        hpke_mode:
+          - Auth
+          - AuthPSK
+    statement: Auth and AuthPSK require the KEM authentication interface, which this entry provides. AuthPSK
+      additionally requires a PSK.
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-auth-modes
+    values:
+      rfc9180_mode_interface_compatible: true
+  - id: hpke-kem-0020-component-x25519
+    scope:
+      entity: hpke-kem-0020
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-hpke-dhkem-base
+    relation:
+      kind: component
+      target: x25519
+      reuse: false
+      role: Key agreement component
+  - id: hpke-kem-0020-component-hkdf
+    scope:
+      entity: hpke-kem-0020
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-hpke-dhkem-base
+    relation:
+      kind: component
+      target: hkdf
+      reuse: false
+      role: DHKEM extract and expand
+  - id: hpke-kem-0020-component-sha-256
+    scope:
+      entity: hpke-kem-0020
+    evidence:
+      - iana-hpke-kem-0020
+      - rfc9180-hpke-dhkem-base
+    relation:
+      kind: component
+      target: sha-256
+      reuse: false
+      role: DHKEM hash
+decisions: []

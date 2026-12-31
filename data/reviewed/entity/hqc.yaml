@@ -5,8 +5,8 @@ name: HQC
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:37:12.447Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers: []
 facts:
   - id: hqc-selection
@@ -49,6 +49,89 @@ facts:
     evidence:
       - hqc-oct2026-parameters
       - hqc-v51-parameters
+  - id: hqc-v51-1-encodings
+    kind: definition
+    scope:
+      entity: hqc
+      when:
+        parameter_set: HQC-1
+        submission_version: "5.1"
+    statement: The November 2026 version 5.1 submission reports HQC-1 encodings with a seed representation for
+      decapsulation. These values are version-specific.
+    evidence:
+      - hqc-v51-parameters
+    values:
+      encapsulation_key_size:
+        eq: 2241
+        unit: bytes
+      decapsulation_seed_size:
+        eq: 32
+        unit: bytes
+      ciphertext_size:
+        eq: 4433
+        unit: bytes
+      shared_key_size:
+        eq: 32
+        unit: bytes
+  - id: hqc-v51-3-encodings
+    kind: definition
+    scope:
+      entity: hqc
+      when:
+        parameter_set: HQC-3
+        submission_version: "5.1"
+    statement: The November 2026 version 5.1 submission reports HQC-3 encodings with a seed representation for
+      decapsulation. These values are version-specific.
+    evidence:
+      - hqc-v51-parameters
+    values:
+      encapsulation_key_size:
+        eq: 4514
+        unit: bytes
+      decapsulation_seed_size:
+        eq: 32
+        unit: bytes
+      ciphertext_size:
+        eq: 8978
+        unit: bytes
+      shared_key_size:
+        eq: 32
+        unit: bytes
+  - id: hqc-v51-5-encodings
+    kind: definition
+    scope:
+      entity: hqc
+      when:
+        parameter_set: HQC-5
+        submission_version: "5.1"
+    statement: The November 2026 version 5.1 submission reports HQC-5 encodings with a seed representation for
+      decapsulation. These values are version-specific.
+    evidence:
+      - hqc-v51-parameters
+    values:
+      encapsulation_key_size:
+        eq: 7237
+        unit: bytes
+      decapsulation_seed_size:
+        eq: 32
+        unit: bytes
+      ciphertext_size:
+        eq: 14421
+        unit: bytes
+      shared_key_size:
+        eq: 32
+        unit: bytes
+  - id: hqc-selection-date
+    kind: definition
+    scope:
+      entity: hqc
+    statement: NIST announced the selection of HQC for standardization on March 11, 2025 as a backup to ML-KEM.
+      This dated selection establishes no final parameter encoding or implementation status.
+    evidence:
+      - nist-hqc-selection
+    values:
+      selection_date: 2025-03-11
+      algorithm_role: key-encapsulation
 decisions: []
 synonyms:
   - Hamming Quasi-Cyclic

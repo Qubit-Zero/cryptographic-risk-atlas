@@ -5,8 +5,8 @@ name: Hybrid Public Key Encryption
 kind: composite
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T10:51:45.168Z
-  reviewer: Codex source review (independent calibration)
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -210,6 +210,15 @@ facts:
       target: poly1305
       reuse: false
       role: ChaCha20Poly1305 authentication option
+  - id: hpke-rfc9180-modes
+    kind: definition
+    scope:
+      entity: hpke
+    statement: Base, PSK, Auth and AuthPSK are separate modes in RFC 9180. Record the KEM, KDF, AEAD, mode and
+      active application independently. An HPKE KEM code alone identifies no ECH transaction or authenticated
+      sender.
+    evidence:
+      - rfc9180-auth-modes
 decisions:
   - id: hpke-ech-base-dhkem-confidentiality
     scope:

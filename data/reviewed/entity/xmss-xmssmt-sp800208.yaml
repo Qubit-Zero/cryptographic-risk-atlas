@@ -5,8 +5,9 @@ name: XMSS and XMSSMT (SP 800-208)
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T03:45:44Z
+  reviewed_at: 2026-12-31T08:20:08.301Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -158,6 +159,16 @@ facts:
     evidence:
       - nist-ir8547-stateful-hbs-section-2-1-1
       - nist-sp800-208-scope-and-applications
+  - id: xmss-xmssmt-state-continuity
+    kind: definition
+    scope:
+      entity: xmss-xmssmt-sp800208
+      use: digital-signature
+    statement: The signer must prevent reuse of a one-time signing key across operations, including after
+      interruption. The hardware and application restrictions of SP 800-208 still apply during recovery.
+    evidence:
+      - nist-sp800-208-scope-and-applications
+      - nist-sp800-208-conformance-key-sig-gen
 decisions:
   - id: xmss-xmssmt-qs-cat3
     scope:
@@ -339,3 +350,13 @@ institutional_stances:
     original_status: Not intended for general use; may be useful for applications like software and firmware signing
     facts:
       - xmss-xmssmt-not-general-use
+operational_assumptions:
+  - statement: Before resuming the same signer after a migration or recovery, verify state continuity, the next
+      unused signing position and remaining capacity inside the permitted hardware boundary. Do not export
+      secret material.
+    violation_effect: Suspend signing with that key if continuity or remaining capacity cannot be established.
+      Follow the approved replacement process.
+    facts:
+      - xmss-xmssmt-state-continuity
+      - xmss-xmssmt-state-prerequisite
+      - xmss-xmssmt-hardware-key-sig-gen

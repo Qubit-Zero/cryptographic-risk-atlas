@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: draft-bbs-signatures-16
+publisher: IETF Datatracker
+title: The BBS Signature Scheme
+url: https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-bbs-signatures-16
+document_id: draft-irtf-cfrg-bbs-signatures
+document_version: draft-irtf-cfrg-bbs-signatures-16
+locator: Abstract and §1, multi-message signatures and selective disclosure by a prover. December 2026 revision.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: null
+review_status: candidate
+specification_status: draft
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2026-12-15

@@ -80,6 +80,45 @@ facts:
       target: sha-512
       reuse: false
       role: Composite prehash
+  - id: ssh-mldsa87-p384-key-separation
+    kind: definition
+    scope:
+      entity: ssh-mldsa87-p384
+      protocol: SSH
+    statement: Both cited draft revisions prohibit reuse of component key material between a composite and a
+      standalone key or across different composite keys. A component reference says nothing about actual key
+      history.
+    evidence:
+      - draft-ssh-composite-operations-00
+      - draft-ssh-composite-operations-04
+    values:
+      component_key_reuse_permitted: false
+  - id: ssh-mldsa87-p384-all-components
+    kind: definition
+    scope:
+      entity: ssh-mldsa87-p384
+      protocol: SSH
+    statement: A composite signature is valid only when both component signatures verify for the prescribed
+      input and context. A result for one component cannot establish the composite result.
+    evidence:
+      - draft-ssh-composite-operations-00
+      - draft-ssh-composite-operations-04
+    values:
+      required_component_verifications:
+        eq: 2
+        unit: count
+  - id: ssh-mldsa87-p384-certificate-revision
+    kind: definition
+    scope:
+      entity: ssh-mldsa87-p384
+      protocol: SSH
+    statement: Revision 04 describes SSH certificate formats separately. Do not attribute those formats to
+      revision 00 or infer the CA signature from the certified key. Host and user authentication are separate
+      observations.
+    evidence:
+      - draft-ssh-composite-operations-04
+      - draft-ssh-composite-operations-00
+      - iana-ssh-composite-signatures
 decisions:
   - id: ssh-mldsa87-p384-open
     scope:
@@ -100,5 +139,17 @@ decisions:
     reason: The draft defines the paired verification procedure. Neither component rating establishes
       the floor for this SSH construction.
 review:
-  reviewed_at: 2026-12-23T03:23:59.667Z
-  reviewer: Codex, protocol scope review and same-agent second pass
+  reviewed_at: 2026-12-31T08:20:08.301Z
+  reviewer: Codex primary-source review and same-agent recheck
+operational_assumptions:
+  - statement: Confirm the applicable SSH draft revision and check component key history across standalone and
+      composite uses.
+    violation_effect: If separation is unverified, record the missing history. Reused material fails the
+      separation requirement.
+    facts:
+      - ssh-mldsa87-p384-key-separation
+  - statement: Require successful verification of both components of this composite signature.
+    violation_effect: A missing component result leaves verification unconfirmed. A failed component invalidates
+      the composite signature.
+    facts:
+      - ssh-mldsa87-p384-all-components

@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: rfc4253-exchange-transcript
+publisher: RFC Editor
+title: The Secure Shell (SSH) Transport Layer Protocol
+url: https://www.rfc-editor.org/rfc/rfc4253.html#section-7.1
+document_id: RFC 4253
+document_version: RFC 4253
+locator: §§7.1–7.3. KEXINIT proposal lists, independent host key algorithm selection and NEWKEYS messages.
+accessed_at: 2026-12-31T08:20:08.301Z
+reviewed_at: 2026-12-31T08:20:08.301Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2006-01

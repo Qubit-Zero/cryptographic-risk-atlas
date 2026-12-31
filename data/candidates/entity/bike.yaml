@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: entity
+id: bike
+name: BIKE
+kind: scheme
+review_status: candidate
+specification_status: unknown
+identifiers: []
+facts:
+  - id: bike-submission-identity
+    kind: definition
+    scope:
+      entity: bike
+    statement: BIKE appears in the NIST round 4 submission list. This entry records only the submission identity.
+    evidence:
+      - nist-round-4-bike
+decisions: []

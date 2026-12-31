@@ -3,11 +3,11 @@
   "audience": "banking",
   "language": "en",
   "snapshot": {
-    "sha256": "3096daba9155e9e6700f4ff050fdfc0f807a1689365dec22904a0fc416fd5f80",
+    "sha256": "24b12553e7a7d0e41fcd34f436d834e0c06865d67b8becc1378183b52c3dbb1d",
     "schema": "0.6.0",
     "methodology_revision": "0.3.2",
     "criteria_revision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27",
-    "data_revision": "sha256:704e4b220190bd79ae8f951c377d02010d593a7502bf699a445749c37ed77ac3"
+    "data_revision": "sha256:25e0166ad879140b46b8af62a47b17d55859217f4acef19bb51defd861855435"
   },
   "dimensions": [
     {
@@ -9796,6 +9796,7 @@
       ],
       "assessments": [],
       "outcomes": [],
+      "specificationStatus": "final",
       "summary": "The standard defines the listed parameter sets for ML-DSA.",
       "definitionFact": "ml-dsa-parameter-domain",
       "assessmentNote": "Select a parameter set for signing.",
@@ -10272,6 +10273,7 @@
       ],
       "assessments": [],
       "outcomes": [],
+      "specificationStatus": "final",
       "summary": "The standard defines the listed parameter sets for SLH-DSA.",
       "definitionFact": "slh-dsa-parameter-domain",
       "assessmentNote": "Select a parameter set for signing.",
