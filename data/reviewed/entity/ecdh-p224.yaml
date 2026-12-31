@@ -5,8 +5,9 @@ name: ECDH over NIST P-224
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T05:13:33Z
+  reviewed_at: 2026-12-31T07:46:43.127Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -79,6 +80,7 @@ facts:
       security strength using specified curves (including P-224) as Acceptable.
     evidence:
       - nist-sp800-131ar2-table4-5-key-establishment
+    kind: policy
   - id: ecdh-p224-specialization
     scope:
       entity: ecdh-p224
@@ -95,6 +97,42 @@ facts:
       fixed:
         named_curve: ecdh-p224-curve-order
         base_point_order_length: ecdh-p224-curve-order
+  - id: ecdh-p224-nist-ecdh-new-key-establishment-p-224
+    kind: policy
+    scope:
+      entity: ecdh-p224
+      use: key-agreement
+      stage: applying-protection
+      when:
+        named_curve: P-224
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: ECDH on P-224 — new key establishment. Deprecated through December 31, 2027 / Disallowed from
+      January 1, 2028. After the cutoff only a component of an approved composite technique with another
+      approved scheme input can qualify for the stated exception.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+  - id: ecdh-p224-nist-ecdh-recomputing-keys-p-224
+    kind: policy
+    scope:
+      entity: ecdh-p224
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        named_curve: P-224
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDH on P-224 — recomputing keys. Deprecated through December 31, 2027 / Legacy use from January 1, 2028.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
 decisions:
   - id: ecdh-p224-qv
     scope:
@@ -117,8 +155,8 @@ decisions:
 notes:
   - scope:
       entity: ecdh-p224
-    statement: Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on
-      ecc-dh-mqv-sp80056a.
+    statement: Use the December 2026 NIST timetable for this configuration and operation. The earlier general
+      schedule is historical. Separately applicable federal deadlines remain in force.
   - scope:
       entity: ecdh-p224
       property: key-establishment-secrecy
@@ -134,18 +172,34 @@ synonyms:
   - ECDH secp224r1
 institutional_stances:
   - institution: NIST
-    document_version: SP 800-131A Rev. 2 (2019-03)
+    document_version: December 30, 2026 (catalog 0.1.0)
     scope:
       entity: ecdh-p224
       use: key-agreement
+      stage: applying-protection
       when:
         named_curve: P-224
-        base_point_order_length:
-          eq: 224
-          unit: bits
+        key_establishment_scheme: ECDH
       conditions:
-        - Classical transition baseline in SP 800-131A Rev. 2 Table 4; post-quantum transition schedules are
-          tracked separately on ecc-dh-mqv-sp80056a.
-    original_status: Acceptable
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
     facts:
-      - ecdh-p224-131a-acceptable
+      - ecdh-p224-nist-ecdh-new-key-establishment-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecdh-p224
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        named_curve: P-224
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - ecdh-p224-nist-ecdh-recomputing-keys-p-224

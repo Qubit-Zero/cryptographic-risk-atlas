@@ -5,8 +5,8 @@ name: ML-KEM-768
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:55:12Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers:
@@ -179,6 +179,18 @@ facts:
       - nist-csor-ml-kem-oids
       - rfc9935-ml-kem-key-oids
       - rfc5280-certificate-fields
+  - id: ml-kem-768-nist-default-ml-kem-768
+    kind: policy
+    scope:
+      entity: ml-kem-768
+      use: key-establishment
+      conditions:
+        - Parameter choice within the approved ML-KEM family.
+    statement: NIST recommends ML-KEM-768 as the default. This preference does not make other approved parameter
+      sets ineligible.
+    evidence:
+      - nist-transition-ml-kem
+      - nist-ir8547-ml-kem-guidance
 decisions:
   - id: ml-kem-768-qs
     scope:
@@ -230,18 +242,15 @@ institutional_stances:
     facts:
       - ml-kem-768-ir8547-approved-kem
   - institution: NIST
-    document_version: October 2026 Final
+    document_version: December 30, 2026 (catalog 0.1.0)
     scope:
       entity: ml-kem-768
       use: key-establishment
       conditions:
-        - Default parameter-set recommendation in NIST IR 8547 §4.1.2 based on large security margin at
-          reasonable performance cost.
-        - In cases where ML-KEM-768 is impractical or when higher security is required, other ML-KEM parameter
-          sets may be used.
-    original_status: Recommended as the default parameter set
+        - Parameter choice within the approved ML-KEM family.
+    original_status: ML-KEM-768 recommended as the default parameter set
     facts:
-      - ml-kem-768-ir8547-default-recommendation
+      - ml-kem-768-nist-default-ml-kem-768
 operational_assumptions:
   - statement: The random bit generator must provide at least 192 bits of security strength.
     violation_effect: Using a weaker random bit generator fails the FIPS 203 randomness generation requirement for

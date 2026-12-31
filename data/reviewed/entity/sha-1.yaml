@@ -5,8 +5,8 @@ name: SHA-1
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T04:57:13.048Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -61,10 +61,68 @@ facts:
       - leurent-peyrin-shambles
   - id: sha-1-nist-transition
     kind: policy
-    scope: {entity: sha-1}
-    statement: NIST has deprecated SHA-1 for all remaining technical applications. After 2030,
-      the prohibition applies to use in FIPS-validated cryptographic modules.
-    evidence: [nist-ir8547-sha1-policy]
+    scope:
+      entity: sha-1
+    statement: The October 2026 edition of IR 8547 deprecated the remaining technical applications of SHA-1 and
+      specified a separate prohibition after 2030 for FIPS-validated cryptographic modules.
+    evidence:
+      - nist-ir8547-sha1-policy
+  - id: sha-1-nist-sha-1-signing
+    kind: policy
+    scope:
+      entity: sha-1
+      use: digital-signature
+      stage: applying-protection
+      conditions:
+        - SHA-1 in digital signatures.
+    statement: SHA-1 — signing. Disallowed.
+    evidence:
+      - nist-transition-sha-1
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: sha-1-nist-sha-1-verifying
+    kind: policy
+    scope:
+      entity: sha-1
+      use: digital-signature
+      stage: processing-protected-information
+      conditions:
+        - SHA-1 in digital signatures.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SHA-1 — verifying. Legacy use.
+    evidence:
+      - nist-transition-sha-1
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: sha-1-nist-sha-1-other-protection
+    kind: policy
+    scope:
+      entity: sha-1
+      use: hashing
+      stage: applying-protection
+      conditions:
+        - Use outside digital signatures. More specific construction and module restrictions remain separate.
+    statement: SHA-1 — other protection. Deprecated through December 31, 2030 / Disallowed from January 1, 2031.
+    evidence:
+      - nist-transition-sha-1
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: sha-1-nist-sha-1-other-processing
+    kind: policy
+    scope:
+      entity: sha-1
+      use: hashing
+      stage: processing-protected-information
+      conditions:
+        - Use outside digital signatures. More specific construction and module restrictions remain separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SHA-1 — other processing. Acceptable through December 31, 2030 / Legacy use from January 1, 2031.
+    evidence:
+      - nist-transition-sha-1
+      - nist-transition-status-terms
+      - nist-transition-overview
 decisions:
   - id: sha-1-collision-resistance-decision
     scope:
@@ -98,11 +156,60 @@ notes:
 institutional_stances:
   - institution: NIST
     document_version: October 2026 Final
-    scope: {entity: sha-1, conditions: [All remaining technical applications.]}
-    original_status: Deprecated
-    facts: [sha-1-nist-transition]
-  - institution: NIST
-    document_version: October 2026 Final
-    scope: {entity: sha-1, conditions: [Use in FIPS-validated cryptographic modules.]}
+    scope:
+      entity: sha-1
+      conditions:
+        - Use in FIPS-validated cryptographic modules.
+      when:
+        fips_validated_module: true
     original_status: Disallowed after 2030
-    facts: [sha-1-nist-transition]
+    facts:
+      - sha-1-nist-transition
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-1
+      use: digital-signature
+      stage: applying-protection
+      conditions:
+        - SHA-1 in digital signatures.
+    original_status: Disallowed
+    facts:
+      - sha-1-nist-sha-1-signing
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-1
+      use: digital-signature
+      stage: processing-protected-information
+      conditions:
+        - SHA-1 in digital signatures.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - sha-1-nist-sha-1-verifying
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-1
+      use: hashing
+      stage: applying-protection
+      conditions:
+        - Use outside digital signatures. More specific construction and module restrictions remain separate.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sha-1-nist-sha-1-other-protection
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-1
+      use: hashing
+      stage: processing-protected-information
+      conditions:
+        - Use outside digital signatures. More specific construction and module restrictions remain separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sha-1-nist-sha-1-other-processing

@@ -5,8 +5,8 @@ name: Elliptic Curve DH and MQV (SP 800-56A scope)
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T05:14:15.268Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers: []
@@ -49,12 +49,13 @@ facts:
           classical security strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to deprecate Elliptic Curve DH and MQV as listed in Table 4 after 2030. Organizations
-      may continue using these algorithms and parameter sets as they migrate to ML-KEM or other approved
-      quantum-resistant techniques.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to deprecate Elliptic Curve DH and MQV
+      as listed in Table 4 after 2030. Organizations may continue using these algorithms and parameter sets as
+      they migrate to ML-KEM or other approved quantum-resistant techniques.
     evidence:
       - nist-ir8547-key-establishment-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: ecc-dh-mqv-nist-disallowed
     scope:
       entity: ecc-dh-mqv-sp80056a
@@ -67,10 +68,12 @@ facts:
           classical security strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to disallow Elliptic Curve DH and MQV as listed in Table 4 for the specified uses after 2035.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to disallow Elliptic Curve DH and MQV
+      as listed in Table 4 for the specified uses after 2035.
     evidence:
       - nist-ir8547-key-establishment-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: ecc-dh-mqv-federal-deadline-ir8547
     scope:
       entity: ecc-dh-mqv-sp80056a
@@ -85,9 +88,13 @@ facts:
       - nist-ir8547-key-establishment-transition
   - id: ecc-dh-mqv-sp80056a-nist-dec2026
     kind: policy
-    scope: {entity: ecc-dh-mqv-sp80056a}
-    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption vulnerable to quantum attacks. No revised dates were announced.
-    evidence: [nist-dec2026-research-statement]
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more
+      aggressive deprecation timeline for encryption vulnerable to quantum attacks. The December 3 statement
+      did not set revised dates.
+    evidence:
+      - nist-dec2026-research-statement
   - id: ecc-dh-mqv-sp80056a-nsa-nss-acceleration
     kind: policy
     scope: {entity: ecc-dh-mqv-sp80056a, use: key-establishment}
@@ -96,6 +103,374 @@ facts:
       NSS owners and operators must prioritize implementation of CNSA 2.0.
       The advice applies to a system using this mechanism.
     evidence: [nsa-nss-pqc-acceleration, nsa-pp-26-4956-inventory]
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-192
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECDH, Curve: P-192, K-163, B-163 — new key establishment. Disallowed."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-192
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECDH, Curve: P-192, K-163, B-163 — recomputing keys. Legacy use."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-224
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECDH, Curve: P-224, P-256, K-233, K-283, B-233, B-283 — new key establishment. Deprecated
+      through December 31, 2027 / Disallowed from January 1, 2028. After the cutoff only a component of an
+      approved composite technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-224
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECDH, Curve: P-224, P-256, K-233, K-283, B-233, B-283 — recomputing keys. Deprecated through
+      December 31, 2027 / Legacy use from January 1, 2028."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-384
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECDH, Curve: P-384, P-521 — new key establishment. Acceptable through December 31, 2028 /
+      Deprecated from January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the
+      cutoff only a component of an approved composite technique with another approved scheme input can
+      qualify for the stated exception."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-384
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECDH, Curve: P-384, P-521 — recomputing keys. Acceptable through December 31, 2028 / Deprecated
+      from January 1, 2029 through December 31, 2032 / Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-k-409
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECDH, Curve: K-409, K-571, B-409, B-571 — new key establishment. Deprecated through December 31,
+      2032 / Disallowed from January 1, 2033. After the cutoff only a component of an approved composite
+      technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-k-409
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECDH, Curve: K-409, K-571, B-409, B-571 — recomputing keys. Deprecated through December 31, 2032
+      / Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-192
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECMQV, Curve: P-192, K-163, B-163 — new key establishment. Disallowed."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-192
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECMQV, Curve: P-192, K-163, B-163 — recomputing keys. Legacy use."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-224
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECMQV, Curve: P-224, P-256, K-233, K-283, B-233, B-283 — new key establishment. Deprecated
+      through December 31, 2027 / Disallowed from January 1, 2028. After the cutoff only a component of an
+      approved composite technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-224
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECMQV, Curve: P-224, P-256, K-233, K-283, B-233, B-283 — recomputing keys. Deprecated through
+      December 31, 2027 / Legacy use from January 1, 2028."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-384
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECMQV, Curve: P-384, P-521 — new key establishment. Acceptable through December 31, 2028 /
+      Deprecated from January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the
+      cutoff only a component of an approved composite technique with another approved scheme input can
+      qualify for the stated exception."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-384
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECMQV, Curve: P-384, P-521 — recomputing keys. Acceptable through December 31, 2028 / Deprecated
+      from January 1, 2029 through December 31, 2032 / Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-k-409
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "ECMQV, Curve: K-409, K-571, B-409, B-571 — new key establishment. Deprecated through December
+      31, 2032 / Disallowed from January 1, 2033. After the cutoff only a component of an approved composite
+      technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-k-409
+    kind: policy
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "ECMQV, Curve: K-409, K-571, B-409, B-571 — recomputing keys. Deprecated through December 31,
+      2032 / Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ecmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
 decisions:
   - id: ecc-dh-mqv-qv
     scope:
@@ -136,38 +511,6 @@ synonyms:
   - Elliptic-curve Diffie-Hellman and MQV
 institutional_stances:
   - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: ecc-dh-mqv-sp80056a
-      use: key-establishment
-      stage: applying-protection
-      conditions:
-        - Use of SP 800-56A Elliptic Curve DH and MQV schemes to establish keys under NIST standards and
-          guidelines.
-        - The Elliptic Curve DH and MQV row in Table 4 requires parameters providing at least 112 bits of
-          classical security strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Deprecated after 2030
-    facts:
-      - ecc-dh-mqv-nist-deprecated
-  - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: ecc-dh-mqv-sp80056a
-      use: key-establishment
-      stage: applying-protection
-      conditions:
-        - Use of SP 800-56A Elliptic Curve DH and MQV schemes to establish keys under NIST standards and
-          guidelines.
-        - The Elliptic Curve DH and MQV row in Table 4 requires parameters providing at least 112 bits of
-          classical security strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Disallowed after 2035
-    facts:
-      - ecc-dh-mqv-nist-disallowed
-  - institution: NIST
     document_version: December 3, 2026
     scope:
       entity: ecc-dh-mqv-sp80056a
@@ -183,3 +526,323 @@ institutional_stances:
       conditions: [Owners and operators of US National Security Systems and their vendors.]
     original_status: Immediately accelerate the transition to PQC
     facts: [ecc-dh-mqv-sp80056a-nsa-nss-acceleration]
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Disallowed
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-192
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-192
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2032 / Disallowed from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-k-409
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECDH
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2032 / Legacy use from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-k-409
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Disallowed
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-192
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-192
+          - K-163
+          - B-163
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-192
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-224
+          - P-256
+          - K-233
+          - K-283
+          - B-233
+          - B-283
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - P-384
+          - P-521
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2032 / Disallowed from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-k-409
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - K-409
+          - K-571
+          - B-409
+          - B-571
+        key_establishment_scheme: ECMQV
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2032 / Legacy use from January 1, 2033
+    facts:
+      - ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-k-409

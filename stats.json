@@ -2,22 +2,22 @@
   "statsVersion": 1,
   "snapshot": {
     "schemaVersion": "0.6.0",
-    "dataRevision": "sha256:1cd12e4b2a914e91c2cd3ca9ac4c1de5d3e3cf5db496a9256cf3e0c2c8aa2636",
+    "dataRevision": "sha256:704e4b220190bd79ae8f951c377d02010d593a7502bf699a445749c37ed77ac3",
     "methodologyRevision": "0.3.2",
     "criteriaRevision": "sha256:a70614c1a1369938b6356a16317e167e8dbbdefa4937b4fbca629a594bbdfe27"
   },
   "database": {
     "entities": {
-      "total": 427,
+      "total": 428,
       "byKind": {
-        "scheme": 185,
+        "scheme": 186,
         "configuration": 52,
         "registry_mapping": 161,
         "composite": 29
       }
     },
-    "evidenceRecords": 558,
-    "facts": 1784,
+    "evidenceRecords": 587,
+    "facts": 1941,
     "directAssessments": {
       "total": 486,
       "byStatus": {
@@ -1711,7 +1711,7 @@
   },
   "validation": {
     "queryScenarios": {
-      "expectation": "protocol-scopes",
+      "expectation": "nist-transitions",
       "baselineMatches": true,
       "identityLookups": {
         "cases": 56,

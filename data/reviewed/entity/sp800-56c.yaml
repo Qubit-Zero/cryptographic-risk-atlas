@@ -6,8 +6,8 @@ kind: scheme
 identifiers: []
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T12:36:14.424Z
-  reviewer: Codex primary-source review
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 facts:
   - id: sp800-56c-nist-sp800-56cr2-kdf
     scope:
@@ -72,6 +72,108 @@ facts:
     evidence:
       - nist-ir8547-approved-symmetric-floor
       - nist-sp800-56cr2-kdf
+  - id: sp800-56c-nist-kda-onestep-key-derivation
+    kind: policy
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: one-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        auxiliary_function:
+          - hash
+          - HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "One-step KDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; Auxiliary function: hash,
+      HMAC — key derivation. Deprecated through December 31, 2030 / Disallowed from January 1, 2031."
+    evidence:
+      - nist-transition-kda-onestep
+      - nist-transition-status-terms
+  - id: sp800-56c-nist-kda-onestep-re-deriving-keys
+    kind: policy
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: one-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        auxiliary_function:
+          - hash
+          - HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "One-step KDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; Auxiliary function: hash,
+      HMAC — re-deriving keys. Deprecated through December 31, 2030 / Legacy use from January 1, 2031."
+    evidence:
+      - nist-transition-kda-onestep
+      - nist-transition-status-terms
+  - id: sp800-56c-nist-kda-twostep-key-derivation
+    kind: policy
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "Two-step KDM, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; MAC: HMAC — key derivation.
+      Deprecated through December 31, 2030 / Disallowed from January 1, 2031. HKDF is in scope here only when
+      used as the SP 800-56C two-step method."
+    evidence:
+      - nist-transition-kda-twostep
+      - nist-transition-status-terms
+  - id: sp800-56c-nist-kda-twostep-re-deriving-keys
+    kind: policy
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "Two-step KDM, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; MAC: HMAC — re-deriving
+      keys. Deprecated through December 31, 2030 / Legacy use from January 1, 2031. HKDF is in scope here only
+      when used as the SP 800-56C two-step method."
+    evidence:
+      - nist-transition-kda-twostep
+      - nist-transition-status-terms
 decisions:
   - id: sp800-56c-one-step-sha256-decision
     scope:
@@ -90,3 +192,96 @@ decisions:
       - M-QS-001
     reason: The observed approval and documented classical strength satisfy the two premises of NIST IR 8547
       §4.1.3. The category applies to the assessed primitive in this operation.
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: one-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        auxiliary_function:
+          - hash
+          - HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sp800-56c-nist-kda-onestep-key-derivation
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: one-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        auxiliary_function:
+          - hash
+          - HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sp800-56c-nist-kda-onestep-re-deriving-keys
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sp800-56c-nist-kda-twostep-key-derivation
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-56c
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sp800-56c-nist-kda-twostep-re-deriving-keys

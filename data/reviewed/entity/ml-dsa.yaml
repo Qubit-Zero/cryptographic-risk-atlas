@@ -5,8 +5,8 @@ name: ML-DSA
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T04:57:13.048Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers: []
 facts:
   - id: ml-dsa-parameter-domain
@@ -35,9 +35,24 @@ facts:
       - openai-anthropic-dec2026-cryptography
   - id: ml-dsa-nist-dec2026
     kind: policy
-    scope: {entity: ml-dsa}
-    statement: NIST reaffirmed confidence in its PQC standards. NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption vulnerable to quantum attacks. No revised dates were announced.
-    evidence: [nist-dec2026-research-statement]
+    scope:
+      entity: ml-dsa
+    statement: NIST reaffirmed confidence in its PQC standards. NIST urged faster PQC migration, prioritizing
+      high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption
+      vulnerable to quantum attacks. The December 3 statement did not set revised dates.
+    evidence:
+      - nist-dec2026-research-statement
+  - id: ml-dsa-nist-default-ml-dsa-65
+    kind: policy
+    scope:
+      entity: ml-dsa
+      use: digital-signature
+      conditions:
+        - Parameter choice within the approved ML-DSA family.
+    statement: NIST recommends ML-DSA-65 as the default. This preference does not make other approved parameter
+      sets ineligible.
+    evidence:
+      - nist-transition-ml-dsa
 decisions: []
 institutional_stances:
   - institution: NIST
@@ -48,3 +63,13 @@ institutional_stances:
       conditions: [General migration guidance for public and private organizations.]
     original_status: Accelerate planned PQC migration
     facts: [ml-dsa-nist-dec2026]
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ml-dsa
+      use: digital-signature
+      conditions:
+        - Parameter choice within the approved ML-DSA family.
+    original_status: ML-DSA-65 recommended as the default parameter set
+    facts:
+      - ml-dsa-nist-default-ml-dsa-65

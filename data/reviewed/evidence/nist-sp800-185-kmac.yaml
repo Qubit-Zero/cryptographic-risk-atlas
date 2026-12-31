@@ -1,0 +1,15 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-sp800-185-kmac
+publisher: NIST
+title: "SHA-3 Derived Functions: cSHAKE, KMAC, TupleHash, and ParallelHash"
+url: https://csrc.nist.gov/pubs/sp/800/185/final
+document_id: NIST SP 800-185
+document_version: December 2016
+locator: Abstract, KMAC definition and optional pseudorandom function role.
+accessed_at: 2026-12-31T07:42:34Z
+reviewed_at: 2026-12-31T07:46:43.127Z
+review_status: reviewed
+specification_status: final
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_published_at: 2016-12

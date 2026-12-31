@@ -1,0 +1,14 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-csor-kmac-identifiers
+publisher: NIST
+title: Computer Security Objects Register (CSOR), Algorithm Registration
+url: https://csrc.nist.gov/projects/computer-security-objects-register/algorithm-registration
+document_id: null
+document_version: null
+locator: Secure Hash Algorithms Registered Objects, hashAlgs 19–22 and the associated parameter requirements.
+accessed_at: 2026-12-31T07:42:34Z
+reviewed_at: 2026-12-31T07:46:43.127Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.

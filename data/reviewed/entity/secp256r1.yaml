@@ -5,8 +5,8 @@ name: P-256
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:35:26.449Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers:
   - namespace: asn1.oid
     value: '1.2.840.10045.3.1.7'
@@ -86,6 +86,72 @@ facts:
       - iana-jwk-nist-curves
       - rfc7518-jwk-key-types
       - rfc7517-jwk-key-fields
+  - id: secp256r1-nist-ecdsa-signing-p-256
+    kind: policy
+    scope:
+      entity: secp256r1
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve: P-256
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+    statement: ECDSA on P-256 — signing. Deprecated through December 31, 2027 / Disallowed from January 1, 2028.
+      After the cutoff the dual-signature exception requires another component approved for signing.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
+  - id: secp256r1-nist-ecdsa-verifying-p-256
+    kind: policy
+    scope:
+      entity: secp256r1
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-256
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDSA on P-256 — verifying. Deprecated through December 31, 2027 / Legacy use from January 1,
+      2028. Check eligibility at the time of signing, including the key and domain parameters.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
+  - id: secp256r1-nist-ecdh-new-key-establishment-p-256
+    kind: policy
+    scope:
+      entity: secp256r1
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve: P-256
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+    statement: ECDH on P-256 — new key establishment. Deprecated through December 31, 2027 / Disallowed from
+      January 1, 2028. After the cutoff only a component of an approved composite technique with another
+      approved scheme input can qualify for the stated exception.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+  - id: secp256r1-nist-ecdh-recomputing-keys-p-256
+    kind: policy
+    scope:
+      entity: secp256r1
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve: P-256
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDH on P-256 — recomputing keys. Deprecated through December 31, 2027 / Legacy use from January 1, 2028.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
 decisions:
   - id: secp256r1-ecdhe-crqc-decision
     scope:
@@ -97,3 +163,62 @@ decisions:
 synonyms:
   - secp256r1
   - prime256v1
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp256r1
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve: P-256
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
+    facts:
+      - secp256r1-nist-ecdsa-signing-p-256
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp256r1
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-256
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - secp256r1-nist-ecdsa-verifying-p-256
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp256r1
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve: P-256
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
+    facts:
+      - secp256r1-nist-ecdh-new-key-establishment-p-256
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp256r1
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve: P-256
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - secp256r1-nist-ecdh-recomputing-keys-p-256

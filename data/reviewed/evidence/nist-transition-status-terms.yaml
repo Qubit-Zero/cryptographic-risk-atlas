@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-transition-status-terms
+publisher: NIST
+title: Cryptographic Algorithm Transitions catalog
+url: https://csrc.nist.gov/csrc/media/Projects/crypto-transitions/data/crypto-status.json
+document_id: NIST Cryptographic Algorithm Transitions
+document_version: December 30, 2026 (catalog 0.1.0)
+locator: status_terms.terms, uses and parameters, with inclusive dates for each operation in
+  records[].status[].timeline. Published dataset 0.1.0, schema 0.3.0.
+accessed_at: 2026-12-31T07:10:50.164Z
+reviewed_at: 2026-12-31T07:46:43.127Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_updated_at: 2026-12-30
+content_sha256: fbe5b0f99e0afc65e5965b9a430cb20ff9899881eabc8b1f479bfec95f0b23a5

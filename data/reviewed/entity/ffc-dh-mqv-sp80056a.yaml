@@ -5,8 +5,8 @@ name: Finite Field DH and MQV (SP 800-56A scope)
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T05:14:15.268Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers: []
@@ -49,12 +49,13 @@ facts:
           classical security strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to deprecate Finite Field DH and MQV as listed in Table 4 after 2030. Organizations may
-      continue using these algorithms and parameter sets as they migrate to ML-KEM or other approved
-      quantum-resistant techniques.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to deprecate Finite Field DH and MQV as
+      listed in Table 4 after 2030. Organizations may continue using these algorithms and parameter sets as
+      they migrate to ML-KEM or other approved quantum-resistant techniques.
     evidence:
       - nist-ir8547-key-establishment-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: ffc-dh-mqv-nist-disallowed
     scope:
       entity: ffc-dh-mqv-sp80056a
@@ -67,10 +68,12 @@ facts:
           classical security strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to disallow Finite Field DH and MQV as listed in Table 4 for the specified uses after 2035.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to disallow Finite Field DH and MQV as
+      listed in Table 4 for the specified uses after 2035.
     evidence:
       - nist-ir8547-key-establishment-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: ffc-dh-mqv-federal-deadline-ir8547
     scope:
       entity: ffc-dh-mqv-sp80056a
@@ -176,9 +179,13 @@ facts:
     valuation: source-estimate
   - id: ffc-dh-mqv-sp80056a-nist-dec2026
     kind: policy
-    scope: {entity: ffc-dh-mqv-sp80056a}
-    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption vulnerable to quantum attacks. No revised dates were announced.
-    evidence: [nist-dec2026-research-statement]
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more
+      aggressive deprecation timeline for encryption vulnerable to quantum attacks. The December 3 statement
+      did not set revised dates.
+    evidence:
+      - nist-dec2026-research-statement
   - id: ffc-dh-mqv-sp80056a-nsa-nss-acceleration
     kind: policy
     scope: {entity: ffc-dh-mqv-sp80056a, use: key-establishment}
@@ -187,6 +194,270 @@ facts:
       NSS owners and operators must prioritize implementation of CNSA 2.0.
       The advice applies to a system using this mechanism.
     evidence: [nsa-nss-pqc-acceleration, nsa-pp-26-4956-inventory]
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field DH, Prime p: ≥ 2048 bits; Domain parameters: Safe-prime group — new key
+      establishment. Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December
+      31, 2032 / Disallowed from January 1, 2033. After the cutoff only a component of an approved composite
+      technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field DH, Prime p: ≥ 2048 bits; Domain parameters: Safe-prime group — recomputing keys.
+      Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31, 2032 /
+      Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field DH, Prime p: ≥ 2048 bits; Domain parameters: FIPS 186-type parameters — new key
+      establishment. Disallowed."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field DH, Prime p: ≥ 2048 bits; Domain parameters: FIPS 186-type parameters — recomputing
+      keys. Legacy use. NIST cautions about using recomputed keying material."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-short
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field DH, Prime p: < 2048 bits — new key establishment. Disallowed."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-short
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field DH, Prime p: < 2048 bits — recomputing keys. Legacy use. NIST cautions about using
+      recomputed keying material."
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field MQV, Prime p: ≥ 2048 bits; Domain parameters: Safe-prime group — new key
+      establishment. Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December
+      31, 2032 / Disallowed from January 1, 2033. After the cutoff only a component of an approved composite
+      technique with another approved scheme input can qualify for the stated exception."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field MQV, Prime p: ≥ 2048 bits; Domain parameters: Safe-prime group — recomputing keys.
+      Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31, 2032 /
+      Legacy use from January 1, 2033."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field MQV, Prime p: ≥ 2048 bits; Domain parameters: FIPS 186-type parameters — new key
+      establishment. Disallowed."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field MQV, Prime p: ≥ 2048 bits; Domain parameters: FIPS 186-type parameters —
+      recomputing keys. Legacy use. NIST cautions about using recomputed keying material."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-short
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    statement: "Finite-field MQV, Prime p: < 2048 bits — new key establishment. Disallowed."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-short
+    kind: policy
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "Finite-field MQV, Prime p: < 2048 bits — recomputing keys. Legacy use. NIST cautions about using
+      recomputed keying material."
+    evidence:
+      - nist-transition-ffmqv
+      - nist-transition-status-terms
+      - nist-transition-overview
 decisions:
   - id: ffc-dh-mqv-qv
     scope:
@@ -272,38 +543,6 @@ synonyms:
   - Short FFC DH parameters
 institutional_stances:
   - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: ffc-dh-mqv-sp80056a
-      use: key-establishment
-      stage: applying-protection
-      conditions:
-        - Use of SP 800-56A Finite Field DH and MQV schemes to establish keys under NIST standards and
-          guidelines.
-        - The Finite Field DH and MQV row in Table 4 requires parameters providing at least 112 bits of
-          classical security strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Deprecated after 2030
-    facts:
-      - ffc-dh-mqv-nist-deprecated
-  - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: ffc-dh-mqv-sp80056a
-      use: key-establishment
-      stage: applying-protection
-      conditions:
-        - Use of SP 800-56A Finite Field DH and MQV schemes to establish keys under NIST standards and
-          guidelines.
-        - The Finite Field DH and MQV row in Table 4 requires parameters providing at least 112 bits of
-          classical security strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Disallowed after 2035
-    facts:
-      - ffc-dh-mqv-nist-disallowed
-  - institution: NIST
     document_version: SP 800-131A Rev. 2 (2019-03)
     scope:
       entity: ffc-dh-mqv-sp80056a
@@ -341,3 +580,231 @@ institutional_stances:
       conditions: [Owners and operators of US National Security Systems and their vendors.]
     original_status: Immediately accelerate the transition to PQC
     facts: [ffc-dh-mqv-sp80056a-nsa-nss-acceleration]
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-safe-prime
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-safe-prime
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Disallowed
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-fips-186-type
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-fips-186-type
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Disallowed
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-short
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-short
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-safe-prime
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-safe-prime
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Disallowed
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-fips-186-type
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          ge: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-fips-186-type
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+    original_status: Disallowed
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-short
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-mqv-sp80056a
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFMQV
+        L:
+          lt: 2048
+          unit: bits
+      conditions:
+        - Check the SP 800-56A scheme and the domain parameter source. A prime length alone does not identify
+          an approved group.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-short

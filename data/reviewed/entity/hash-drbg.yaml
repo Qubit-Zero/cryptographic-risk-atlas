@@ -6,8 +6,8 @@ kind: scheme
 identifiers: []
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T12:36:14.424Z
-  reviewer: Codex primary-source review
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 facts:
   - id: hash-drbg-nist-sp800-90ar1-hash-drbg
     scope:
@@ -72,6 +72,25 @@ facts:
       - nist-ir8547-approved-symmetric-floor
       - nist-sp800-90ar1-hash-drbg
       - nist-sp80090a-instantiation-strength
+  - id: hash-drbg-nist-hash-drbg-random-bit-generation
+    kind: policy
+    scope:
+      entity: hash-drbg
+      use: random-bit-generation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    statement: "Hash_DRBG, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224 — random bit generation.
+      Deprecated through December 31, 2030 / Disallowed from January 1, 2031."
+    evidence:
+      - nist-transition-hash-drbg
+      - nist-transition-status-terms
 decisions:
   - id: hash-drbg-128-bit-instantiation-decision
     scope:
@@ -90,3 +109,21 @@ decisions:
       - M-QS-001
     reason: The observed approval and documented classical strength satisfy the two premises of NIST IR 8547
       §4.1.3. The category applies to the assessed primitive in this operation.
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hash-drbg
+      use: random-bit-generation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - hash-drbg-nist-hash-drbg-random-bit-generation

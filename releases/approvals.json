@@ -89,6 +89,12 @@
       "after_sha256": "f0a2d33dcf6a5b4fe83e86ad2ea575f0cf15f9c142838ee7f477bbcae1c9364c",
       "receipt": "nsa-nss-policy.review.json",
       "receipt_sha256": "b83e0c2ff72333354afdea491d2541118af20eb64ef78a61d17c68b0003a9819"
+    },
+    {
+      "before_commit": "5339b09cd0c49e30a9787bf625eb714571c697aa9feef8de80a168ffd33cf68b",
+      "after_sha256": "3096daba9155e9e6700f4ff050fdfc0f807a1689365dec22904a0fc416fd5f80",
+      "receipt": "nist-transitions.review.json",
+      "receipt_sha256": "a6e3d04ba53168fa637686b07237456d0e2d62b1b5f5c39286f046c5aad5acf1"
     }
   ]
 }

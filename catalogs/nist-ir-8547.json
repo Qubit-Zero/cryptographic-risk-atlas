@@ -46,7 +46,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:0ab53b415d5965b26023fbe26dca016e6fdb53ae4bdfb89e8a488f271bedb89a",
+              "kind": "policy",
+              "statementRevision": "sha256:c5493d72eb44c12de14a648c58d97bbb4d5d83ef30cfa70b5d674c97e8e568b1",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -60,7 +61,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:f4a0b8460cc58062d1b2d3d5812e393464a31c804409605b6b5a1670eefc8f4b",
+              "kind": "policy",
+              "statementRevision": "sha256:45b1ff51687731811b5f60d95bab7721ddbdeeac3dbd6d13c49bdfc930cef1f0",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             }
           ]
@@ -96,7 +98,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:645d9f46a1944e074774a78290069cde0c78e0e47f2379ea9c913b5b21b0755d",
+              "kind": "policy",
+              "statementRevision": "sha256:a98f2c896b174e140aadc76e9b12a64e1a1e49a89c60d3cf50cce534eca7e4d2",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -110,7 +113,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:f7cf2d061d82dc179b66ba68f3324629240943a003a782730681426255444fae",
+              "kind": "policy",
+              "statementRevision": "sha256:98cf8203ffcb672ec35ed8571b4d0e37494a171a7fad4fd9e6453a80cef5325d",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             }
           ]
@@ -146,7 +150,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:56a4910410a24a3cdbde4e83c4bfb3b9d14115f0a1a784dd0ff1e85ed6281502",
+              "kind": "policy",
+              "statementRevision": "sha256:5faa482d8c9367ffbe05391573b17208217ec457c456b30f7c98651d80d41e80",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -160,7 +165,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:e4098b96e0ee335d7cf5763a876304e27ffde36f173cdcb493caa91e47e9e1ff",
+              "kind": "policy",
+              "statementRevision": "sha256:1ec73e571a2990e2bfc6dc873ed8eee5bc9e374a76738b2ca63fe0ed0dd82d07",
               "evidence": [ "nist-ir8547-signature-transition", "nist-ir8547-transition-status" ]
             }
           ]
@@ -1513,7 +1519,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:05c61a11047b9ced445d0b6223407c8b00d54e5bedfe9373bb0eb7e6bdd4b755",
+              "kind": "policy",
+              "statementRevision": "sha256:730e072344a375267bb286b8d87e583a444413586be3f89322028cf7713a1f3e",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -1527,7 +1534,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:4b2de70ad643e2cdef4c3134d7ff932f502765f233e0273982cf185dcca05fd8",
+              "kind": "policy",
+              "statementRevision": "sha256:5e6479abf19ffcb8ccd1b5230abbd709083314b9bf5c9ebbddda0d680abd9e84",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             }
           ]
@@ -1586,7 +1594,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:70aa7c54cb70e4991198d96f23ec662c3ecd44d84ab17a36c4216a96daa50d86",
+              "kind": "policy",
+              "statementRevision": "sha256:4c3e89f109bf7d1572236d03bd2843922caf067e6034cd01f7d97dd3a73085e1",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -1600,7 +1609,8 @@
                   "Earlier migration requirements apply separately to systems subject to the federal priority-system deadline."
                 ]
               },
-              "statementRevision": "sha256:b4f40ef464b7a86378f065d2f129ec938e82a8f1c2f707cf5c6ecd67b784427d",
+              "kind": "policy",
+              "statementRevision": "sha256:d988c7186af771510e1a2f07e6e22154cf74d6c7f1c9cb394cf34862f4db520e",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             }
           ]
@@ -1674,7 +1684,8 @@
                   "Table 2 RSA signature policy under FIPS 186 is a separate institutional stance on rsa-signature-fips186."
                 ]
               },
-              "statementRevision": "sha256:75a2cf50e6cbe99360a0b542a2fb0a5b0071aba7ee1dcaa0febfaefa3b4fecee",
+              "kind": "policy",
+              "statementRevision": "sha256:c464885cb0ca909bfd24076ad4a4fbbcea4390a8fcdba10676e325b3ed748632",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             },
             {
@@ -1689,7 +1700,8 @@
                   "Table 2 RSA signature policy under FIPS 186 is a separate institutional stance on rsa-signature-fips186."
                 ]
               },
-              "statementRevision": "sha256:95aef1eb19042b1e8a93882f27c1f34f2a49628934ae448dd8dac5d6393c654e",
+              "kind": "policy",
+              "statementRevision": "sha256:b82a338406da7e9f6017a62885cb88d3cc811d1e99c6065dfca1531938db833e",
               "evidence": [ "nist-ir8547-key-establishment-transition", "nist-ir8547-transition-status" ]
             }
           ]

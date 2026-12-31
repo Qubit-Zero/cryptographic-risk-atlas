@@ -5,8 +5,9 @@ name: ECDSA over NIST P-224
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T05:13:33Z
+  reviewed_at: 2026-12-31T07:46:43.127Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -81,6 +82,7 @@ facts:
       signature generation and verification.
     evidence:
       - nist-sp800-131ar2-table2-digital-signatures
+    kind: policy
   - id: ecdsa-p224-specialization
     scope:
       entity: ecdsa-p224
@@ -97,6 +99,40 @@ facts:
       fixed:
         named_curve: ecdsa-p224-curve-order
         base_point_order_length: ecdsa-p224-curve-order
+  - id: ecdsa-p224-nist-ecdsa-signing-p-224
+    kind: policy
+    scope:
+      entity: ecdsa-p224
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve: P-224
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: ECDSA on P-224 — signing. Deprecated through December 31, 2027 / Disallowed from January 1, 2028.
+      After the cutoff the dual-signature exception requires another component approved for signing.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
+  - id: ecdsa-p224-nist-ecdsa-verifying-p-224
+    kind: policy
+    scope:
+      entity: ecdsa-p224
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-224
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDSA on P-224 — verifying. Deprecated through December 31, 2027 / Legacy use from January 1,
+      2028. Check eligibility at the time of signing, including the key and domain parameters.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
 decisions:
   - id: ecdsa-p224-qv
     scope:
@@ -119,8 +155,8 @@ decisions:
 notes:
   - scope:
       entity: ecdsa-p224
-    statement: Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on
-      ecdsa-signature-fips186.
+    statement: Use the December 2026 NIST timetable for this configuration and operation. The earlier general
+      schedule is historical. Separately applicable federal deadlines remain in force.
   - scope:
       entity: ecdsa-p224
       property: signature-authenticity
@@ -136,18 +172,32 @@ synonyms:
   - ECDSA secp224r1
 institutional_stances:
   - institution: NIST
-    document_version: SP 800-131A Rev. 2 (2019-03)
+    document_version: December 30, 2026 (catalog 0.1.0)
     scope:
       entity: ecdsa-p224
       use: digital-signature
+      stage: applying-protection
       when:
         named_curve: P-224
-        base_point_order_length:
-          eq: 224
-          unit: bits
       conditions:
-        - Classical transition baseline in SP 800-131A Rev. 2 Table 2; post-quantum transition schedules are
-          tracked separately on ecdsa-signature-fips186.
-    original_status: Acceptable
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
     facts:
-      - ecdsa-p224-131a-acceptable
+      - ecdsa-p224-nist-ecdsa-signing-p-224
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ecdsa-p224
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-224
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - ecdsa-p224-nist-ecdsa-verifying-p-224

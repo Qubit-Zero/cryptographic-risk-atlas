@@ -5,8 +5,8 @@ name: EdDSA (FIPS 186 scope)
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T05:14:15.268Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers: []
@@ -36,11 +36,13 @@ facts:
           strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to deprecate the EdDSA signatures listed in Table 2 after 2030. During the transition,
-      data owners must assess the risks when deciding whether to continue use.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to deprecate the EdDSA signatures
+      listed in Table 2 after 2030. During the transition, data owners must assess the risks when deciding
+      whether to continue use.
     evidence:
       - nist-ir8547-signature-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: eddsa-signature-nist-disallowed
     scope:
       entity: eddsa-signature-fips186
@@ -53,10 +55,12 @@ facts:
           strength.
         - Earlier migration requirements apply separately to systems subject to the federal priority-system
           deadline.
-    statement: NIST plans to disallow the EdDSA signatures listed in Table 2 for the specified uses after 2035.
+    statement: Historical IR 8547 guidance from October 2026. NIST plans to disallow the EdDSA signatures listed
+      in Table 2 for the specified uses after 2035.
     evidence:
       - nist-ir8547-signature-transition
       - nist-ir8547-transition-status
+    kind: policy
   - id: eddsa-signature-priority-hva-deadline
     scope:
       entity: eddsa-signature-fips186
@@ -95,11 +99,16 @@ facts:
     evidence:
       - nist-ir8547-transition-status
       - nist-ir8547-signature-transition
+    kind: policy
   - id: eddsa-signature-fips186-nist-dec2026
     kind: policy
-    scope: {entity: eddsa-signature-fips186}
-    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption vulnerable to quantum attacks. No revised dates were announced.
-    evidence: [nist-dec2026-research-statement]
+    scope:
+      entity: eddsa-signature-fips186
+    statement: NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more
+      aggressive deprecation timeline for encryption vulnerable to quantum attacks. The December 3 statement
+      did not set revised dates.
+    evidence:
+      - nist-dec2026-research-statement
   - id: eddsa-signature-fips186-nsa-nss-acceleration
     kind: policy
     scope: {entity: eddsa-signature-fips186, use: digital-signature}
@@ -108,6 +117,84 @@ facts:
       NSS owners and operators must prioritize implementation of CNSA 2.0.
       The advice applies to a system using this mechanism.
     evidence: [nsa-nss-pqc-acceleration, nsa-pp-26-4956-inventory]
+  - id: eddsa-signature-fips186-nist-eddsa-signing-ed25519
+    kind: policy
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve:
+          - Ed25519
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "EdDSA, Curve: Ed25519 — signing. Deprecated through December 31, 2027 / Disallowed from January
+      1, 2028. After the cutoff the dual-signature exception requires another component approved for signing."
+    evidence:
+      - nist-transition-eddsa
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: eddsa-signature-fips186-nist-eddsa-verifying-ed25519
+    kind: policy
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - Ed25519
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "EdDSA, Curve: Ed25519 — verifying. Deprecated through December 31, 2027 / Legacy use from
+      January 1, 2028. Check eligibility at the time of signing, including the key and domain parameters."
+    evidence:
+      - nist-transition-eddsa
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: eddsa-signature-fips186-nist-eddsa-signing-ed448
+    kind: policy
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve:
+          - Ed448
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    statement: "EdDSA, Curve: Ed448 — signing. Acceptable through December 31, 2028 / Deprecated from January 1,
+      2029 through December 31, 2032 / Disallowed from January 1, 2033. After the cutoff the dual-signature
+      exception requires another component approved for signing."
+    evidence:
+      - nist-transition-eddsa
+      - nist-transition-status-terms
+      - nist-transition-overview
+  - id: eddsa-signature-fips186-nist-eddsa-verifying-ed448
+    kind: policy
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - Ed448
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "EdDSA, Curve: Ed448 — verifying. Acceptable through December 31, 2028 / Deprecated from January
+      1, 2029 through December 31, 2032 / Legacy use from January 1, 2033. Check eligibility at the time of
+      signing, including the key and domain parameters."
+    evidence:
+      - nist-transition-eddsa
+      - nist-transition-status-terms
+      - nist-transition-overview
 decisions:
   - id: eddsa-signature-qv
     scope:
@@ -127,44 +214,11 @@ decisions:
 notes:
   - scope:
       entity: eddsa-signature-fips186
-    statement: §4.1.1 Table 2 gives no separate authorization for verifying historical EdDSA signatures after
-      2035. Specific verification cases require additional applicable guidance.
+    statement: The older Table 2 addressed signature generation. The December 2026 timetable separately
+      specifies verification and eligibility at the time of signing.
 synonyms:
   - EdDSA
 institutional_stances:
-  - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: eddsa-signature-fips186
-      use: digital-signature
-      stage: applying-protection
-      conditions:
-        - Generation of new signatures with FIPS 186 algorithms to apply cryptographic protection under NIST
-          standards and guidelines.
-        - The EdDSA row in Table 2 requires parameters providing at least 128 bits of classical security
-          strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Deprecated after 2030
-    facts:
-      - eddsa-signature-nist-deprecated
-  - institution: NIST
-    document_version: October 2026 Final
-    scope:
-      entity: eddsa-signature-fips186
-      use: digital-signature
-      stage: applying-protection
-      conditions:
-        - Generation of new signatures with FIPS 186 algorithms to apply cryptographic protection under NIST
-          standards and guidelines.
-        - The EdDSA row in Table 2 requires parameters providing at least 128 bits of classical security
-          strength.
-        - Earlier migration requirements apply separately to systems subject to the federal priority-system
-          deadline.
-    original_status: Disallowed after 2035
-    facts:
-      - eddsa-signature-nist-disallowed
-      - eddsa-signature-legacy-verification-scope
   - institution: Executive Office of the President of the United States
     document_version: EO 14412, 2026-06-22
     scope:
@@ -204,3 +258,69 @@ institutional_stances:
       conditions: [Owners and operators of US National Security Systems and their vendors.]
     original_status: Immediately accelerate the transition to PQC
     facts: [eddsa-signature-fips186-nsa-nss-acceleration]
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve:
+          - Ed25519
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Deprecated through December 31, 2027 / Disallowed from January 1, 2028
+    facts:
+      - eddsa-signature-fips186-nist-eddsa-signing-ed25519
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - Ed25519
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2027 / Legacy use from January 1, 2028
+    facts:
+      - eddsa-signature-fips186-nist-eddsa-verifying-ed25519
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve:
+          - Ed448
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - eddsa-signature-fips186-nist-eddsa-signing-ed448
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: eddsa-signature-fips186
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve:
+          - Ed448
+      conditions:
+        - Use the indicated NIST curve and scheme. Other curves require a separate approval and parameter
+          check.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - eddsa-signature-fips186-nist-eddsa-verifying-ed448

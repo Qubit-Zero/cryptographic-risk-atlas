@@ -5,8 +5,8 @@ name: SHA3-224
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T06:53:12.730Z
-  reviewer: Codex source review
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -43,6 +43,38 @@ facts:
       classical_strength:
         eq: 224
         unit: bits
+  - id: sha3-224-nist-sha3-224-signing-and-other-protection
+    kind: policy
+    scope:
+      entity: sha3-224
+      use:
+        - digital-signature
+        - hashing
+      stage: applying-protection
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    statement: SHA3-224 — signing and other protection. Deprecated through December 31, 2030 / Disallowed from
+      January 1, 2031.
+    evidence:
+      - nist-transition-sha3-224
+      - nist-transition-status-terms
+  - id: sha3-224-nist-sha3-224-verifying-and-other-processing
+    kind: policy
+    scope:
+      entity: sha3-224
+      use:
+        - digital-signature
+        - hashing
+      stage: processing-protected-information
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SHA3-224 — verifying and other processing. Acceptable through December 31, 2030 / Legacy use from
+      January 1, 2031.
+    evidence:
+      - nist-transition-sha3-224
+      - nist-transition-status-terms
 decisions:
   - id: sha3-224-collision-resistance-decision
     scope:
@@ -69,3 +101,32 @@ notes:
   - scope: {entity: sha3-224, use: hashing}
     statement: Collision and preimage resistance are distinct properties in Table 8.
     facts: [sha3-224-collision-resistance, sha3-224-preimage-resistance]
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha3-224
+      use:
+        - digital-signature
+        - hashing
+      stage: applying-protection
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sha3-224-nist-sha3-224-signing-and-other-protection
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha3-224
+      use:
+        - digital-signature
+        - hashing
+      stage: processing-protected-information
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sha3-224-nist-sha3-224-verifying-and-other-processing

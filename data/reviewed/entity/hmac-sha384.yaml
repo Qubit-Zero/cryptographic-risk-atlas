@@ -53,6 +53,98 @@ facts:
       nist_security_category:
         ge: 1
         unit: category
+  - id: hmac-sha384-nist-hmac-mac-generation-below-112
+    kind: policy
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: applying-protection
+      when:
+        mac_key_strength:
+          lt: 112
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    statement: "HMAC with SHA-384, Key strength: < 112 bits — mac generation. Disallowed."
+    evidence:
+      - nist-transition-hmac
+      - nist-transition-status-terms
+  - id: hmac-sha384-nist-hmac-mac-verification-below-112
+    kind: policy
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: processing-protected-information
+      when:
+        mac_key_strength:
+          lt: 112
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "HMAC with SHA-384, Key strength: < 112 bits — mac verification. Legacy use."
+    evidence:
+      - nist-transition-hmac
+      - nist-transition-status-terms
+  - id: hmac-sha384-nist-hmac-mac-generation-112-to-127
+    kind: policy
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: applying-protection
+      when:
+        mac_key_strength:
+          ge: 112
+          lt: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    statement: "HMAC with SHA-384, Key strength: ≥ 112 and < 128 bits — mac generation. Acceptable through
+      December 31, 2030 / Disallowed from January 1, 2031."
+    evidence:
+      - nist-transition-hmac
+      - nist-transition-status-terms
+  - id: hmac-sha384-nist-hmac-mac-verification-112-to-127
+    kind: policy
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: processing-protected-information
+      when:
+        mac_key_strength:
+          ge: 112
+          lt: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "HMAC with SHA-384, Key strength: ≥ 112 and < 128 bits — mac verification. Acceptable through
+      December 31, 2030 / Legacy use from January 1, 2031."
+    evidence:
+      - nist-transition-hmac
+      - nist-transition-status-terms
+  - id: hmac-sha384-nist-hmac-mac-generation-and-mac-verification-at-least-128
+    kind: policy
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      when:
+        mac_key_strength:
+          ge: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    statement: "HMAC with SHA-384, Key strength: ≥ 128 bits — mac generation and mac verification. Acceptable."
+    evidence:
+      - nist-transition-hmac
+      - nist-transition-status-terms
 decisions:
   - id: hmac-sha384-384-key-search-decision
     scope:
@@ -63,5 +155,91 @@ decisions:
     reason: The NIST symmetric primitive baseline applies only to direct search for the independent 384-bit
       HMAC key with a full tag. This excludes tag forgery, truncated tags and password-derived keys.
 review:
-  reviewed_at: 2026-12-23T08:00:27.170Z
-  reviewer: Codex, algorithm source and scope review
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: applying-protection
+      when:
+        mac_key_strength:
+          lt: 112
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    original_status: Disallowed
+    facts:
+      - hmac-sha384-nist-hmac-mac-generation-below-112
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: processing-protected-information
+      when:
+        mac_key_strength:
+          lt: 112
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - hmac-sha384-nist-hmac-mac-verification-below-112
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: applying-protection
+      when:
+        mac_key_strength:
+          ge: 112
+          lt: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    original_status: Acceptable through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - hmac-sha384-nist-hmac-mac-generation-112-to-127
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      stage: processing-protected-information
+      when:
+        mac_key_strength:
+          ge: 112
+          lt: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - hmac-sha384-nist-hmac-mac-verification-112-to-127
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hmac-sha384
+      use: message-authentication
+      when:
+        mac_key_strength:
+          ge: 128
+          unit: bits
+        hash_function: SHA-384
+      conditions:
+        - Use the verified MAC key strength in bits, independently of tag size or encoded key length.
+    original_status: Acceptable
+    facts:
+      - hmac-sha384-nist-hmac-mac-generation-and-mac-verification-at-least-128

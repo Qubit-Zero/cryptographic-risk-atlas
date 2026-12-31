@@ -5,8 +5,8 @@ name: ML-KEM
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T04:57:13.048Z
-  reviewer: Codex primary-source review of institutional guidance
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -36,9 +36,24 @@ facts:
       - openai-anthropic-dec2026-cryptography
   - id: ml-kem-nist-dec2026
     kind: policy
-    scope: {entity: ml-kem}
-    statement: NIST reaffirmed confidence in its PQC standards. NIST urged faster PQC migration, prioritizing high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption vulnerable to quantum attacks. No revised dates were announced.
-    evidence: [nist-dec2026-research-statement]
+    scope:
+      entity: ml-kem
+    statement: NIST reaffirmed confidence in its PQC standards. NIST urged faster PQC migration, prioritizing
+      high-risk and critical systems. It plans a more aggressive deprecation timeline for encryption
+      vulnerable to quantum attacks. The December 3 statement did not set revised dates.
+    evidence:
+      - nist-dec2026-research-statement
+  - id: ml-kem-nist-default-ml-kem-768
+    kind: policy
+    scope:
+      entity: ml-kem
+      use: key-establishment
+      conditions:
+        - Parameter choice within the approved ML-KEM family.
+    statement: NIST recommends ML-KEM-768 as the default. This preference does not make other approved parameter
+      sets ineligible.
+    evidence:
+      - nist-transition-ml-kem
 decisions: []
 institutional_stances:
   - institution: NIST
@@ -49,3 +64,13 @@ institutional_stances:
       conditions: [General migration guidance for public and private organizations.]
     original_status: Accelerate planned PQC migration
     facts: [ml-kem-nist-dec2026]
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ml-kem
+      use: key-establishment
+      conditions:
+        - Parameter choice within the approved ML-KEM family.
+    original_status: ML-KEM-768 recommended as the default parameter set
+    facts:
+      - ml-kem-nist-default-ml-kem-768

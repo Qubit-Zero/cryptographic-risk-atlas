@@ -5,8 +5,8 @@ name: P-384
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:35:26.449Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 identifiers:
   - namespace: iana.tls-supported-groups
     value: "24"
@@ -86,6 +86,76 @@ facts:
       - iana-jwk-nist-curves
       - rfc7518-jwk-key-types
       - rfc7517-jwk-key-fields
+  - id: secp384r1-nist-ecdsa-signing-p-384
+    kind: policy
+    scope:
+      entity: secp384r1
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve: P-384
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+    statement: ECDSA on P-384 — signing. Acceptable through December 31, 2028 / Deprecated from January 1, 2029
+      through December 31, 2032 / Disallowed from January 1, 2033. After the cutoff the dual-signature
+      exception requires another component approved for signing.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
+  - id: secp384r1-nist-ecdsa-verifying-p-384
+    kind: policy
+    scope:
+      entity: secp384r1
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-384
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDSA on P-384 — verifying. Acceptable through December 31, 2028 / Deprecated from January 1,
+      2029 through December 31, 2032 / Legacy use from January 1, 2033. Check eligibility at the time of
+      signing, including the key and domain parameters.
+    evidence:
+      - nist-transition-ecdsa
+      - nist-transition-status-terms
+  - id: secp384r1-nist-ecdh-new-key-establishment-p-384
+    kind: policy
+    scope:
+      entity: secp384r1
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve: P-384
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+    statement: ECDH on P-384 — new key establishment. Acceptable through December 31, 2028 / Deprecated from
+      January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the cutoff only a
+      component of an approved composite technique with another approved scheme input can qualify for the
+      stated exception.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
+  - id: secp384r1-nist-ecdh-recomputing-keys-p-384
+    kind: policy
+    scope:
+      entity: secp384r1
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve: P-384
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: ECDH on P-384 — recomputing keys. Acceptable through December 31, 2028 / Deprecated from January
+      1, 2029 through December 31, 2032 / Legacy use from January 1, 2033.
+    evidence:
+      - nist-transition-ecdh
+      - nist-transition-status-terms
 decisions:
   - id: secp384r1-ecdhe-crqc-decision
     scope:
@@ -96,3 +166,66 @@ decisions:
     reason: A CRQC can recover an ephemeral scalar from a public share and compute the ECDHE shared secret.
 synonyms:
   - secp384r1
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp384r1
+      use: digital-signature
+      stage: applying-protection
+      when:
+        named_curve: P-384
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - secp384r1-nist-ecdsa-signing-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp384r1
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        named_curve: P-384
+      conditions:
+        - The curve is used for ECDSA under the NIST profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - secp384r1-nist-ecdsa-verifying-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp384r1
+      use: key-establishment
+      stage: applying-protection
+      when:
+        named_curve: P-384
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - secp384r1-nist-ecdh-new-key-establishment-p-384
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: secp384r1
+      use: key-establishment
+      stage: processing-protected-information
+      when:
+        named_curve: P-384
+        key_establishment_scheme: ECDH
+      conditions:
+        - The curve is used for ECDH conforming to SP 800-56A.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - secp384r1-nist-ecdh-recomputing-keys-p-384

@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-transition-overview
+publisher: NIST
+title: Cryptographic Algorithm Transitions
+url: https://csrc.nist.gov/projects/crypto-transitions
+document_id: NIST Cryptographic Algorithm Transitions
+document_version: December 30, 2026 (catalog 0.1.0)
+locator: Overview, paragraphs on precedence and current public-key transition milestones. The December 30
+  update supersedes transition dates and statuses in SP 800-131A and IR 8547.
+accessed_at: 2026-12-31T07:32:25Z
+reviewed_at: 2026-12-31T07:46:43.127Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_updated_at: 2026-12-30
+content_sha256: f83b1c22dc539ba2bc29e17a50bc12e7bba8c41af8dc19f1ce87f63065ee4492

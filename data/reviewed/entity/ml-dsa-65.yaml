@@ -5,8 +5,8 @@ name: ML-DSA-65
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T13:55:12Z
-  reviewer: Codex primary-source review of Muse collection
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
   imported_from: c16ee07
 specification_status: final
 identifiers:
@@ -133,6 +133,17 @@ facts:
       - nist-csor-ml-dsa-oids
       - rfc9881-ml-dsa-key-signature-oids
       - rfc5280-certificate-fields
+  - id: ml-dsa-65-nist-default-ml-dsa-65
+    kind: policy
+    scope:
+      entity: ml-dsa-65
+      use: digital-signature
+      conditions:
+        - Parameter choice within the approved ML-DSA family.
+    statement: NIST recommends ML-DSA-65 as the default. This preference does not make other approved parameter
+      sets ineligible.
+    evidence:
+      - nist-transition-ml-dsa
 decisions:
   - id: ml-dsa-65-qs
     scope:
@@ -170,3 +181,14 @@ notes:
       strength.
     facts:
       - ml-dsa-65-category-3
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ml-dsa-65
+      use: digital-signature
+      conditions:
+        - Parameter choice within the approved ML-DSA family.
+    original_status: ML-DSA-65 recommended as the default parameter set
+    facts:
+      - ml-dsa-65-nist-default-ml-dsa-65

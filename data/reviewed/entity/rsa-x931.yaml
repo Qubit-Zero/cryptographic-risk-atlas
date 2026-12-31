@@ -6,8 +6,8 @@ kind: scheme
 identifiers: []
 review_status: reviewed
 review:
-  reviewed_at: '2026-12-11T12:25:28Z'
-  reviewer: Codex primary-source review of conditional family assessment
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 facts:
   - id: rsa-x931-openssl35-evp-signature-rsa
     scope:
@@ -30,4 +30,63 @@ facts:
       target: rsa-signatures
       reuse: true
       role: RSA signature encoding used by the verifier
+  - id: rsa-x931-nist-rsa-x9-31-signing
+    kind: policy
+    scope:
+      entity: rsa-x931
+      use: digital-signature
+      stage: applying-protection
+      when:
+        signature_scheme: ANS X9.31
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    statement: RSA (ANS X9.31) — signing. Disallowed.
+    evidence:
+      - nist-transition-rsa-x9-31
+      - nist-transition-status-terms
+  - id: rsa-x931-nist-rsa-x9-31-verifying
+    kind: policy
+    scope:
+      entity: rsa-x931
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: ANS X9.31
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: RSA (ANS X9.31) — verifying. Legacy use.
+    evidence:
+      - nist-transition-rsa-x9-31
+      - nist-transition-status-terms
 decisions: []
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: rsa-x931
+      use: digital-signature
+      stage: applying-protection
+      when:
+        signature_scheme: ANS X9.31
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    original_status: Disallowed
+    facts:
+      - rsa-x931-nist-rsa-x9-31-signing
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: rsa-x931
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: ANS X9.31
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - rsa-x931-nist-rsa-x9-31-verifying

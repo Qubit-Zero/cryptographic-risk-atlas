@@ -5,8 +5,9 @@ name: Finite Field DH (2048-bit MODP Group 14)
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T05:13:33Z
+  reviewed_at: 2026-12-31T07:46:43.127Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -77,6 +78,50 @@ facts:
       fixed:
         L: ffc-dh-modp-2048-definition
         modp_group: ffc-dh-modp-2048-definition
+  - id: ffc-dh-modp-2048-nist-ffdh-new-key-establishment-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-modp-2048
+      use: key-agreement
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+        modp_group: MODP Group 14
+      conditions:
+        - The actual agreement uses the SP 800-56A approved group profile.
+    statement: SP 800-56A safe-prime MODP Group 14 — new key establishment. Acceptable through December 31, 2028
+      / Deprecated from January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the
+      cutoff only a component of an approved composite technique with another approved scheme input can
+      qualify for the stated exception.
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+  - id: ffc-dh-modp-2048-nist-ffdh-recomputing-keys-safe-prime
+    kind: policy
+    scope:
+      entity: ffc-dh-modp-2048
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+        modp_group: MODP Group 14
+      conditions:
+        - The actual agreement uses the SP 800-56A approved group profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SP 800-56A safe-prime MODP Group 14 — recomputing keys. Acceptable through December 31, 2028 /
+      Deprecated from January 1, 2029 through December 31, 2032 / Legacy use from January 1, 2033.
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
 decisions:
   - id: ffc-dh-modp-2048-qv
     scope:
@@ -99,8 +144,8 @@ decisions:
 notes:
   - scope:
       entity: ffc-dh-modp-2048
-    statement: Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on
-      ffc-dh-mqv-sp80056a.
+    statement: Use the December 2026 NIST timetable for this configuration and operation. The earlier general
+      schedule is historical. Separately applicable federal deadlines remain in force.
   - scope:
       entity: ffc-dh-modp-2048
       property: key-establishment-secrecy
@@ -113,3 +158,44 @@ notes:
       - ffc-dh-modp-2048-crqc
 synonyms:
   - MODP Group 14
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-modp-2048
+      use: key-agreement
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+        modp_group: MODP Group 14
+      conditions:
+        - The actual agreement uses the SP 800-56A approved group profile.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - ffc-dh-modp-2048-nist-ffdh-new-key-establishment-safe-prime
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-modp-2048
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: safe-prime
+        modp_group: MODP Group 14
+      conditions:
+        - The actual agreement uses the SP 800-56A approved group profile.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - ffc-dh-modp-2048-nist-ffdh-recomputing-keys-safe-prime

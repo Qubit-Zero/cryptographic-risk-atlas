@@ -5,8 +5,9 @@ name: RSA-2048 digital signatures
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T05:13:33Z
+  reviewed_at: 2026-12-31T07:46:43.127Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -21,10 +22,11 @@ facts:
       conditions:
         - Classical transition baseline in SP 800-131A Rev. 2 Table 2; post-quantum transition schedules are
           tracked separately on rsa-signature-fips186.
-    statement: NIST SP 800-131A Rev. 2 §3 Table 2 lists RSA len(n) >= 2048 bits (>= 112 bits of security strength)
-      as Acceptable for digital signature generation and verification.
+    statement: NIST SP 800-131A Rev. 2 §3 Table 2 lists RSA len(n) >= 2048 bits (>= 112 bits of security
+      strength) as Acceptable for digital signature generation and verification.
     evidence:
       - nist-sp800-131ar2-table2-digital-signatures
+    kind: policy
   - id: rsa-2048-fips-approval
     scope:
       entity: rsa-2048-signature
@@ -52,12 +54,92 @@ facts:
       reuse: true
       fixed:
         observed_modulus_length: rsa-2048-config-binding
+  - id: rsa-2048-signature-nist-rsassa-pkcs1-v1-5-signing-standard
+    kind: policy
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: applying-protection
+      when:
+        signature_scheme: RSASSA-PKCS1-v1_5
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+    statement: RSASSA-PKCS1-v1_5 with a 2048-bit modulus — signing. Acceptable through December 31, 2028 /
+      Deprecated from January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the
+      cutoff the dual-signature exception requires another component approved for signing.
+    evidence:
+      - nist-transition-rsassa-pkcs1-v1-5
+      - nist-transition-status-terms
+  - id: rsa-2048-signature-nist-rsassa-pkcs1-v1-5-verifying-standard
+    kind: policy
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: RSASSA-PKCS1-v1_5
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: RSASSA-PKCS1-v1_5 with a 2048-bit modulus — verifying. Acceptable through December 31, 2028 /
+      Deprecated from January 1, 2029 through December 31, 2032 / Legacy use from January 1, 2033. Check
+      eligibility at the time of signing, including the key and domain parameters.
+    evidence:
+      - nist-transition-rsassa-pkcs1-v1-5
+      - nist-transition-status-terms
+  - id: rsa-2048-signature-nist-rsassa-pss-signing-standard
+    kind: policy
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: applying-protection
+      when:
+        signature_scheme: RSASSA-PSS
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+    statement: RSASSA-PSS with a 2048-bit modulus — signing. Acceptable through December 31, 2028 / Deprecated
+      from January 1, 2029 through December 31, 2032 / Disallowed from January 1, 2033. After the cutoff the
+      dual-signature exception requires another component approved for signing.
+    evidence:
+      - nist-transition-rsassa-pss
+      - nist-transition-status-terms
+  - id: rsa-2048-signature-nist-rsassa-pss-verifying-standard
+    kind: policy
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: RSASSA-PSS
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: RSASSA-PSS with a 2048-bit modulus — verifying. Acceptable through December 31, 2028 / Deprecated
+      from January 1, 2029 through December 31, 2032 / Legacy use from January 1, 2033. Check eligibility at
+      the time of signing, including the key and domain parameters.
+    evidence:
+      - nist-transition-rsassa-pss
+      - nist-transition-status-terms
 decisions: []
 notes:
   - scope:
       entity: rsa-2048-signature
-    statement: Post-quantum deprecation (after 2030) and disallowance (after 2035) schedules and federal priority
-      deadlines remain recorded on rsa-signature-fips186.
+    statement: Use the December 2026 NIST timetable for this configuration and operation. The earlier general
+      schedule is historical. Separately applicable federal deadlines remain in force.
   - scope:
       entity: rsa-2048-signature
       property: signature-authenticity
@@ -72,17 +154,74 @@ synonyms:
   - 2048-bit RSA signature
 institutional_stances:
   - institution: NIST
-    document_version: SP 800-131A Rev. 2 (2019-03)
+    document_version: December 30, 2026 (catalog 0.1.0)
     scope:
       entity: rsa-2048-signature
       use: digital-signature
+      stage: applying-protection
       when:
+        signature_scheme: RSASSA-PKCS1-v1_5
         observed_modulus_length:
           eq: 2048
           unit: bits
       conditions:
-        - Classical transition baseline in SP 800-131A Rev. 2 Table 2; post-quantum transition schedules are
-          tracked separately on rsa-signature-fips186.
-    original_status: Acceptable
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
     facts:
-      - rsa-2048-sig-131a-acceptable
+      - rsa-2048-signature-nist-rsassa-pkcs1-v1-5-signing-standard
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: RSASSA-PKCS1-v1_5
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - rsa-2048-signature-nist-rsassa-pkcs1-v1-5-verifying-standard
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: applying-protection
+      when:
+        signature_scheme: RSASSA-PSS
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Disallowed from January 1, 2033
+    facts:
+      - rsa-2048-signature-nist-rsassa-pss-signing-standard
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: rsa-2048-signature
+      use: digital-signature
+      stage: processing-protected-information
+      when:
+        signature_scheme: RSASSA-PSS
+        observed_modulus_length:
+          eq: 2048
+          unit: bits
+      conditions:
+        - FIPS 186 use of the selected RSA signature scheme and modulus. The RSA transport rules are separate.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2028 / Deprecated from January 1, 2029 through December 31,
+      2032 / Legacy use from January 1, 2033
+    facts:
+      - rsa-2048-signature-nist-rsassa-pss-verifying-standard

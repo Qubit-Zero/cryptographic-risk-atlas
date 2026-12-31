@@ -5,8 +5,8 @@ name: SP800-108
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-11T12:36:14.424Z
-  reviewer: Codex primary-source review
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -74,6 +74,48 @@ facts:
     evidence:
       - nist-ir8547-approved-symmetric-floor
       - nist-sp800108-counter-security
+  - id: sp800-108-nist-kbkdf-key-derivation
+    kind: policy
+    scope:
+      entity: sp800-108
+      use: key-derivation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    statement: "SP 800-108 KDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; PRF: HMAC — key
+      derivation. Deprecated through December 31, 2030 / Disallowed from January 1, 2031."
+    evidence:
+      - nist-transition-kbkdf
+      - nist-transition-status-terms
+  - id: sp800-108-nist-kbkdf-re-deriving-keys
+    kind: policy
+    scope:
+      entity: sp800-108
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: "SP 800-108 KDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; PRF: HMAC — re-deriving
+      keys. Deprecated through December 31, 2030 / Legacy use from January 1, 2031."
+    evidence:
+      - nist-transition-kbkdf
+      - nist-transition-status-terms
 decisions:
   - id: sp800-108-counter-hmac-sha256-decision
     scope:
@@ -92,3 +134,42 @@ decisions:
       - M-QS-001
     reason: The observed approval and documented classical strength satisfy the two premises of NIST IR 8547
       §4.1.3. The category applies to the assessed primitive in this operation.
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-108
+      use: key-derivation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sp800-108-nist-kbkdf-key-derivation
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sp800-108
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf: HMAC
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Deprecated through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sp800-108-nist-kbkdf-re-deriving-keys

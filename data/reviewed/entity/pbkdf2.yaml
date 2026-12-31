@@ -5,8 +5,8 @@ name: PBKDF2
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T04:16:08.030Z
-  reviewer: Codex primary-source review and scoped risk reassessment
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -73,6 +73,60 @@ facts:
       - rfc9879-pbmac1-short-derived-key
       - rfc8018-pbmac1-definition
       - nist-sp800107-hash-mac-strength
+  - id: pbkdf2-nist-pbkdf-key-derivation
+    kind: policy
+    scope:
+      entity: pbkdf2
+      use: key-derivation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf:
+          - HMAC-SHA-1
+          - HMAC-SHA-224
+          - HMAC-SHA-512/224
+          - HMAC-SHA3-224
+      conditions:
+        - Only PBKDF2 in the SP 800-132 password-based storage profile is in scope.
+        - SP 800-132 storage use with an approved HMAC and at least 128 bits of randomly generated salt.
+    statement: "PBKDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224 — key derivation. Deprecated through
+      December 31, 2030 / Disallowed from January 1, 2031. SP 800-132 recommends at least 1,000 iterations.
+      Re-derivation depends on the hash status at the original derivation."
+    evidence:
+      - nist-transition-pbkdf
+      - nist-transition-status-terms
+  - id: pbkdf2-nist-pbkdf-re-deriving-keys
+    kind: policy
+    scope:
+      entity: pbkdf2
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf:
+          - HMAC-SHA-1
+          - HMAC-SHA-224
+          - HMAC-SHA-512/224
+          - HMAC-SHA3-224
+      conditions:
+        - Only PBKDF2 in the SP 800-132 password-based storage profile is in scope.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - SP 800-132 storage use with an approved HMAC and at least 128 bits of randomly generated salt.
+    statement: "PBKDF, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224 — re-deriving keys. Deprecated
+      through December 31, 2030 / Legacy use from January 1, 2031. SP 800-132 recommends at least 1,000
+      iterations. Re-derivation depends on the hash status at the original derivation."
+    evidence:
+      - nist-transition-pbkdf
+      - nist-transition-status-terms
 decisions:
   - id: pbkdf2-pkcs12-short-key-search-bound-decision
     scope:
@@ -113,3 +167,52 @@ decisions:
     question: Does the published HMAC-MD5 distinguisher compromise secrecy of PBKDF2 output in this construction?
     resolution_needed: A construction-specific analysis relating the distinguishing result and its assumptions to recovery or prediction of derived key material.
     reason: RFC 6151 section 2.3 leaves the practical effect on PRF uses unresolved.
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: pbkdf2
+      use: key-derivation
+      stage: applying-protection
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf:
+          - HMAC-SHA-1
+          - HMAC-SHA-224
+          - HMAC-SHA-512/224
+          - HMAC-SHA3-224
+      conditions:
+        - Only PBKDF2 in the SP 800-132 password-based storage profile is in scope.
+        - SP 800-132 storage use with an approved HMAC and at least 128 bits of randomly generated salt.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - pbkdf2-nist-pbkdf-key-derivation
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: pbkdf2
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        prf:
+          - HMAC-SHA-1
+          - HMAC-SHA-224
+          - HMAC-SHA-512/224
+          - HMAC-SHA3-224
+      conditions:
+        - Only PBKDF2 in the SP 800-132 password-based storage profile is in scope.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - SP 800-132 storage use with an approved HMAC and at least 128 bits of randomly generated salt.
+    original_status: Deprecated through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - pbkdf2-nist-pbkdf-re-deriving-keys

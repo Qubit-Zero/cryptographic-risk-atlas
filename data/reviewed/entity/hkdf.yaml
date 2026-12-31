@@ -5,8 +5,8 @@ name: HKDF
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-16T04:16:08.030Z
-  reviewer: Codex primary-source review and scoped risk reassessment
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -149,6 +149,56 @@ facts:
       - rfc7919-ffdhe2048-strength
       - shor-quantum-discrete-logarithms
       - nist-ir8547-key-establishment
+  - id: hkdf-nist-kda-twostep-key-derivation
+    kind: policy
+    scope:
+      entity: hkdf
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - Only HKDF used as the SP 800-56C two-step method during key establishment is in this row.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "Two-step KDM, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; MAC: HMAC — key derivation.
+      Deprecated through December 31, 2030 / Disallowed from January 1, 2031. HKDF is in scope here only when
+      used as the SP 800-56C two-step method."
+    evidence:
+      - nist-transition-kda-twostep
+      - nist-transition-status-terms
+  - id: hkdf-nist-kda-twostep-re-deriving-keys
+    kind: policy
+    scope:
+      entity: hkdf
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - Only HKDF used as the SP 800-56C two-step method during key establishment is in this row.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits on
+          rederivation still apply.
+    statement: "Two-step KDM, Hash function: SHA-1, SHA-224, SHA-512/224, SHA3-224; MAC: HMAC — re-deriving
+      keys. Deprecated through December 31, 2030 / Legacy use from January 1, 2031. HKDF is in scope here only
+      when used as the SP 800-56C two-step method."
+    evidence:
+      - nist-transition-kda-twostep
+      - nist-transition-status-terms
 decisions:
   - id: hkdf-short-secret-input-decision
     scope:
@@ -185,3 +235,48 @@ decisions:
     question: What authoritative assessment establishes derived-key-secrecy for this HKDF configuration?
     resolution_needed: An authoritative quantum-strength assessment of the RFC 5869 output for this SHA-256
       key-agreement profile.
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hkdf
+      use: key-derivation
+      stage: applying-protection
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - Only HKDF used as the SP 800-56C two-step method during key establishment is in this row.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - hkdf-nist-kda-twostep-key-derivation
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: hkdf
+      use: key-derivation
+      stage: processing-protected-information
+      when:
+        kdf_method: two-step
+        hash_function:
+          - SHA-1
+          - SHA-224
+          - SHA-512/224
+          - SHA3-224
+        mac: HMAC
+      conditions:
+        - Only HKDF used as the SP 800-56C two-step method during key establishment is in this row.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+        - The original key establishment was acceptable or deprecated at initiation. Scheme-specific limits
+          on rederivation still apply.
+    original_status: Deprecated through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - hkdf-nist-kda-twostep-re-deriving-keys

@@ -1,0 +1,17 @@
+schema_version: 0.6.0
+record_type: evidence
+id: nist-transition-kmac
+publisher: NIST
+title: Transition Timelines — Cryptographic Algorithm Transitions
+url: https://csrc.nist.gov/projects/crypto-transitions/timelines#kmac
+document_id: NIST Cryptographic Algorithm Transitions
+document_version: December 30, 2026 (catalog 0.1.0)
+locator: Record kmac (KMAC), parameters, uses, status periods and conditions. See the corresponding
+  records[].id in the published catalog.
+accessed_at: 2026-12-31T07:10:55.964Z
+reviewed_at: 2026-12-31T07:46:43.127Z
+review_status: reviewed
+specification_status: not_applicable
+license_note: Project-authored facts and source locators. Consult the publisher for the original material and terms.
+source_updated_at: 2026-12-30
+content_sha256: 57f0e4518fda6c6ae75066cf27f49c7ecb97e48b4af4bc61ed86227a4a9cfb63

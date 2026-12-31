@@ -5,8 +5,9 @@ name: Finite Field DH (L=2048, N=224)
 kind: configuration
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-09T05:13:33Z
+  reviewed_at: 2026-12-31T07:46:43.127Z
   imported_from: c16ee07
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers: []
 facts:
@@ -63,10 +64,11 @@ facts:
       conditions:
         - Classical transition baseline in SP 800-131A Rev. 2 Table 4; post-quantum transition schedules are
           tracked separately on ffc-dh-mqv-sp80056a.
-    statement: NIST SP 800-131A Rev. 2 §5 Table 4 lists SP 800-56A finite-field DH with (len(p), len(q)) = (2048,
-      224) (FB, 112-bit security strength) as Acceptable.
+    statement: NIST SP 800-131A Rev. 2 §5 Table 4 lists SP 800-56A finite-field DH with (len(p), len(q)) =
+      (2048, 224) (FB, 112-bit security strength) as Acceptable.
     evidence:
       - nist-sp800-131ar2-table4-5-key-establishment
+    kind: policy
   - id: ffc-dh-2048-224-specialization
     scope:
       entity: ffc-dh-2048-224
@@ -82,6 +84,51 @@ facts:
       fixed:
         L: ffc-dh-2048-224-classical-strength
         N: ffc-dh-2048-224-classical-strength
+  - id: ffc-dh-2048-224-nist-ffdh-new-key-establishment-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-2048-224
+      use: key-agreement
+      stage: applying-protection
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+        N:
+          eq: 224
+          unit: bits
+      conditions:
+        - The domain parameters are from set FB.
+    statement: SP 800-56A FIPS 186-type set FB (2048, 224) — new key establishment. Disallowed.
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
+  - id: ffc-dh-2048-224-nist-ffdh-recomputing-keys-fips-186-type
+    kind: policy
+    scope:
+      entity: ffc-dh-2048-224
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+        N:
+          eq: 224
+          unit: bits
+      conditions:
+        - The domain parameters are from set FB.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SP 800-56A FIPS 186-type set FB (2048, 224) — recomputing keys. Legacy use. NIST cautions about
+      using recomputed keying material.
+    evidence:
+      - nist-transition-ffdh
+      - nist-transition-status-terms
 decisions:
   - id: ffc-dh-2048-224-qv
     scope:
@@ -106,8 +153,8 @@ decisions:
 notes:
   - scope:
       entity: ffc-dh-2048-224
-    statement: Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on
-      ffc-dh-mqv-sp80056a.
+    statement: Use the December 2026 NIST timetable for this configuration and operation. The earlier general
+      schedule is historical. Separately applicable federal deadlines remain in force.
   - scope:
       entity: ffc-dh-2048-224
       property: key-establishment-secrecy
@@ -122,20 +169,44 @@ synonyms:
   - DH-2048-224
 institutional_stances:
   - institution: NIST
-    document_version: SP 800-131A Rev. 2 (2019-03)
+    document_version: December 30, 2026 (catalog 0.1.0)
     scope:
       entity: ffc-dh-2048-224
       use: key-agreement
+      stage: applying-protection
       when:
+        key_establishment_scheme: FFDH
         L:
           eq: 2048
           unit: bits
+        ffc_parameter_type: FIPS 186-type
         N:
           eq: 224
           unit: bits
       conditions:
-        - Classical transition baseline in SP 800-131A Rev. 2 Table 4; post-quantum transition schedules are
-          tracked separately on ffc-dh-mqv-sp80056a.
-    original_status: Acceptable
+        - The domain parameters are from set FB.
+    original_status: Disallowed
     facts:
-      - ffc-dh-2048-224-131a-acceptable
+      - ffc-dh-2048-224-nist-ffdh-new-key-establishment-fips-186-type
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: ffc-dh-2048-224
+      use: key-agreement
+      stage: processing-protected-information
+      when:
+        key_establishment_scheme: FFDH
+        L:
+          eq: 2048
+          unit: bits
+        ffc_parameter_type: FIPS 186-type
+        N:
+          eq: 224
+          unit: bits
+      conditions:
+        - The domain parameters are from set FB.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Legacy use
+    facts:
+      - ffc-dh-2048-224-nist-ffdh-recomputing-keys-fips-186-type

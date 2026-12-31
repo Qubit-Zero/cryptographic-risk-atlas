@@ -5,8 +5,8 @@ name: SHA-512/224
 kind: scheme
 review_status: reviewed
 review:
-  reviewed_at: 2026-12-14T08:07:35.080Z
-  reviewer: Codex independent review of Grok IR 8547 Table 8 research (abd93d2, corrected in 0633bf7)
+  reviewed_at: 2026-12-31T07:46:43.127Z
+  reviewer: Codex primary-source review and same-agent recheck
 specification_status: final
 identifiers:
   - namespace: asn1.oid
@@ -76,6 +76,38 @@ facts:
       nist_security_category:
         eq: 3
         unit: category
+  - id: sha-512-224-nist-sha-512-224-signing-and-other-protection
+    kind: policy
+    scope:
+      entity: sha-512-224
+      use:
+        - digital-signature
+        - hashing
+      stage: applying-protection
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    statement: SHA-512/224 — signing and other protection. Deprecated through December 31, 2030 / Disallowed
+      from January 1, 2031.
+    evidence:
+      - nist-transition-sha-512-224
+      - nist-transition-status-terms
+  - id: sha-512-224-nist-sha-512-224-verifying-and-other-processing
+    kind: policy
+    scope:
+      entity: sha-512-224
+      use:
+        - digital-signature
+        - hashing
+      stage: processing-protected-information
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    statement: SHA-512/224 — verifying and other processing. Acceptable through December 31, 2030 / Legacy use
+      from January 1, 2031.
+    evidence:
+      - nist-transition-sha-512-224
+      - nist-transition-status-terms
 decisions:
   - id: sha-512-224-collision-resistance-decision
     scope:
@@ -100,3 +132,32 @@ notes:
     facts:
       - sha-512-224-collision-resistance
       - sha-512-224-preimage-resistance
+institutional_stances:
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-512-224
+      use:
+        - digital-signature
+        - hashing
+      stage: applying-protection
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+    original_status: Deprecated through December 31, 2030 / Disallowed from January 1, 2031
+    facts:
+      - sha-512-224-nist-sha-512-224-signing-and-other-protection
+  - institution: NIST
+    document_version: December 30, 2026 (catalog 0.1.0)
+    scope:
+      entity: sha-512-224
+      use:
+        - digital-signature
+        - hashing
+      stage: processing-protected-information
+      conditions:
+        - The stated NIST use and parameters apply to the operation.
+        - Legacy use is limited to processing information protected when the algorithm, key and parameters
+          were acceptable or deprecated.
+    original_status: Acceptable through December 31, 2030 / Legacy use from January 1, 2031
+    facts:
+      - sha-512-224-nist-sha-512-224-verifying-and-other-processing
