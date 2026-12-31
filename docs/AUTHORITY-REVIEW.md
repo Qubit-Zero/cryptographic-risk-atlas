@@ -17,6 +17,12 @@ Inspect `incomplete`, `feedErrors`, `historyGaps`, first observations and missed
 
 Filter the inventory by `manualReviewDue`. The review schedule uses the original reviewed date, with 90 days for decision or projection references, 180 for other periodic references and 365 for bibliography. A missing date requires review. Check the current edition and locator even if the response has not changed. Only a separately reviewed data update can advance the formal review date.
 
+## Compare completed findings
+
+Each daily review checks the current database against the available evidence, even when the source has not changed. Include new database discrepancies and previously unresolved questions outside the two queues. Preserve all findings in the [private report](../.agents/skills/atlas-authority-review/references/review-report.md). Its `changes` section compares substantive outcomes with the last verifiable local report. A comparison across editions or partial observations only guides the summary. The stricter rules for reusing prior analysis and approving changes still apply.
+
+Report new proposals, regressions, progress on open questions, newly due citations and new or worsening collection gaps. Summarize stable items as counts. Keep unavailable evidence explicit and preserve the observation exit code. Never treat an empty list of new actions as proof of full coverage. Without a trustworthy preceding report, disclose the gap and re-establish the comparison from a fresh review.
+
 ## Interpret the signal
 
 1. Compare the exact older and newer sources, their status, relevant paragraphs or table rows and file hashes. Distinguish a registration from a proposal, an erratum report from an accepted correction, and an available implementation from observed use. Confirm whether a page movement or formatting change altered the passage.
