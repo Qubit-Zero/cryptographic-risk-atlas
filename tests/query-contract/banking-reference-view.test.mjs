@@ -68,6 +68,21 @@ test('reference data preserves every scope and citation but classifies the entir
     new Set([null, 'source-estimate', 'project-inference']));
 });
 
+test('standalone SSH summaries keep the successor boundary without exposing a draft rating', () => {
+  const revision = 'draft-harrison-sshm-mlkem-04';
+  for (const method of ['mlkem512-sha256', 'mlkem768-sha256', 'mlkem1024-sha384']) {
+    const page = display.items['ssh-' + method];
+    const [row] = page.assessments;
+    assert.ok(page.summary.includes(method) && page.summary.includes(revision));
+    assert.equal(row.scope.when.draft_profile_revision, revision);
+    assert.equal(row.scope.when.draft_profile_confirmed, true);
+    assert.equal(row.tier, 'context');
+    assert.equal(row.status, 'draft');
+    assert.ok(!('reason' in row));
+    assert.ok(!('rating' in row));
+  }
+});
+
 test('algorithm totals count qualified ratings and keep the HKDF analysis separate', () => {
   const uses = Object.values(display.items).filter(t => t.dimension === 'algorithms').flatMap(t => t.assessments);
   const rated = uses.filter(a => a.tier === 'direct' || a.tier === 'scoped');

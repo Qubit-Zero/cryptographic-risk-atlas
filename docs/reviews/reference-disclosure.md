@@ -1,10 +1,25 @@
 # Reference Data disclosure review
 
-These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. Neither comparison supplies a list of approved cases.
+These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. These comparisons supply no exceptions.
+
+## SSH profiles and catalogue citations on 2026-12-31
+
+The [edition pin](../../scripts/banking/reference-edition.mjs) links the source commit to the following pair. The public snapshot was rebuilt from its committed records and checked against the [review receipt](../../releases/ssh-draft-profile.review.json).
+
+| Input | Identifier |
+|---|---|
+| Atlas | `f404506a237a6d31c560a39f44a5c5d3d70bf0162a41ad529f3088e685925845` |
+| Banking catalogue | `a8dd67af2432f055af8c93495982d9ca97f4ce270349a3c7f5e927bfa1dd1555` |
+| Source commit | `a030b3968fef979f725c3fdf1e70ce49c2295e4056a5626382811c67a22251ee` |
+| Methodology | 0.3.2 |
+
+The [source review](authority-2026-12-31.md) covers three SSH method summaries and their parent entry, along with 43 supplemental references. All 333 entries and 384 distinct cases remain. The site displays 103 direct ratings, 167 qualified ratings and 83 evidence gaps. It reserves 30 draft cases and one adjudication case for the Atlas. Each of the three standalone SSH profiles retains the explicit revision, independent confirmation and draft label in the public view. The site withholds the rating and rationale for those profiles.
+
+Codex performed both passes. Collection failures remain separate from disclosure eligibility. The BLS implementation citation remains under review.
 
 ## Algorithm update on 2026-12-28
 
-The [edition pin](../../scripts/banking/reference-edition.mjs) identifies the source revision used to generate the following pair.
+This earlier pair used the source revision recorded below.
 
 | Input | Identifier |
 |---|---|
