@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepare } from '../../scripts/authority-check.mjs';
+import { digest } from '../../scripts/authority/fetch.mjs';
+import { publication } from '../../scripts/authority/nist.mjs';
 import { affectedTimelines, exportsByType, news, project, timetable, transitions } from '../../scripts/authority/transitions.mjs';
 import { lookup } from '../../scripts/query.mjs';
 
@@ -24,6 +26,26 @@ test('daily jobs bind the exact seven publisher files and only narrow a known ca
   assert.deepEqual(affectedTimelines(job, [change]).map(t => t.id), ['nist-transition-ecdsa']);
   assert.equal(affectedTimelines(job, [change, { path: [exportsByType.json, 'catalog'] }]), undefined);
   assert.equal(affectedTimelines(job, [{ path: ['metadata', 'active', 'new/Case'] }]), undefined);
+});
+
+test('CSRC can vary the news page metadata without changing the requested or resolved URL', async () => {
+  const job = jobs.find(j => j.url === project);
+  const lowercase = project + '/news';
+  const read = (identity, resolved = news, overview = project) => publication(job,
+    url => ({ url: url === news ? resolved : url, bytes: Buffer.from(url), sha256: digest(url) }), null,
+    bytes => ({ identity: bytes.toString() === news ? identity : overview, links: [] }));
+  for (const identity of [news, lowercase]) {
+    const { files } = await read(identity);
+    assert.deepEqual(Object.keys(files), [project, news]);
+    assert.equal(files[news].url, news);
+    assert.equal(files[news].identity, identity);
+  }
+  for (const wrong of [undefined, project, timetable, lowercase + '?other', lowercase + '/',
+    lowercase.replace('csrc.nist.gov', 'example.org'), lowercase.replace('https:', 'http:')]) {
+    await assert.rejects(read(wrong), /project identity/);
+  }
+  await assert.rejects(read(lowercase, lowercase), /project identity/);
+  await assert.rejects(read(news, news, lowercase), /project identity/);
 });
 
 test('reject a redirect, a missing export or an unreviewed schema before parsing', async () => {

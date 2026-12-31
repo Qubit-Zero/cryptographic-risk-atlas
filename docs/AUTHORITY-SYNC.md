@@ -4,7 +4,10 @@ Derive the watch list from the validated Atlas and matching catalogue each time.
 
 ## NIST transition dates
 
-The existing daily run watches the [project](https://csrc.nist.gov/projects/crypto-transitions) and its news page.
+The existing daily run watches the [project](https://csrc.nist.gov/projects/crypto-transitions) and its
+[news page](https://csrc.nist.gov/Projects/crypto-transitions/news). CSRC sometimes spells the first
+path segment of the news page's `og:url` as `/projects/` instead of `/Projects/`. Both metadata values
+are valid for this page only. The requested and resolved URLs must still match the cited address exactly.
 It compares the [timetable](https://csrc.nist.gov/projects/crypto-transitions/timelines), published JSON,
 reviewed schema and both CSV exports together. Check publication identity, the visible table, operations,
 parameters, exceptions and inclusive dates. The filtered CSV also includes restrictions already in effect.

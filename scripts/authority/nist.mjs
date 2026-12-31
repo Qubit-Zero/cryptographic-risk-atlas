@@ -46,8 +46,13 @@ export async function publication(job, get, previous, extract = extractNist, dat
       (type !== 'html' || (Array.isArray(prior.publications) && Array.isArray(prior.projectLinks)));
     const parsed = reusable ? prior : await extract(bytes, type);
     if (type === 'html') {
-      if ((url === project || url === news) && (finalUrl !== url || parsed.identity !== url)) {
-        throw Error('Missing NIST transition project identity: ' + url);
+      if (url === project || url === news) {
+        // CSRC also emits lowercase /projects/ in the news page's og:url.
+        // Keep both the fetch target and the publisher's actual metadata.
+        const newsAlias = url === news && parsed.identity === project + '/news';
+        if (finalUrl !== url || (parsed.identity !== url && !newsAlias)) {
+          throw Error('Missing NIST transition project identity: ' + url);
+        }
       }
       if (url.includes('/pubs/') && (parsed.identity !== url || !parsed.units['pub-title'] || !parsed.units['pub-release-date'] ||
           !parsed.links.some(t => /\.pdf(?:$|[?#])/i.test(t)))) {
