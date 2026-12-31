@@ -127,6 +127,24 @@ For a resolved entity, the risk and combined views may include `related_assessme
 
 For example, `rsa-2048` can lead to a signature or OAEP assessment while returning `no-decision` itself. Query the selected owner with the actual observations to evaluate applicability. Related IDs do not change `decision_coverage`, confer a status, or count toward projections.
 
+### Direct signing inputs for ML-DSA and SLH-DSA
+
+All 15 standardized members require `observations.when.signature_interface` for their direct
+`digital-signature` decisions, supporting assessments and categories. Use `pure-direct` when
+the original signing input goes to the pure interface, `prehash` for HashML-DSA or HashSLH-DSA,
+and `application-prehashed` for an application digest passed to the pure interface. The signing
+input can be a protocol-defined structure. Verify the call path and the origin of its input.
+An OID or an API name alone leaves the actual input route open.
+
+On ML-DSA-65, ML-DSA-87 and all 12 SLH-DSA members, older clients supplying the direct signing
+sentence in `conditions` must now supply the observed interface separately. Omission leaves
+the decision conditional when everything else matches. Either digest route excludes it even
+with the former sentence present. Keep the key generation premise and `rbg_strength` in bits.
+SLH-DSA also retains its per-key premise and `log2_messages_per_key` in `log2-count`.
+The boolean below belongs to ML-DSA-44 only. The
+[offline reader](../examples/public-reader/README.md) checks the observed interface and reports
+the applicable categories.
+
 ### ML-DSA-44 signature pilot inputs
 
 These observations apply to ML-DSA-44 for `digital-signature / signature-unforgeability` under `An adversary with quantum computing capabilities.` Collect them for the same signing key and the operation being assessed. Omit any observation whose value is unknown. The pilot uses the following local inputs in `observations.when`.

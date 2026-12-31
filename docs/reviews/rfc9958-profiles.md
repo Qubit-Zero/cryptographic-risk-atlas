@@ -45,6 +45,27 @@ version 5.1 and a specified parameter set.
 
 FrodoKEM, Classic McEliece, NTRU, BIKE and BBS remain [candidate records](../../data/candidates/).
 An ISO listing alone cannot establish individual clauses. BBS and BLS are separate identities.
-The reviewed snapshot preserves all 486 direct decisions and 50 projections. The §4 transport
-citations and the prose interface premises on 14 existing decisions remain unchanged in this
-edition. See the [query regressions](../../tests/query-contract/rfc9958.test.mjs).
+The initial [profile change](../../releases/rfc9958-profiles.review.json) preserved 486 direct
+decisions and 50 projections. See the [profile regressions](../../tests/query-contract/rfc9958.test.mjs).
+
+## Direct signing and transport follow-up
+
+The maintainer approved the 17 dispositions on 2026-12-31. Codex rechecked the original
+editions in a second pass. The [release receipt](../../releases/rfc9958-interfaces.review.json)
+lists each decision, affected fact and previous scope. All statuses, criteria, protocol decisions
+and projections are unchanged.
+
+- [FIPS 204 §5](https://csrc.nist.gov/pubs/fips/204/final) and
+  [FIPS 205 §10](https://csrc.nist.gov/pubs/fips/205/final) distinguish the signing interfaces.
+  ML-DSA-65, ML-DSA-87 and all 12 SLH-DSA parameter sets now require the observed
+  [input route](../DATA_CONTRACT.md#direct-signing-inputs-for-ml-dsa-and-slh-dsa)
+  in their assessments, categories and direct decisions. ML-DSA-44 already used this field.
+  The migration ledger retires the old text-only match. An unknown route leaves a conditional
+  result and a contradictory route excludes the decision. Keep every other prerequisite.
+- [RFC 9958 §4](https://www.rfc-editor.org/rfc/rfc9958.html#section-4) expressly covers
+  RSA key transport. JWE `RSA-OAEP-256`, `RSA-OAEP` and `RSA1_5` now cite that paragraph.
+  This applies to transport of the content encryption key. Check the content cipher separately.
+  The other 45 facts retain the shared agreement and signature citation.
+
+The [regressions](../../tests/query-contract/rfc9958-interfaces.test.mjs) compare direct,
+family and OID lookups with the offline reader, then check the three JWE identifiers.

@@ -1,6 +1,7 @@
 import { isDeepStrictEqual as same } from 'node:util';
 
 const families = ['ml-kem', 'ml-dsa', 'slh-dsa'];
+const signatureFamily = family => family === 'ml-dsa' || family === 'slh-dsa';
 const scopeFields = ['use', 'property', 'protocol', 'stage', 'threat'];
 const units = {
   observed_modulus_length: 'bits', rbg_strength: 'bits', k: 'count',
@@ -51,7 +52,8 @@ function validateObservationShape(observed) {
 function validateParameters(observed, entity, family) {
   const supported = family ? ['parameter_set', 'rbg_strength'] : ['observed_modulus_length'];
   if (family === 'slh-dsa') supported.push('log2_messages_per_key');
-  if (entity === 'ml-dsa-44') supported.push('signature_interface', 'keygen_rbg_approved_and_compliant');
+  if (signatureFamily(family)) supported.push('signature_interface');
+  if (entity === 'ml-dsa-44') supported.push('keygen_rbg_approved_and_compliant');
   if (entity === 'ml-kem-768') supported.push('k');
   for (const [key, value] of Object.entries(observed.when ?? {})) {
     requireValue(supported.includes(key), 'unsupported', 'observation is outside the selected profile', { field: key });
@@ -230,7 +232,8 @@ export function readPublic(snapshot, input) {
       entity = member;
     }
 
-    validateParameters(observations, entity.id, result.identity.specialization?.target);
+    const family = result.identity.specialization?.target;
+    validateParameters(observations, entity.id, family);
     if (entity.id === 'ml-kem-768') {
       const fact = unique(entity.facts.filter((row) => Object.hasOwn(row.values ?? {}, 'k') &&
         row.scope.entity === entity.id && applicability(row.scope, observed).applicability === 'matched'),
@@ -245,6 +248,11 @@ export function readPublic(snapshot, input) {
     }
 
     function branch(row, projection) {
+      // Older snapshots can require prose alone. Never silently ignore a supplied interface.
+      if (signatureFamily(family) && observed.when?.signature_interface !== undefined) {
+        requireValue(interfaces.includes(row.scope.when?.signature_interface),
+          'unsupported', 'the selected snapshot lacks a structured signing interface');
+      }
       let fixed = {};
       let origin;
       if (projection) {
@@ -296,7 +304,7 @@ export function readPublic(snapshot, input) {
     const projected = entity.id === 'jose-rs256';
     result.branches = (projected ? projections : decisions).filter((row) => row.scope.entity === entity.id)
       .map((row) => branch(row, projected));
-    if (entity.id === 'ml-dsa-44') {
+    if (signatureFamily(family)) {
       result.categoryFacts = entity.facts.filter((row) => row.values?.nist_security_category)
         .map((row) => ({ value: row.values.nist_security_category, provenance: trace(row.id),
           ...applicability(row.scope, observed) }));

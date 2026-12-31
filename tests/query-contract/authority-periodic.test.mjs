@@ -68,7 +68,7 @@ test('every citation has one explicit policy and the dependency counts are indep
   const report = { edition, date: day, lastComplete: {}, coverage: jobs.map(j => ({ key: j.key, status: 'compared' })) };
   const { rows, summary } = sourceCoverage(inputs, report);
   assert.deepEqual(summary, {
-    references: 681, daily: 416, periodic: 265, periodicDirect: 116, observedToday: 416,
+    references: 682, daily: 417, periodic: 265, periodicDirect: 116, observedToday: 417,
     outside: 265, incomplete: 0, notDue: 0, manualDue: 0,
     pairs: { facts: 4410, decisions: 1348, projections: 201 },
   });

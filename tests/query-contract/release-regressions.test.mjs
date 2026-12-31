@@ -326,8 +326,8 @@ test('P1-3 a reviewed narrower scope reconciles only with its explicitly account
       reason: 'Synthetic reviewer approved only the HSM-conditioned intersection. The old remainder has no reviewed replacement in this fixture.' },
   };
   assert.ok(auditMigration(proposed, legacy, ledger).errors.some((error) => error.id === next.id && /uncovered/.test(error.reason)));
-  row.withdrawals = [{ scope: { ...original, except: [{ conditions: [hsm] }] },
-    reason: 'Synthetic withdrawal for the exact old non-HSM remainder.' }];
+  row.withdrawals = [{ scope: { ...original, except: [{ conditions: [hsm], when: { signature_interface: 'pure-direct' } }] },
+    reason: 'Synthetic withdrawal outside the intersection of the observed pure route and the HSM premise.' }];
   const audited = auditMigration(proposed, legacy, ledger);
   assert.deepEqual(audited.errors, []);
   const [partition] = byId(audited.decisions, next.id).parts;

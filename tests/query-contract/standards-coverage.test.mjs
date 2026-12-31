@@ -103,6 +103,20 @@ test('a registry identifier alone does not prove its row, parameters or binding'
   assert.equal(member(modified, 'iana-jose', 'ed25519').status, 'covered');
 });
 
+test('both the FIPS and IR 8547 mappings require the signing interface on assessment and category facts', () => {
+  const modified = cloneReport(s => {
+    delete fact(s, 'ml-dsa-65', 'ml-dsa-65-assessment').scope.when.signature_interface;
+    fact(s, 'slh-dsa-shake-256s', 'slh-dsa-shake-256s-category-5').scope.when.signature_interface = 'prehash';
+  });
+  for (const [id, standard, suffix] of [
+    ['ml-dsa-65', 'fips-204', 'assessment'], ['slh-dsa-shake-256s', 'fips-205', 'category-5'],
+  ]) {
+    for (const catalog of [standard, ir]) {
+      assert.deepEqual(member(modified, catalog, id).unmet, [{ fact: id + '-' + suffix, reason: 'wrong-scope' }]);
+    }
+  }
+});
+
 test('scoped Ascon properties and signature applicability conditions are checked independently', () => {
   const modified = cloneReport((s) => {
     for (const id of ['ascon-xof128', 'ascon-cxof128']) withHash(s, id, properties);

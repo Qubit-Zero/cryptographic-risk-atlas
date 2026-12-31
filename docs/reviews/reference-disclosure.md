@@ -2,6 +2,22 @@
 
 These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. These comparisons supply no exceptions.
 
+## Direct signing interfaces and JWE citations on 2026-12-31
+
+The [review](rfc9958-profiles.md#direct-signing-and-transport-follow-up) and
+[comparison](../../releases/rfc9958-interfaces.review.json) cover 14 direct signing
+premises and three JWE key transport citations. Codex performed the original-source
+check and same-agent recheck. The maintainer approved these 17 dispositions.
+The catalogue retains 333 entries and 384 assessments, with 17 updated entries.
+The decision statuses and publication policy are unchanged.
+
+| Input | Identifier |
+|---|---|
+| Atlas | `f0a4fb78c2de56b506eacead7bf4d1eb21a88c4296105935a5f35395fe88bf18` |
+| Banking catalogue | `feee807ae6e1fd7b24715e89557069e6f36b687500fdec5a0c56d1133c1e1c2c` |
+| Source commit | `803aa5efefb45611ae79c8406971d90e63a3318931234fee565e82709efd77f8` |
+| Methodology | 0.3.2 |
+
 ## RFC 9958 profiles and operational checks on 2026-12-31
 
 Codex checked the [source and scope notes](rfc9958-profiles.md) and the
