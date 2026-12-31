@@ -25,6 +25,15 @@ def workbook(value, formula="A1", address="B27"):
 
 
 class TestNist(unittest.TestCase):
+    def test_project_discovery_keeps_only_original_csrc_paths(self):
+        page = b"""<h1>Page</h1><p>Body</p>
+        <p><a href="/News/2026/algorithm-update#more">Notice</a></p>
+        <p><a href="/Projects/crypto-transitions/timelines">Timelines</a></p>
+        <p><a href="https://example.org/Projects/crypto-transitions">Outside</a></p>
+        <p><a href="/Projects/../crypto-transitions">Invalid</a></p>"""
+        self.assertEqual(nist.landing(page)["projectLinks"], [
+            "/News/2026/algorithm-update", "/Projects/crypto-transitions/timelines"])
+
     def test_publication_links_are_candidates_only(self):
         page = b"""<h1>Current page</h1><p>Notice</p>
         <p><a href="/pubs/sp/800/123/r1/final#note">Final</a></p>

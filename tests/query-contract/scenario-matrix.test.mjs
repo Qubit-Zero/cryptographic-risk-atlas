@@ -14,6 +14,7 @@ import { rebuildT3b } from '../../scripts/release/rebuild-hmac-snapshot.mjs';
 import { candidateCatalog } from './fixtures/dsa-scope-expectations.mjs';
 import catalog from './fixtures/cyclonedx.json' with { type: 'json' };
 import { scenarios } from './fixtures/scenarios.mjs';
+import { rsaPolicy } from './fixtures/nist-policy.mjs';
 
 const maxBuffer = 8 * 1024 * 1024;
 const bytes = execFileSync(process.execPath, ['scripts/export-public.mjs'], { maxBuffer });
@@ -101,7 +102,13 @@ function assertHistoricalScenarios(directory) {
     if (current !== previous) historicalChanges.push({ number, name, previous, current });
   }
   const policy = scenarios.find(item => item.id === 'RSA-09').baseline.policy;
-  const acceleration = { set: 'scenarios', id: 'RSA-09', field: 'policy', expected: policy.slice(0, 4), actual: policy };
+  const acceleration = { set: 'scenarios', id: 'RSA-09', field: 'policy', expected: policy.slice(0, 4), actual: rsaPolicy };
+  // The historical runner checks only the four locators it knew. The old
+  // transition-status locator is no longer used by the current signing rows.
+  const originalSources = ['eo14412-priority-signatures', 'nist-ir8547-signature-transition',
+    'nist-ir8547-transition-status', 'omb-m2615-signature-phase'];
+  const policySources = { set: 'scenarios', id: 'RSA-09', field: 'evidence', expected: originalSources,
+    actual: originalSources.filter(id => id !== 'nist-ir8547-transition-status') };
   const record = 'tls-aes-128-gcm-sha256-aes-128';
   const recordChanges = [
     { set: 'scenarios', id: 'TLS-01', field: 'coverage', expected: ['no-decision'], actual: ['conditional'] },
@@ -109,7 +116,7 @@ function assertHistoricalScenarios(directory) {
       actual: [[record + '-decision', 'conditional', 'quantum-safe', [record]]] },
     { set: 'scenarios', id: 'TLS-02', field: 'excluded', expected: [], actual: [record + '-decision'] },
   ];
-  differences.push(acceleration, ...recordChanges);
+  differences.push(acceleration, policySources, ...recordChanges);
   assert.deepEqual(report.rawDifferences[0].id, 'CDX-12');
   const rawScenarios = report.rawDifferences.slice(1);
   rawScenarios.splice(rawScenarios.findIndex(d => d.id === 'MAC-01'), 0, ...recordChanges);
@@ -119,7 +126,7 @@ function assertHistoricalScenarios(directory) {
     scenarios: { ...report.scenarios, groups: { ...report.scenarios.groups,
       'TLS-MAC': { ...report.scenarios.groups['TLS-MAC'], baselineMatches: 5, targetMatches: 3 },
       RSA: { ...report.scenarios.groups.RSA, baselineMatches: 8, targetMatches: 8 } } },
-    rawDifferences: [...raw, acceleration, ...rawScenarios],
+    rawDifferences: [...raw, acceleration, policySources, ...rawScenarios],
     version: { ...report.version, methodology_revision: '0.3.2', data_revision: candidate.release.data_revision } });
   assert.deepEqual(report.differences, []);
   const old = run('--snapshot', historical);
@@ -176,12 +183,13 @@ test('Scenario matrix checks current query behavior from both source and a publi
   writeFileSync(path, bytes);
   const run = (...args) => spawnSync(process.execPath, ['scripts/check-query-scenarios.mjs', ...args], { maxBuffer });
   const fromSource = run();
-  const fromFile = run('--expect', 'protocol-scopes', '--snapshot', path);
+  const fromFile = run('--expect', 'nist-transitions', '--snapshot', path);
   const prior = checkQueryScenarios(candidate, { expect: 't9' });
-  assert.equal(prior.differences.length, 5);
+  assert.equal(prior.differences.length, 7);
   const previous = checkQueryScenarios(candidate, { expect: 'curve-applications' });
   assert.deepEqual(previous.differences.map(d => [d.id, d.field]), [
-    ['CDX-6', 'explicit'], ['TLS-01', 'coverage'], ['TLS-01', 'decisions'], ['TLS-02', 'excluded'],
+    ['CDX-6', 'explicit'], ['RSA-09', 'policy'], ['RSA-09', 'evidence'],
+    ['TLS-01', 'coverage'], ['TLS-01', 'decisions'], ['TLS-02', 'excluded'],
   ]);
   const change = detects(prior, 'cyclonedx', 'CDX-7', 'explicit');
   assert.deepEqual(change.actual, [...change.expected, 'jose-es384-observed-signature-decision'].sort());

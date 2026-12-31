@@ -231,7 +231,10 @@ test('unusable k evidence blocks all ML-KEM members only when k is supplied', ()
   assert.deepEqual(row(unknown), row(accepted));
   assert.deepEqual(unknown.unchecked_parameters, ['k']);
   const policy = lookup(release, 'ML-KEM-768', undefined, 'policy', complete);
-  assert.deepEqual(row(policy), row(lookup(release, 'ML-KEM-768', undefined, 'policy')));
+  const bare = row(lookup(release, 'ML-KEM-768', undefined, 'policy'));
+  assert.deepEqual(row(policy).institutional_stances, bare.institutional_stances);
+  assert.ok(bare.policy_applicability.some(s => s.requirements.some(r => r.field === 'use')));
+  assert.ok(row(policy).policy_applicability.every(s => s.requirements.every(r => r.field !== 'use' && r.parameter !== 'k')));
   assert.equal(policy.observation_checks, undefined);
   assert.equal(policy.unchecked_parameters, undefined);
 });

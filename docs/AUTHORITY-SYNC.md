@@ -2,6 +2,21 @@
 
 Derive the watch list from the validated Atlas and matching catalogue each time. The daily pass checks IANA, the IETF, the RFC Editor and NIST. A second tier checks other cited publishers at longer intervals. Discovery identifies uncited candidates. Only a human review through the usual database process can change a rating.
 
+## NIST transition dates
+
+The existing daily run watches the [project](https://csrc.nist.gov/projects/crypto-transitions) and its news page.
+It compares the [timetable](https://csrc.nist.gov/projects/crypto-transitions/timelines), published JSON,
+reviewed schema and both CSV exports together. Check publication identity, the visible table, operations,
+parameters, exceptions and inclusive dates. The filtered CSV also includes restrictions already in effect.
+An unknown schema, missing export or inconsistent view requires review. Keep the last complete observation.
+New CSRC project and news links enter discovery for review without being followed automatically.
+
+The comparison also resolves effective status on the Shanghai observation date on every run.
+When only the date changes, trace the affected algorithms. If any identifier is unknown, or the
+publication changes, review all relevant locators. Compare the original protection date for legacy use.
+Check the specified component, approval and second input for each exception. A transition can prompt
+review without changing a technical decision. Follow the edition change procedure below before deployment.
+
 ## Scheduled collection and private review
 
 For the 07:00 Asia/Shanghai review, use the [Atlas authority review skill](../.agents/skills/atlas-authority-review/SKILL.md) in scheduled read-only mode. The canonical repository is [Qubit-Zero/cryptographic-risk-atlas](https://github.com/Qubit-Zero/cryptographic-risk-atlas) on `master`. If an older task names a former owner, confirm that GitHub resolves it to the same repository ID as the canonical name. Check the [workflow](../.github/workflows/authority.yml) and [artifact selector](../scripts/authority/actions.mjs) before proceeding. Stop and report any identity mismatch.

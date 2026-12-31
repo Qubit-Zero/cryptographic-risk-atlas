@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import { readPublic } from '../../examples/public-reader/read-public.mjs';
 import { assertPublicSnapshot } from '../../scripts/export-public.mjs';
 import { cases } from './fixtures/reader-cases.mjs';
+import { rsaPolicy } from './fixtures/nist-policy.mjs';
 
 const bytes = process.env.PQC_OBSERVATION_AFTER
   ? readFileSync(process.env.PQC_OBSERVATION_AFTER)
@@ -86,15 +87,7 @@ test('T4 RSA projection and separate institutional statements trace back to the 
   assert.deepEqual(short.origin.bindingBasis.map(({ id }) => id), ['jose-rs256-settings', 'rsassa-pkcs1-v1-5-rsa-binding']);
   assert.deepEqual(short.origin.fixed.signature_hash, { value: 'SHA-256', fact: 'jose-rs256-settings' });
   const { policy } = read('RSA-09');
-  assert.deepEqual(policy.map(({ institution, original_status, facts }) => [institution, original_status, facts]), [
-    ['NIST', 'Deprecated after 2030', ['rsa-signature-nist-deprecated']],
-    ['NIST', 'Disallowed after 2035', ['rsa-signature-nist-disallowed', 'rsa-signature-legacy-verification-scope']],
-    ['Executive Office of the President of the United States', 'PQC for digital signatures by December 31, 2031',
-      ['rsa-signature-priority-hva-deadline']],
-    ['Office of Management and Budget', 'Phase 4 (Signature Migration – 2031)', ['rsa-signature-priority-plan-phase']],
-    ['NIST', 'Accelerate planned PQC migration', ['rsa-signature-fips186-nist-dec2026']],
-    ['NSA', 'Immediately accelerate the transition to PQC', ['rsa-signature-fips186-nsa-nss-acceleration']],
-  ]);
+  assert.deepEqual(policy.map(({ institution, original_status, facts }) => [institution, original_status, facts]), rsaPolicy);
   assert.ok(policy.every((row) => row.scope.conditions.length &&
     row.basis.every(({ sources }) => sources.every(({ url, locator }) => url && locator))));
 });

@@ -32,6 +32,7 @@ class Landing(HTMLParser):
         self.units = {}
         self.links = set()
         self.publications = set()
+        self.project_links = set()
         self.headings = 0
         self.identity = None
 
@@ -78,6 +79,14 @@ class Landing(HTMLParser):
                 r"(?:final|ipd|[a-z0-9]{1,6}pd))/?(?:[?#].*)?", href, re.I)
             if publication:
                 self.publications.add(publication.group(1).lower())
+            # Only list original CSRC paths for human review. This never
+            # expands the set of hosts or follows publisher-provided links.
+            project = re.fullmatch(
+                r"(?:https://csrc\.nist\.gov)?(/(?:projects/|news/[0-9]{4}/)[a-z0-9-]{1,130}"
+                r"(?:/[a-z0-9-]{1,100})?)/?(?:[?#].*)?", href, re.I)
+            if project and re.search(r"crypt|quantum|pqc|transition|algorithm|signature|key-establishment",
+                                     project.group(1), re.I):
+                self.project_links.add(project.group(1))
             # Per-request email obfuscation fragments vary even within a single
             # day. Keep the endpoint and surrounding text, including notices.
             if re.fullmatch(r"/cdn-cgi/l/email-protection#[0-9a-fA-F]+", href):
@@ -121,7 +130,7 @@ def landing(data):
     if not page.headings or len(page.units) < 3:
         raise ValueError("Missing NIST page content")
     return {"units": page.units, "links": sorted(page.links), "identity": page.identity,
-            "publications": sorted(page.publications)}
+            "publications": sorted(page.publications), "projectLinks": sorted(page.project_links)}
 
 
 def sheet(data):

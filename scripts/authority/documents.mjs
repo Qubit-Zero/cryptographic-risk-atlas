@@ -148,11 +148,11 @@ function initialSignals(job, observation) {
   return changes;
 }
 
-export async function observeDocument(job, indexes, get, previous) {
+export async function observeDocument(job, indexes, get, previous, date) {
   const warnings = [];
   const result = job.type === 'rfc' ? await rfc(job, indexes, get, previous) :
     job.type === 'draft' ? await draft(job, indexes, get, warnings, previous) :
-      await publication(job, get, previous);
+      await publication(job, get, previous, undefined, date);
   const changes = previous ? documentChanges(previous, result) : initialSignals(job, result);
   if (previous && job.type === 'draft' &&
       previous.metadata.latest.revision !== result.metadata.latest.revision) {

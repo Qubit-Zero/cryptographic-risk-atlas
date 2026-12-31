@@ -2,6 +2,21 @@
 
 These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. These comparisons supply no exceptions.
 
+## NIST transitions on 2026-12-31
+
+Codex checked the [December 30 project notice](https://csrc.nist.gov/projects/crypto-transitions),
+[algorithm schedules](https://csrc.nist.gov/projects/crypto-transitions/timelines) and
+[change receipt](../../releases/nist-transitions.review.json). The second check was by the same agent.
+Policy rows and identifiers belong to the public Atlas. The banking sample retains its 333 entries,
+384 assessment rows and the same disclosure rules. A default recommendation does not select a member.
+
+| Input | Identifier |
+|---|---|
+| Atlas | `3096daba9155e9e6700f4ff050fdfc0f807a1689365dec22904a0fc416fd5f80` |
+| Banking catalogue | `652934c54475c7afc2bcd49c69b2f4a6f984f9ed6fb4379fda2869ac4aa4732a` |
+| Source commit | `a1f2bd8f433aad4825f7783520ee3217d82189a57c4d99e3b8c35b53160f56b7` |
+| Methodology | 0.3.2 |
+
 ## NSA policy wording on 2026-12-31
 
 The [source review](authority-2026-12-31.md#follow-up-on-nsa-migration-guidance) covers six policy statements on NSS migration. Codex rebuilt the public export from the source commit and verified the [release receipt](../../releases/nsa-nss-policy.review.json) against the preceding edition. The [edition pin](../../scripts/banking/reference-edition.mjs) identifies these files.

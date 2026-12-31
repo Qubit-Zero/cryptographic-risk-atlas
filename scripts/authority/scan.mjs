@@ -6,6 +6,7 @@ import { observeDocument } from './documents.mjs';
 import { digest } from './fetch.mjs';
 import { discover, discoveryJobs } from './discovery.mjs';
 import { nextReview, observePeriodic } from './periodic.mjs';
+import { affectedTimelines } from './transitions.mjs';
 
 export const fingerprint = value => digest(JSON.stringify(value));
 
@@ -22,7 +23,7 @@ function trace(job, changes, atlas, catalog) {
       return { ...row, locator: ref.locator, url: ref.url };
     });
   }
-  const rows = impacts(atlas, catalog, job.refs);
+  const rows = impacts(atlas, catalog, affectedTimelines(job, changes) ?? job.refs);
   // Prefer exact section matches, but retain document-level dependencies for
   // cross-references, shared definitions and prose spanning multiple sections.
   const sections = changes.flatMap(x => {
@@ -197,7 +198,7 @@ export async function scan({ atlas, catalog, jobs, edition, get, now, previous, 
     const existing = prior?.partial ?? prior?.observed ?? seeds[job.id];
     results.push(await inspect(job, () => job.type === 'iana'
       ? registry(job, atlas, catalog, get, existing, prior?.checked, date)
-      : observeDocument(job, indexes, get, existing)));
+      : observeDocument(job, indexes, get, existing, date)));
   });
   if (periodic) {
     state.plan = watchPlan(jobs, periodic);

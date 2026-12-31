@@ -35,6 +35,9 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
+      - name: Check offline authority parsers
+        if: runner.os == 'Linux'
+        run: python3 -B -m unittest discover -s tests/authority
       - name: Run complete repository checks
         run: npm run check:all -- --digest-file dist/platform-digests.json
       - name: Upload artifact digests

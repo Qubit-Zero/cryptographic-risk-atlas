@@ -1,6 +1,6 @@
 // Pin both verified exports and the revision that supplied the source data.
 export const edition = Object.freeze({
-  commit: '3c35db62ac84bed5475f01c0689ce39e4b3fdfbb3babf493e6d52a17b10262fc',
-  snapshot: 'f0a2d33dcf6a5b4fe83e86ad2ea575f0cf15f9c142838ee7f477bbcae1c9364c',
-  catalog: 'a9a7721b7db07dcb1f330e15feee48cf65f718d37f6bdd62e8881a1e57b2469d',
+  commit: 'a1f2bd8f433aad4825f7783520ee3217d82189a57c4d99e3b8c35b53160f56b7',
+  snapshot: '3096daba9155e9e6700f4ff050fdfc0f807a1689365dec22904a0fc416fd5f80',
+  catalog: '652934c54475c7afc2bcd49c69b2f4a6f984f9ed6fb4379fda2869ac4aa4732a',
 });

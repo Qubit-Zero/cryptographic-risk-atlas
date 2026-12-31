@@ -172,7 +172,12 @@ test('NSA addresses vendors on migration and requires NSS owners and operators t
 
 test('migration policy remains distinct from assessed properties and hybrid evidence gaps', () => {
   const sha1 = snapshot.entities.find(entity => entity.id === 'sha-1');
-  assert.deepEqual(sha1.institutional_stances.map(x => x.original_status), ['Deprecated', 'Disallowed after 2030']);
+  assert.deepEqual(sha1.institutional_stances.map(x => x.original_status), [
+    'Disallowed after 2030', 'Disallowed', 'Legacy use',
+    'Deprecated through December 31, 2030 / Disallowed from January 1, 2031',
+    'Acceptable through December 31, 2030 / Legacy use from January 1, 2031',
+  ]);
+  assert.equal(sha1.institutional_stances[0].scope.when.fips_validated_module, true);
   assert.equal(decision('sha-1-preimage-resistance-decision').status, 'quantum-safe');
   for (const id of ['sha-224', 'sha-512-224', 'sha3-224']) {
     assert.deepEqual(decision(id + '-collision-resistance-decision').criteria, ['M-QV-002']);

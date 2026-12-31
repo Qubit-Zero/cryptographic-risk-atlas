@@ -11,12 +11,13 @@ import catalog from '../tests/query-contract/fixtures/cyclonedx.json' with { typ
 import identities from '../tests/query-contract/fixtures/identities.json' with { type: 'json' };
 import variantFamilies from '../tests/query-contract/fixtures/variants.json' with { type: 'json' };
 import { scenarios } from '../tests/query-contract/fixtures/scenarios.mjs';
+import { rsaEvidence, rsaPolicy } from '../tests/query-contract/fixtures/nist-policy.mjs';
 import { candidateCatalog, candidateScenarios } from '../tests/query-contract/fixtures/dsa-scope-expectations.mjs';
 import { t3bScenarios } from '../tests/query-contract/fixtures/hmac-md5-expectations.mjs';
 import { t3cScenarios } from '../tests/query-contract/fixtures/ml-dsa-44-expectations.mjs';
 import { t9Scenarios, t9Variants } from '../tests/query-contract/fixtures/parameter-query-expectations.mjs';
 
-export const currentScenarioExpectation = 'protocol-scopes';
+export const currentScenarioExpectation = 'nist-transitions';
 
 const parameterQueries = { cyclonedx: candidateCatalog, variants: t9Variants,
   scenarios: { ...candidateScenarios, ...t3bScenarios, ...t3cScenarios, ...t9Scenarios } };
@@ -57,6 +58,17 @@ expectations['protocol-scopes'] = {
     'TLS-02': {
       reason: 'The record cipher cannot determine the handshake group.',
       fields: { excluded: [recordCase + '-decision'] },
+    },
+  },
+};
+
+expectations['nist-transitions'] = {
+  ...expectations['protocol-scopes'],
+  scenarios: {
+    ...expectations['protocol-scopes'].scenarios,
+    'RSA-09': {
+      reason: 'The December 30 timetable separates conforming signature schemes, modulus ranges and operations.',
+      fields: { policy: rsaPolicy, evidence: rsaEvidence },
     },
   },
 };
@@ -243,7 +255,8 @@ function scenarioFields(answer, baseline, maps) {
   }
   if (baseline.checks) fields.checks = entities.flatMap((row) => row.parameter_checks);
   if (baseline.evidence) {
-    fields.evidence = sorted(baseline.evidence.filter((id) => answer.evidence.some((row) => row.id === id && row.locator)));
+    const located = answer.evidence.filter(row => row.locator).map(row => row.id);
+    fields.evidence = sorted(baseline.policy ? located : baseline.evidence.filter(id => located.includes(id)));
   }
   if (baseline.parameters) {
     const names = new Set([...baseline.parameters.map(([name]) => name), 'observed_modulus_length']);

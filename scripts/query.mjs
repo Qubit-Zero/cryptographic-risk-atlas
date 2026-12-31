@@ -359,8 +359,17 @@ export function lookup(release, value, namespace, view = 'full', observations = 
       { via: 'parameter-set', identifiers: [], scopes: [], requested: route, selection } :
       { ...route, ...(selectionFailure && { selection_failure: selectionFailure }) } };
     if (view !== 'risk') {
-      result.institutional_stances = entity.institutional_stances ?? [];
-      result.institutional_stances.forEach((entry) => select(entry.facts));
+      // Policy text is evidence for a scoped operation, never a technical
+      // verdict. Preserve unknown premises instead of assuming the new use.
+      result.institutional_stances = [];
+      result.policy_applicability = [];
+      for (const entry of entity.institutional_stances ?? []) {
+        const match = explainScopeMatch(entry.scope, observed);
+        if (match.applicability === 'excluded') continue;
+        result.institutional_stances.push(entry);
+        result.policy_applicability.push({ facts: entry.facts, ...match });
+        select(entry.facts);
+      }
     }
     if (view !== 'policy') {
       result.parameter_checks = candidates.length === 1 && identification !== 'restricted' ?

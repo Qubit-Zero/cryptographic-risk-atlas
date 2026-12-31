@@ -1,4 +1,5 @@
 import { sourceRecords } from './inventory.mjs';
+import { affectedTimelines } from './transitions.mjs';
 import { extraTerms, searchResidue } from './residue.mjs';
 import {
   bindingParameterKey, factParameterKey, identifierKey, mappingKey, reviewCondition, statementKinds, versionSensitive,
@@ -15,6 +16,12 @@ function sourceSet(notice, jobs, records) {
   const group = jobs.get(notice.source);
   const direct = new Set(notice.affected.map(row => row.evidence));
   if (!group && !notice.source.startsWith('discovery:')) throw Error('Unknown source group');
+  const timelines = affectedTimelines(group, notice.changes);
+  if (timelines) {
+    const ids = new Set(timelines.map(ref => ref.id));
+    if (direct.size !== ids.size || [...direct].some(id => !ids.has(id))) throw Error('Mismatched NIST timeline impact');
+    return { ids, direct };
+  }
   if (group && (group.type !== 'iana' || (!direct.size && notice.changes.some(c => !c.discovery)))) {
     for (const ref of group.refs) direct.add(ref.id);
   }

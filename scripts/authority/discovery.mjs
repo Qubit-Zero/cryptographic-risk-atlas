@@ -32,17 +32,21 @@ function candidates(type, indexes, jobs, records, date) {
         fingerprint: digest(JSON.stringify(row)), url: 'https://www.rfc-editor.org/info/rfc' + id });
     }
   } else {
+    const watched = new Set(jobs.filter(job => job.type === 'nist')
+      .flatMap(job => [job.url ?? job.id, ...job.assets ?? []]).map(url => url.toLowerCase()));
     for (const job of jobs.filter(j => j.type === 'nist')) {
       const entry = records[job.key];
       if (entry?.checked !== date) throw Error('NIST discovery needs all current publication pages');
       for (const file of Object.values(entry.observed.files)) {
         if (file.type !== 'html') continue;
         if (!Array.isArray(file.publications)) throw Error('Missing publication link inventory');
-        for (const path of file.publications) {
+        for (const path of [...file.publications, ...file.projectLinks ?? []]) {
           const url = 'https://csrc.nist.gov' + path;
-          if (known.has(url)) continue;
-          if (!rows.has(path)) rows.set(path, { url, linkedFrom: [] });
-          rows.get(path).linkedFrom.push(job.key);
+          if (watched.has(url.toLowerCase())) continue;
+          const key = path.toLowerCase();
+          if (!rows.has(key)) rows.set(key, { url, linkedFrom: [] });
+          const links = rows.get(key).linkedFrom;
+          if (!links.includes(job.key)) links.push(job.key);
         }
       }
     }

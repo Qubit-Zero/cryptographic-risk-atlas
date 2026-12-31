@@ -155,7 +155,7 @@ test('P1-1 source context accepts institutional wording and rejects a paraphrase
   const query = cli('lookup', ['--snapshot', json('institutional-source.json', JSON.parse(positive.stdout)),
     'rsa-2048-signature']);
   assert.ok(query.entities[0].notes.some((note) => note.statement === comment));
-  assert.equal(query.entities[0].institutional_stances[0].original_status, 'Acceptable');
+  assert.match(query.entities[0].institutional_stances[0].original_status, /^Acceptable through .*2028 .*2033$/);
 });
 
 test('P1-1 the disk query renders the active decision and check consistently through all RSA signature paths', () => {
@@ -286,6 +286,17 @@ function restrictMlDsa() {
     byId(entities.get('ml-dsa-65').decisions, 'ml-dsa-65-qs').scope.conditions.push(hsm);
   });
 }
+
+test('historical policy replacement requires the original facts and a complete matching current schedule', () => {
+  const [legacy, ledger] = migrationInputs();
+  const audit = auditMigration(official, legacy, ledger);
+  assert.equal(audit.stances.filter(s => s.replacements).length, 17);
+  const wrong = structuredClone(ledger);
+  wrong.stance_replacements['ecdsa-p224'].current.pop();
+  assert.throws(() => auditMigration(official, legacy, wrong), /invalid stance replacement on ecdsa-p224/);
+  delete wrong.stance_replacements['ecdsa-p224'];
+  assert.throws(() => auditMigration(official, legacy, wrong), /missing stance ecdsa-p224/);
+});
 
 test('P1-3 audit preserves all 93 original ranges and rejects an unaccounted HSM premise despite a generic reason', () => {
   const [legacy, ledger] = migrationInputs();

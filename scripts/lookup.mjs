@@ -14,7 +14,7 @@ function runLookup() {
     snapshot: { type: 'string' },
     view: { type: 'string', default: 'full' },
     use: { type: 'string' }, property: { type: 'string' }, protocol: { type: 'string' },
-    threat: { type: 'string' }, modulus: { type: 'string' },
+    stage: { type: 'string' }, threat: { type: 'string' }, modulus: { type: 'string' },
     param: { type: 'string', multiple: true }, condition: { type: 'string', multiple: true },
   }, allowPositionals: true });
   const [value, namespace, ...extra] = args.positionals;

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -156,6 +157,23 @@ function reconcilePredicate(ruleId, original, relevant, siblings, correction, er
   return { old: ruleId, scope: original, current, retained, withdrawn, reason };
 }
 
+// Preserve the old words in the audit, without reinstating a superseded
+// timetable in the current view. Pin the replacement conditions as well as IDs.
+function successorStances(previous, entity, replacement) {
+  if (!replacement) return;
+  const { institution, previous: retired, edition, current, reason, stances_sha256 } = replacement;
+  const originals = previous.institutional_stances.filter(t => t.institution === institution &&
+    retired.some(old => old.wording === t.original_status && same(old.facts, t.claim_ids)));
+  const active = entity.institutional_stances.filter(t => t.institution === institution && t.document_version === edition);
+  const digest = createHash('sha256').update(JSON.stringify(canonical(active))).digest('hex');
+  required(reason?.trim() && current.length && originals.length && originals.length === retired.length &&
+    retired.every(old => old.facts.every(id => entity.facts.some(f => f.id === id))) &&
+    !entity.institutional_stances.some(t => t.institution === institution && retired.some(old => same(old.facts, t.facts))) &&
+    same(current, active.flatMap(t => t.facts)) && digest === stances_sha256,
+  `invalid stance replacement on ${previous.id}`);
+  return { originals, active, reason };
+}
+
 export function auditMigration(snapshot, legacy = legacyRecords(), ledger = migration) {
   assertPublicSnapshot(snapshot);
   const maps = indexes(snapshot);
@@ -217,13 +235,18 @@ export function auditMigration(snapshot, legacy = legacyRecords(), ledger = migr
       const siblings = entityCases.filter((row) => siblingTargets.has(row.decision ?? row.id) && !relevant.includes(row));
       predicates.push(reconcilePredicate(rule.rule_id, original, relevant, siblings, ledger.predicate_corrections?.[rule.rule_id], errors));
     }
-    for (const previousStance of previous.institutional_stances ?? []) {
-      const current = entity.institutional_stances.find((item) => item.institution === previousStance.institution &&
-        item.original_status === previousStance.original_status && same(item.facts, previousStance.claim_ids));
-      required(current, `missing stance ${previous.id}/${previousStance.original_status}`);
-      const { stance_date, applies_from, applies_until, deadline } = previousStance;
-      stances.push({ entity: previous.id, wording: current.original_status, facts: current.facts, scope: current.scope,
-        previous_timeline: { stance_date, applies_from, applies_until, deadline } });
+    const successor = successorStances(previous, entity, ledger.stance_replacements?.[previous.id]);
+    for (const stance of previous.institutional_stances ?? []) {
+      const { stance_date, applies_from, applies_until, deadline, original_status: wording, claim_ids: facts } = stance;
+      const prior = { entity: previous.id, wording, facts, previous_timeline: { stance_date, applies_from, applies_until, deadline } };
+      if (successor?.originals.includes(stance)) {
+        stances.push({ ...prior, replacements: successor.active, reason: successor.reason });
+        continue;
+      }
+      const current = entity.institutional_stances.find(item => item.institution === stance.institution &&
+        item.original_status === wording && same(item.facts, facts));
+      required(current, `missing stance ${previous.id}/${wording}`);
+      stances.push({ ...prior, scope: current.scope });
     }
     for (const policy of previous.registry ? [previous.registry, ...(previous.registry.previous_statuses ?? [])] : []) {
       const migrated = entity.institutional_stances.find((row) => row.institution === previous.registry.name &&

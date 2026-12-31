@@ -1,4 +1,5 @@
 import { sourceImpact } from './impact.mjs';
+import { exportsByType, news, project, timetable } from './transitions.mjs';
 
 const csrc = 'https://csrc.nist.gov';
 const hosts = new Set(['www.iana.org', 'www.rfc-editor.org', 'www.ietf.org',
@@ -18,6 +19,8 @@ export function officialUrl(input, parent) {
 // NIST DOIs and legacy file names can identify the same edition. Keep the
 // original locator on each reference even when their publication page is shared.
 function nistTarget(url) {
+  if (Object.values(exportsByType).includes(url.href)) return { key: timetable, asset: url.href };
+  if (url.href === news) return { key: project, asset: news };
   const path = url.pathname.toLowerCase();
   const landing = path.match(/^\/(?:files\/)?(pubs\/.+?\/final)(?:\/|$)/);
   if (landing) {
@@ -82,6 +85,8 @@ export function inventory(atlas, catalog) {
     const key = type + ':' + id;
     if (!groups.has(key)) groups.set(key, { key, type, id, url, refs: [], assets: new Set() });
     const job = groups.get(key);
+    if (url === project) job.assets.add(news);
+    if (url === timetable) for (const path of Object.values(exportsByType)) job.assets.add(path);
     job.refs.push({ ...ref, ...(revision && { revision }) });
     if (asset) job.assets.add(officialUrl(asset));
   }

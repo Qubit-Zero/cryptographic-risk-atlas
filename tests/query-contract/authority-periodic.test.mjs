@@ -68,9 +68,9 @@ test('every citation has one explicit policy and the dependency counts are indep
   const report = { edition, date: day, lastComplete: {}, coverage: jobs.map(j => ({ key: j.key, status: 'compared' })) };
   const { rows, summary } = sourceCoverage(inputs, report);
   assert.deepEqual(summary, {
-    references: 618, daily: 353, periodic: 265, periodicDirect: 116, observedToday: 353,
+    references: 647, daily: 382, periodic: 265, periodicDirect: 116, observedToday: 382,
     outside: 265, incomplete: 0, notDue: 0, manualDue: 0,
-    pairs: { facts: 3453, decisions: 1348, projections: 201 },
+    pairs: { facts: 3821, decisions: 1348, projections: 201 },
   });
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length);
   assert.equal(rows.filter(row => row.observation === 'outside this observation' && row.decisions.length).length, 116);
@@ -190,6 +190,15 @@ test('discovery separates previously unknown publications, new editions, removal
   } } } } };
   const index = discover(nist, fake, nistJobs, records, day);
   assert.deepEqual(Object.keys(index.observation.candidates), ['/pubs/sp/800/2/ipd']);
+  records['nist:a'].observed.files.page.projectLinks = [
+    '/Projects/crypto-transitions', '/projects/crypto-transitions', '/News/2026/algorithm-update',
+  ];
+  const next = discover(nist, fake, nistJobs, records, day, index.observation);
+  assert.deepEqual(Object.keys(next.observation.candidates).sort(), [
+    '/news/2026/algorithm-update', '/projects/crypto-transitions', '/pubs/sp/800/2/ipd',
+  ]);
+  assert.equal(next.observation.candidates['/news/2026/algorithm-update'].url,
+    'https://csrc.nist.gov/News/2026/algorithm-update');
   assert.throws(() => discover(nist, fake, nistJobs, records, '2027-01-01'), /current publication/);
 });
 

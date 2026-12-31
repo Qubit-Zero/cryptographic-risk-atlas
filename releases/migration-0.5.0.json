@@ -1122,7 +1122,341 @@
       "reason": "N=160 is consumed together with the reviewed L domain. The old N<224 predicate itself overlaps the modulus predicate and is audited separately from the disjoint old subgroup decision."
     }
   },
+  "stance_replacements": {
+    "ecc-dh-mqv-sp80056a": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "ecc-dh-mqv-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "ecc-dh-mqv-nist-disallowed"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-192",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-192",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-224",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-224",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-p-384",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-p-384",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-new-key-establishment-k-409",
+        "ecc-dh-mqv-sp80056a-nist-ecdh-recomputing-keys-k-409",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-192",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-192",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-224",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-224",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-p-384",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-p-384",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-new-key-establishment-k-409",
+        "ecc-dh-mqv-sp80056a-nist-ecmqv-recomputing-keys-k-409"
+      ],
+      "stances_sha256": "638e4c3d85ead841a1c9c759d493bbdbee0bd6c388a1ed0c7ef4944f00f77e49",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ecdh-p224": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Acceptable",
+          "facts": [
+            "ecdh-p224-131a-acceptable"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ecdh-p224-nist-ecdh-new-key-establishment-p-224",
+        "ecdh-p224-nist-ecdh-recomputing-keys-p-224"
+      ],
+      "stances_sha256": "de58ff6c752d5e40bc2b626ac4efa6487b3b0ef4972e96cf5b7b5eff517ccf06",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ecdsa-p224": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Acceptable",
+          "facts": [
+            "ecdsa-p224-131a-acceptable"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ecdsa-p224-nist-ecdsa-signing-p-224",
+        "ecdsa-p224-nist-ecdsa-verifying-p-224"
+      ],
+      "stances_sha256": "8d46ec23d70758dfb9cba2451585957a875566362f27779a82a266dafb3d7c5f",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ecdsa-signature-fips186": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "ecdsa-signature-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "ecdsa-signature-nist-disallowed",
+            "ecdsa-signature-legacy-verification-scope"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ecdsa-signature-fips186-nist-ecdsa-signing-p-192",
+        "ecdsa-signature-fips186-nist-ecdsa-verifying-p-192",
+        "ecdsa-signature-fips186-nist-ecdsa-signing-p-224",
+        "ecdsa-signature-fips186-nist-ecdsa-verifying-p-224",
+        "ecdsa-signature-fips186-nist-ecdsa-signing-k-233",
+        "ecdsa-signature-fips186-nist-ecdsa-verifying-k-233",
+        "ecdsa-signature-fips186-nist-ecdsa-signing-p-384",
+        "ecdsa-signature-fips186-nist-ecdsa-verifying-p-384",
+        "ecdsa-signature-fips186-nist-ecdsa-signing-k-409",
+        "ecdsa-signature-fips186-nist-ecdsa-verifying-k-409"
+      ],
+      "stances_sha256": "8e9a14e53b2b7a19427ae659e6a982866a37f252d3632e84e642ba3607627eea",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "eddsa-signature-fips186": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "eddsa-signature-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "eddsa-signature-nist-disallowed",
+            "eddsa-signature-legacy-verification-scope"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "eddsa-signature-fips186-nist-eddsa-signing-ed25519",
+        "eddsa-signature-fips186-nist-eddsa-verifying-ed25519",
+        "eddsa-signature-fips186-nist-eddsa-signing-ed448",
+        "eddsa-signature-fips186-nist-eddsa-verifying-ed448"
+      ],
+      "stances_sha256": "f937aad42a2cdf2836bafadefce97d10a85f261e8731c5748462bf2d59633652",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ffc-dh-2048-224": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Acceptable",
+          "facts": [
+            "ffc-dh-2048-224-131a-acceptable"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ffc-dh-2048-224-nist-ffdh-new-key-establishment-fips-186-type",
+        "ffc-dh-2048-224-nist-ffdh-recomputing-keys-fips-186-type"
+      ],
+      "stances_sha256": "10dd8f3cddb581f8159d71c02b59747b7ccb2a69695d3b499740de5cba064e98",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ffc-dh-mqv-sp80056a": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "ffc-dh-mqv-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "ffc-dh-mqv-nist-disallowed"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-safe-prime",
+        "ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-safe-prime",
+        "ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-fips-186-type",
+        "ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-fips-186-type",
+        "ffc-dh-mqv-sp80056a-nist-ffdh-new-key-establishment-short",
+        "ffc-dh-mqv-sp80056a-nist-ffdh-recomputing-keys-short",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-safe-prime",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-safe-prime",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-fips-186-type",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-fips-186-type",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-new-key-establishment-short",
+        "ffc-dh-mqv-sp80056a-nist-ffmqv-recomputing-keys-short"
+      ],
+      "stances_sha256": "a6401143870febda1db992a3168ce82f2c1d7b3dad2e93693ceaae252741f8d5",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "ml-kem-768": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Recommended as the default parameter set",
+          "facts": [
+            "ml-kem-768-ir8547-default-recommendation"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "ml-kem-768-nist-default-ml-kem-768"
+      ],
+      "stances_sha256": "9bc07d46a381f03fb95eef2e07de05a2e13a2a96f3f8aa34fea49c16eae6d694",
+      "reason": "Reaffirm the recommended default at the current locator without changing its force."
+    },
+    "rsa-2048-signature": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Acceptable",
+          "facts": [
+            "rsa-2048-sig-131a-acceptable"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "rsa-2048-signature-nist-rsassa-pkcs1-v1-5-signing-standard",
+        "rsa-2048-signature-nist-rsassa-pkcs1-v1-5-verifying-standard",
+        "rsa-2048-signature-nist-rsassa-pss-signing-standard",
+        "rsa-2048-signature-nist-rsassa-pss-verifying-standard"
+      ],
+      "stances_sha256": "b7401a739dc77192b80016e9214a19c845d1d708b7b1e630140f8a51f6adc907",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "rsa-key-establishment-sp80056b": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "rsa-ke-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "rsa-ke-nist-disallowed"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "rsa-key-establishment-sp80056b-nist-rsa-kas-new-key-establishment-standard",
+        "rsa-key-establishment-sp80056b-nist-rsa-kas-recomputing-keys-standard",
+        "rsa-key-establishment-sp80056b-nist-rsa-kas-new-key-establishment-short",
+        "rsa-key-establishment-sp80056b-nist-rsa-kas-recomputing-keys-short",
+        "rsa-key-establishment-sp80056b-nist-rsa-oaep-new-key-establishment-standard",
+        "rsa-key-establishment-sp80056b-nist-rsa-oaep-recomputing-keys-standard",
+        "rsa-key-establishment-sp80056b-nist-rsa-oaep-new-key-establishment-short",
+        "rsa-key-establishment-sp80056b-nist-rsa-oaep-recomputing-keys-short"
+      ],
+      "stances_sha256": "b5983944bc77160435870aca89ac7fe099edad1c891125ca8ca71b33858e84ee",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    },
+    "rsa-signature-fips186": {
+      "institution": "NIST",
+      "previous": [
+        {
+          "wording": "Deprecated after 2030",
+          "facts": [
+            "rsa-signature-nist-deprecated"
+          ]
+        },
+        {
+          "wording": "Disallowed after 2035",
+          "facts": [
+            "rsa-signature-nist-disallowed",
+            "rsa-signature-legacy-verification-scope"
+          ]
+        }
+      ],
+      "edition": "December 30, 2026 (catalog 0.1.0)",
+      "current": [
+        "rsa-signature-fips186-nist-rsassa-pkcs1-v1-5-signing-standard",
+        "rsa-signature-fips186-nist-rsassa-pkcs1-v1-5-verifying-standard",
+        "rsa-signature-fips186-nist-rsassa-pkcs1-v1-5-signing-short",
+        "rsa-signature-fips186-nist-rsassa-pkcs1-v1-5-verifying-short",
+        "rsa-signature-fips186-nist-rsassa-pss-signing-standard",
+        "rsa-signature-fips186-nist-rsassa-pss-verifying-standard",
+        "rsa-signature-fips186-nist-rsassa-pss-signing-short",
+        "rsa-signature-fips186-nist-rsassa-pss-verifying-short"
+      ],
+      "stances_sha256": "6f8b7048972c9f2bdf268704b78d42341a8398dfdfddf27bf7d292b6dbc1b0cf",
+      "reason": "Replace historical dates and status with the December 30 operation-specific timetable. Retain the original source facts."
+    }
+  },
   "fact_wording": {
+    "ecc-dh-mqv-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate Elliptic Curve DH and MQV as listed in Table 4 after 2030. Organizations may continue using these algorithms and parameter sets as they migrate to ML-KEM or other approved quantum-resistant techniques.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "ecc-dh-mqv-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow Elliptic Curve DH and MQV as listed in Table 4 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "ecdsa-signature-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate the ECDSA signatures listed in Table 2 after 2030. During the transition, data owners must assess the risks when deciding whether to continue use.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "ecdsa-signature-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow the ECDSA signatures listed in Table 2 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "eddsa-signature-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate the EdDSA signatures listed in Table 2 after 2030. During the transition, data owners must assess the risks when deciding whether to continue use.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "eddsa-signature-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow the EdDSA signatures listed in Table 2 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "ffc-dh-mqv-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate Finite Field DH and MQV as listed in Table 4 after 2030. Organizations may continue using these algorithms and parameter sets as they migrate to ML-KEM or other approved quantum-resistant techniques.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "ffc-dh-mqv-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow Finite Field DH and MQV as listed in Table 4 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "rsa-ke-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate RSA key-establishment schemes as listed in Table 4 after 2030. Organizations may continue using these algorithms and parameter sets as they migrate to ML-KEM or other approved quantum-resistant techniques.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "rsa-ke-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow RSA key-establishment schemes as listed in Table 4 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "rsa-signature-nist-deprecated": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to deprecate the RSA signatures listed in Table 2 after 2030. During the transition, data owners must assess the risks when deciding whether to continue use.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
+    "rsa-signature-nist-disallowed": {
+      "statement": "Historical IR 8547 guidance from October 2026. NIST plans to disallow the RSA signatures listed in Table 2 for the specified uses after 2035.",
+      "reason": "Date the October 2026 statement. The superseding timetable is cited independently."
+    },
     "dsa-fips186-2-parameters": {
       "statement": "FIPS 186-2 §4 specifies L as the bit length of prime modulus p, from 512 through 1024 in multiples of 64, and requires the prime divisor q to have bit length N = 160. Change Notice 1 later recommends L = 1024.",
       "reason": "Cite the parameter definition and subsequent guidance separately.",
@@ -1247,6 +1581,27 @@
     }
   },
   "note_wording": {
+    "ecdsa-signature-fips186": [
+      {
+        "before": "§4.1.1 Table 2 gives no separate authorization for verifying historical ECDSA signatures after 2035. Specific verification cases require additional applicable guidance.",
+        "after": "The older Table 2 addressed signature generation. The December 2026 timetable separately specifies verification and eligibility at the time of signing.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      }
+    ],
+    "eddsa-signature-fips186": [
+      {
+        "before": "§4.1.1 Table 2 gives no separate authorization for verifying historical EdDSA signatures after 2035. Specific verification cases require additional applicable guidance.",
+        "after": "The older Table 2 addressed signature generation. The December 2026 timetable separately specifies verification and eligibility at the time of signing.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      }
+    ],
+    "rsa-signature-fips186": [
+      {
+        "before": "§4.1.1 Table 2 gives no separate authorization for verifying historical RSA signatures after 2035. Specific verification cases require additional applicable guidance.",
+        "after": "The older Table 2 addressed signature generation. The December 2026 timetable separately specifies verification and eligibility at the time of signing.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      }
+    ],
     "tls-aes-128-gcm-sha256": [
       {
         "before": "Separate AES-128-GCM and SHA-256 entities are outside the current coverage. The cipher suite definition claim describes the component roles.",
@@ -1292,12 +1647,22 @@
     ],
     "ecdh-p224": [
       {
+        "before": "Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on ecc-dh-mqv-sp80056a.",
+        "after": "Use the December 2026 NIST timetable for this configuration and operation. The earlier general schedule is historical. Separately applicable federal deadlines remain in force.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      },
+      {
         "before": "NIST SP 800-57 Part 1 Rev. 5 Table 2 assigns f = len(n) in 224-255 bits a classical security strength of 112 bits; exactly 112 bits excludes R16-A, while classical_status remains unknown because the cited strength table does not independently assess absence of known classical attacks.",
         "after": "NIST SP 800-57 Part 1 Rev. 5 Table 2 assigns f = len(n) in 224-255 bits a classical security strength of 112 bits. The cited strength table estimates work factor and does not establish the absence of classical attacks.",
         "reason": "Separate the original source estimate or scope from the project comparison, which is computed against the criterion in the publication."
       }
     ],
     "ecdsa-p224": [
+      {
+        "before": "Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on ecdsa-signature-fips186.",
+        "after": "Use the December 2026 NIST timetable for this configuration and operation. The earlier general schedule is historical. Separately applicable federal deadlines remain in force.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      },
       {
         "before": "NIST SP 800-57 Part 1 Rev. 5 Table 2 assigns f = len(n) in 224-255 bits a classical security strength of 112 bits; exactly 112 bits excludes R16-A, while classical_status remains unknown because the cited strength table does not independently assess absence of known classical attacks.",
         "after": "NIST SP 800-57 Part 1 Rev. 5 Table 2 assigns f = len(n) in 224-255 bits a classical security strength of 112 bits. The cited strength table estimates work factor and does not establish the absence of classical attacks.",
@@ -1306,6 +1671,11 @@
     ],
     "ffc-dh-2048-224": [
       {
+        "before": "Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on ffc-dh-mqv-sp80056a.",
+        "after": "Use the December 2026 NIST timetable for this configuration and operation. The earlier general schedule is historical. Separately applicable federal deadlines remain in force.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      },
+      {
         "before": "NIST SP 800-57 Part 1 Rev. 5 Table 2 estimates 112 bits of classical security strength for FFC (L = 2048, N = 224); exactly 112 bits excludes R16-A, while classical_status remains unknown because the cited strength table does not independently assess absence of known classical attacks.",
         "after": "NIST SP 800-57 Part 1 Rev. 5 Table 2 estimates 112 bits of classical security strength for FFC (L = 2048, N = 224). The cited strength table estimates work factor and does not establish the absence of classical attacks.",
         "reason": "Separate the original source estimate or scope from the project comparison, which is computed against the criterion in the publication."
@@ -1313,12 +1683,22 @@
     ],
     "ffc-dh-modp-2048": [
       {
+        "before": "Post-quantum transition schedules (deprecated after 2030, disallowed after 2035) remain recorded on ffc-dh-mqv-sp80056a.",
+        "after": "Use the December 2026 NIST timetable for this configuration and operation. The earlier general schedule is historical. Separately applicable federal deadlines remain in force.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      },
+      {
         "before": "Fixed 2048-bit MODP Group 14 (RFC 3526 §3) provides approximately 112 bits of classical security strength on its own per RFC 9142 §1.2.2 Table 4 and NIST SP 800-57 Part 1 Rev. 5 Table 2 (L = 2048); exactly 112 bits excludes R16-A for the group itself, while classical_status remains unknown because the cited strength tables do not independently assess absence of known classical attacks.",
         "after": "Fixed 2048-bit MODP Group 14 (RFC 3526 §3) provides approximately 112 bits of classical security strength on its own per RFC 9142 §1.2.2 Table 4 and NIST SP 800-57 Part 1 Rev. 5 Table 2 (L = 2048). The cited strength tables estimate work factor and do not establish the absence of classical attacks.",
         "reason": "Separate the original source estimate or scope from the project comparison, which is computed against the criterion in the publication."
       }
     ],
     "rsa-2048-signature": [
+      {
+        "before": "Post-quantum deprecation (after 2030) and disallowance (after 2035) schedules and federal priority deadlines remain recorded on rsa-signature-fips186.",
+        "after": "Use the December 2026 NIST timetable for this configuration and operation. The earlier general schedule is historical. Separately applicable federal deadlines remain in force.",
+        "reason": "Use the December 30 timetable for current actions. Preserve the earlier limitation as historical context."
+      },
       {
         "before": "NIST SP 800-57 Part 1 Rev. 5 Table 2 estimates 112 bits of classical security strength for RSA with k = 2048 bits; exactly 112 bits excludes R16-A, while classical_status remains unknown because the cited strength table does not independently assess absence of known classical attacks.",
         "after": "NIST SP 800-57 Part 1 Rev. 5 Table 2 estimates 112 bits of classical security strength for RSA with k = 2048 bits. The cited strength table estimates work factor and does not establish the absence of classical attacks.",

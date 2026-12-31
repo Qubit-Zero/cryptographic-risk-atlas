@@ -34,8 +34,9 @@ test('RSA signature policy and risk expose their own source chains', () => {
   assert.deepEqual(risk.entities[0].decisions[0].scope.when.observed_modulus_length, bits('eq', 2048));
   assert.ok(risk.evidence.some((source) => source.id === 'nist-ir8547-signatures'));
   const policy = lookup(release, 'rsa-signature-fips186', undefined, 'policy');
-  assert.ok(policy.entities[0].institutional_stances.some((stance) => /2030/.test(stance.original_status)));
-  assert.ok(policy.entities[0].institutional_stances.some((stance) => /2035/.test(stance.original_status)));
+  assert.ok(policy.entities[0].institutional_stances.every((stance) => !/2030|2035/.test(stance.original_status)));
+  assert.ok(policy.entities[0].institutional_stances.some((stance) => /2029.*2033/.test(stance.original_status)));
+  assert.ok(policy.evidence.some(source => source.id === 'nist-transition-rsassa-pss'));
   assert.ok(policy.entities[0].institutional_stances.some((stance) => /2031/.test(stance.original_status)));
   assert.equal(policy.entities[0].decisions, undefined);
 });

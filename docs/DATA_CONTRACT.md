@@ -101,6 +101,14 @@ The `risk` and `full` views return the following fields for each entity.
 
 The `policy` view returns institutional wording and its supporting facts. The `full` view includes policy and risk data plus operational assumptions. The `risk` and `full` views render the same decision reason and summary. Criterion check explanations use the snapshot's predicate, supporting bound and comparison result.
 
+In `policy` and `full`, `entities[].policy_applicability` parallels `institutional_stances` in order and cites
+the same fact IDs. Contradictory observations exclude a stance. Missing inputs and prose qualifications
+remain conditional. For example, distinguish `--stage applying-protection` from
+`--stage processing-protected-information` and supply the actual `use` and `when` values from the record.
+The NIST transition rows preserve the entire schedule in `original_status`. Apply the period for the
+operation date and check original eligibility for legacy use. Neither a date nor a preferred parameter
+set establishes a risk decision. Historical dates remain in the cited, dated facts.
+
 For ML-KEM members, a supplied `k` must be an exact positive safe integer in `count`. The published specialization to the ML-KEM family determines where this check is required. A comparison needs a unique applicable fact from the queried release with evidence locating FIPS 203 Table 2. It gives the observation, expected value, unit, member, fact and evidence IDs. A `consistent` result covers this one comparison. An absent, incorrect or ambiguous table locator leaves `k` in `unchecked_parameters` and returns an `unverified` specification check. A `conflict`, `invalid` input, or `unverified` specification preserves identity and returns `invalid-parameter` with no decision branches. Omit an unmeasured `k`. It is optional for applicability. The independent reader uses `conflict` as its overall status for a conflict and `invalid-input` for malformed observations. Its comparison for an omitted `k` is `unmeasured`.
 
 In `risk` and `full`, an exact `parameter_set` may select a member of a uniquely identified family. A successful lookup needs an applicable, cited exhaustive domain and a unique, verified one-hop member-to-family specialization. Published examples include ML-KEM, ML-DSA and SLH-DSA. `query` keeps the original request and `entities[].identification` keeps both the family match in `requested` and the member route in `selection`, including the domain, path, specialization and owning fact IDs. The decisions and applicability come from querying the selected member with the same observations. `reuse:false` is navigation only. An illegal value returns `invalid-parameter`. When the selection domain, path or member identity cannot be verified, `selection_failure` gives `domain`, `path` or `identity` and risk coverage is `unresolved-identity`. A bare family query keeps the family. `policy` queries stay on the identified entity.

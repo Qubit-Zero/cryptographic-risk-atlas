@@ -1,13 +1,16 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { officialUrl } from './inventory.mjs';
+import { project, news, timetable, transitions } from './transitions.mjs';
 
 const helper = fileURLToPath(new URL('./nist.py', import.meta.url));
+const tableHelper = fileURLToPath(new URL('./transitions.py', import.meta.url));
 const fileType = url => new URL(url).pathname.match(/\.(pdf|xlsx)$/i)?.[1].toLowerCase() ?? 'html';
 
 export function extractNist(bytes, type, python = process.env.ATLAS_PYTHON || 'python3') {
   return new Promise((resolve, reject) => {
-    const proc = spawn(python, ['-I', '-B', helper, type], { timeout: 120_000, killSignal: 'SIGKILL' });
+    const script = type === 'transitions' ? tableHelper : helper;
+    const proc = spawn(python, ['-I', '-B', script, type], { timeout: 120_000, killSignal: 'SIGKILL' });
     const chunks = [];
     let size = 0, message = '';
     proc.on('error', reject);
@@ -30,25 +33,31 @@ export function extractNist(bytes, type, python = process.env.ATLAS_PYTHON || 'p
   });
 }
 
-export async function publication(job, get, previous, extract = extractNist) {
+export async function publication(job, get, previous, extract = extractNist, date) {
+  if (job.url === timetable) return transitions(get, date, extract);
   const files = {};
-  const targets = new Set([job.url, ...job.assets]);
+  const targets = new Set([job.url, ...job.assets ?? []]);
   for (const url of targets) {
     if (targets.size > 20) throw Error('Too many publication attachments');
     const { bytes, sha256, url: finalUrl } = await get(url);
     const type = fileType(url);
     const prior = previous?.files[url];
     const reusable = prior?.sha256 === sha256 && prior.url === finalUrl &&
-      (type !== 'html' || Array.isArray(prior.publications));
+      (type !== 'html' || (Array.isArray(prior.publications) && Array.isArray(prior.projectLinks)));
     const parsed = reusable ? prior : await extract(bytes, type);
     if (type === 'html') {
+      if ((url === project || url === news) && (finalUrl !== url || parsed.identity !== url)) {
+        throw Error('Missing NIST transition project identity: ' + url);
+      }
       if (url.includes('/pubs/') && (parsed.identity !== url || !parsed.units['pub-title'] || !parsed.units['pub-release-date'] ||
           !parsed.links.some(t => /\.pdf(?:$|[?#])/i.test(t)))) {
         throw Error('Missing NIST identity, title, date or publication attachment: ' + url);
       }
       for (const href of parsed.links) targets.add(officialUrl(href, finalUrl));
     }
-    files[url] = { ...parsed, type, url: finalUrl, sha256 };
+    const record = { ...parsed, type, url: finalUrl, sha256 };
+    if (type === 'html' && new URL(finalUrl).origin !== 'https://csrc.nist.gov') record.projectLinks = [];
+    files[url] = record;
   }
   return { files };
 }

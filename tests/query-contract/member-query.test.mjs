@@ -126,7 +126,7 @@ test('selection requires an applicable closed domain, one direction and path, an
   }), 'identity');
 });
 
-test('the 77 frozen reader scenarios preserve manual and independent outcomes with exactly 27 reference changes', () => {
+test('the frozen reader scenarios retain their inputs and isolate the revised RSA policy and parameter behavior', () => {
   const inputSha256 = createHash('sha256').update(JSON.stringify(cases.map(({ id, input }) => [id, input]))).digest('hex');
   assert.equal(inputSha256, frozenComparison.inputSha256);
   assertPublicSnapshot(snapshot);
@@ -134,18 +134,21 @@ test('the 77 frozen reader scenarios preserve manual and independent outcomes wi
   const current = compareReader(snapshot);
   assert.equal(historic.length, 77);
   assert.equal(current.length, historic.length);
-  assert.deepEqual(current.map((row) => row.slice(0, 3)), historic.map((row) => row.slice(0, 3)));
+  const policy = 'rsa-signature-fips186 · policy · 12 policy statements';
+  assert.deepEqual(current.map((row) => row.slice(0, 3)),
+    historic.map(row => row[0] === 'RSA-09' ? [...row.slice(0, 2), policy] : row.slice(0, 3)));
   const blocked = 'ml-kem-768 · invalid-parameter';
   const matched = 'ml-kem-768 · matched · [quantum-safe]';
   const conditional = 'ml-kem-768 · conditional · [quantum-safe]';
   const changed = [
+    ['RSA-09', policy],
     ['PQC-02', matched], ['COND-04', blocked], ['K-direct-unit', blocked], ['K-direct-format', blocked],
     ['K-family-conflict', blocked], ['K-family-omitted', matched], ['K-family-unit', blocked],
     ['K-family-format', blocked], ['K-family-obs-only', conditional],
     ...families.flatMap(({ variants }) => variants.map(([, id]) =>
       ['VAR-' + id + '/family', id + ' · conditional · [quantum-safe]'])),
   ];
-  assert.equal(changed.length, 27);
+  assert.equal(changed.length, 28);
   assert.deepEqual(current.flatMap(([id, , , result], index) => result === historic[index][3] ? [] : [[id, result]]), changed);
 });
 
