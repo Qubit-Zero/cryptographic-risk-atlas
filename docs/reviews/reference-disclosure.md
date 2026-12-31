@@ -2,9 +2,22 @@
 
 These dated comparisons document the [publication policy](../BANKING-CATALOG.md#automatic-website-disclosure). The policy derives eligibility from verified records. These comparisons supply no exceptions.
 
+## NSA policy wording on 2026-12-31
+
+The [source review](authority-2026-12-31.md#follow-up-on-nsa-migration-guidance) covers six policy statements on NSS migration. Codex rebuilt the public export from the source commit and verified the [release receipt](../../releases/nsa-nss-policy.review.json) against the preceding edition. The [edition pin](../../scripts/banking/reference-edition.mjs) identifies these files.
+
+| Input | Identifier |
+|---|---|
+| Atlas | `f0a2d33dcf6a5b4fe83e86ad2ea575f0cf15f9c142838ee7f477bbcae1c9364c` |
+| Banking catalogue | `a9a7721b7db07dcb1f330e15feee48cf65f718d37f6bdd62e8881a1e57b2469d` |
+| Source commit | `3c35db62ac84bed5475f01c0689ce39e4b3fdfbb3babf493e6d52a17b10262fc` |
+| Methodology | 0.3.2 |
+
+Only the snapshot digest and data revision changed in the catalogue. All 333 entries, 384 assessment rows and their disclosure rules match the preceding edition. None of the six policy statements supplies a rating.
+
 ## SSH profiles and catalogue citations on 2026-12-31
 
-The [edition pin](../../scripts/banking/reference-edition.mjs) links the source commit to the following pair. The public snapshot was rebuilt from its committed records and checked against the [review receipt](../../releases/ssh-draft-profile.review.json).
+This earlier snapshot was rebuilt from its committed records and checked against the [review receipt](../../releases/ssh-draft-profile.review.json).
 
 | Input | Identifier |
 |---|---|
