@@ -11,6 +11,10 @@ on:
         description: 'Start the first baseline or a reviewed new edition when no matching state exists'
         type: boolean
         default: false
+      extend_coverage:
+        description: 'Run the expanded inventory once against today’s complete primary-only observation'
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -39,6 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INITIALIZE: ${{ inputs.initialize }}
+          EXTEND_COVERAGE: ${{ inputs.extend_coverage }}
         run: node scripts/authority-daily.mjs restore
       - name: Prepare the document parser
         if: steps.restore.outputs.reuse != 'true'
@@ -50,6 +55,8 @@ jobs:
           echo "ATLAS_PYTHON=$python" >> "$GITHUB_ENV"
       - name: Observe publisher records
         id: observation
+        env:
+          EXTEND_FROM: ${{ steps.restore.outputs.extend_from }}
         run: node scripts/authority-daily.mjs collect
       - name: Preserve public fingerprints and affected references
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

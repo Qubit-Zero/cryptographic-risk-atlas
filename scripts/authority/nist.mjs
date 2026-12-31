@@ -38,7 +38,9 @@ export async function publication(job, get, previous, extract = extractNist) {
     const { bytes, sha256, url: finalUrl } = await get(url);
     const type = fileType(url);
     const prior = previous?.files[url];
-    const parsed = prior?.sha256 === sha256 && prior.url === finalUrl ? prior : await extract(bytes, type);
+    const reusable = prior?.sha256 === sha256 && prior.url === finalUrl &&
+      (type !== 'html' || Array.isArray(prior.publications));
+    const parsed = reusable ? prior : await extract(bytes, type);
     if (type === 'html') {
       if (url.includes('/pubs/') && (parsed.identity !== url || !parsed.units['pub-title'] || !parsed.units['pub-release-date'] ||
           !parsed.links.some(t => /\.pdf(?:$|[?#])/i.test(t)))) {

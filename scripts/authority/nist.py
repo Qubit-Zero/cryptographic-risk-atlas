@@ -31,6 +31,7 @@ class Landing(HTMLParser):
         self.parts = []
         self.units = {}
         self.links = set()
+        self.publications = set()
         self.headings = 0
         self.identity = None
 
@@ -71,6 +72,12 @@ class Landing(HTMLParser):
             return
         if tag == "a" and values.get("href"):
             href = values["href"].strip()
+            # Record publication identifiers for review without following links.
+            publication = re.fullmatch(
+                r"(?:https://csrc\.nist\.gov)?(/pubs/(?:sp|fips|ir|cswp)/[a-z0-9/-]{1,130}/"
+                r"(?:final|ipd|[a-z0-9]{1,6}pd))/?(?:[?#].*)?", href, re.I)
+            if publication:
+                self.publications.add(publication.group(1).lower())
             # Per-request email obfuscation fragments vary even within a single
             # day. Keep the endpoint and surrounding text, including notices.
             if re.fullmatch(r"/cdn-cgi/l/email-protection#[0-9a-fA-F]+", href):
@@ -113,7 +120,8 @@ def landing(data):
     page.flush()
     if not page.headings or len(page.units) < 3:
         raise ValueError("Missing NIST page content")
-    return {"units": page.units, "links": sorted(page.links), "identity": page.identity}
+    return {"units": page.units, "links": sorted(page.links), "identity": page.identity,
+            "publications": sorted(page.publications)}
 
 
 def sheet(data):

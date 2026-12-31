@@ -58,7 +58,7 @@ function target(source) {
   throw Error('Unresolved source locator: ' + source.id);
 }
 
-export function inventory(atlas, catalog) {
+export function sourceRecords(atlas, catalog) {
   const records = new Map(atlas.evidence.map(s => [s.id, s]));
   for (const [id, row] of Object.entries(catalog.sources)) {
     const existing = records.get(id);
@@ -67,8 +67,12 @@ export function inventory(atlas, catalog) {
     }
     if (!existing) records.set(id, { ...row, id, catalogOnly: true });
   }
+  return records;
+}
+
+export function inventory(atlas, catalog) {
   const groups = new Map();
-  for (const ref of records.values()) {
+  for (const ref of sourceRecords(atlas, catalog).values()) {
     const found = target(ref);
     if (!found) continue;
     const { type, id, url, revision, asset } = found;

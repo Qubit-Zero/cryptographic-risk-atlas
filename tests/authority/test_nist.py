@@ -25,6 +25,16 @@ def workbook(value, formula="A1", address="B27"):
 
 
 class TestNist(unittest.TestCase):
+    def test_publication_links_are_candidates_only(self):
+        page = b"""<h1>Current page</h1><p>Notice</p>
+        <p><a href="/pubs/sp/800/123/r1/final#note">Final</a></p>
+        <p><a href="https://csrc.nist.gov/pubs/ir/9001/ipd">Public draft</a></p>
+        <p><a href="https://example.test/pubs/ir/9002/ipd">Outside</a></p>
+        <p><a href="/pubs/ir/../final">Invalid</a></p>"""
+        result = nist.landing(page)
+        self.assertEqual(result["links"], [])
+        self.assertEqual(result["publications"], ["/pubs/ir/9001/ipd", "/pubs/sp/800/123/r1/final"])
+
     def test_cell_changes_and_formula_changes_have_the_same_address(self):
         units = nist.sheet(workbook("12"))["units"]
         self.assertEqual(len(units), 3)

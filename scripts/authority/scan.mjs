@@ -4,6 +4,8 @@ import { impacts } from './inventory.mjs';
 import { loadIndexes } from './ietf.mjs';
 import { observeDocument } from './documents.mjs';
 import { digest } from './fetch.mjs';
+import { discover, discoveryJobs } from './discovery.mjs';
+import { nextReview, observePeriodic } from './periodic.mjs';
 
 export const fingerprint = value => digest(JSON.stringify(value));
 
@@ -63,14 +65,29 @@ function describe(observation) {
   };
 }
 
-function event(job, result, affected, date) {
+export function documentReceipt(observation) {
+  if (!observation?.files) return null;
+  return {
+    ...(observation.metadata !== undefined && { metadata: observation.metadata }),
+    ...(observation.errata !== undefined && { errata: observation.errata }),
+    files: Object.entries(observation.files).map(([url, file]) =>
+      ({ url, resolved: file.url, sha256: file.sha256, type: file.type })),
+  };
+}
+
+function event(job, result, affected, date, prior) {
   const changes = result.changes.map(({ review, ...change }) => change);
   const key = fingerprint([job.key, changes]);
   return {
     id: fingerprint([key, date]).slice(0, 20), key, date, source: job.key,
     url: job.type === 'draft' ? 'https://datatracker.ietf.org/doc/' + job.id + '/' : job.url,
     changes, affected,
+    ...(result.observation?.files && { documents: {
+      before: documentReceipt(prior?.partial ?? prior?.observed), after: documentReceipt(result.observation),
+      previousComplete: prior?.checked ?? null, partialBefore: !!prior?.partial, partialAfter: !!result.warnings?.length,
+    } }),
     ...(result.receipt && { registry: result.receipt }),
+    ...(job.type === 'periodic' && { category: job.category, method: job.method }),
   };
 }
 
@@ -80,7 +97,7 @@ function record(state, job, result, atlas, catalog) {
   const current = state.records[key];
   if (result.changes.length) {
     const affected = trace(job, result.changes, atlas, catalog);
-    const notice = event(job, result, affected, state.date);
+    const notice = event(job, result, affected, state.date, current);
     if (current?.lastEvent !== notice.key) state.pending.push(notice);
     state.records[key] = { ...current, lastEvent: notice.key };
   }
@@ -104,8 +121,48 @@ function record(state, job, result, atlas, catalog) {
   };
 }
 
-export async function scan({ atlas, catalog, jobs, edition, get, now, previous, seeds = {} }) {
+export function watchPlan(jobs, periodic) {
+  const groups = [...jobs, ...periodic, ...discoveryJobs(jobs)];
+  return { version: 1, sha256: fingerprint(groups.map(job =>
+    [job.key, job.refs.map(t => t.id).sort(), job.method, job.interval, job.category, job.priority])) };
+}
+
+async function inBatches(jobs, concurrency, visit) {
+  let next = 0;
+  async function worker() {
+    while (next < jobs.length) await visit(jobs[next++]);
+  }
+  await Promise.all(Array.from({ length: concurrency }, worker));
+}
+
+// Never count carried fingerprints as observations made today. Failures stay
+// due and retry in the next slot. Keep a separate time budget for this tier.
+async function periodicPass(jobs, state, get, inspect, results) {
+  const deadline = Date.now() + 4 * 60_000;
+  await inBatches(jobs, 4, async job => {
+    const previous = state.records[job.key];
+    const last = previous?.checked;
+    const schedule = { category: job.category, method: job.method, priority: job.priority, interval: job.interval };
+    if (last && nextReview(last, job.interval) > state.date) {
+      results.push({ key: job.key, references: job.refs.length, ...describe(), rows: 0, changes: 0,
+        ...schedule, status: 'not due', last, next: nextReview(last, job.interval) });
+      return;
+    }
+    const outcome = await inspect(job, () => {
+      if (Date.now() >= deadline) throw Error('Periodic observation budget exhausted');
+      return observePeriodic(job, get, previous?.observed);
+    });
+    const checked = state.records[job.key]?.checked;
+    results.push({ ...outcome, ...schedule, last: checked ?? null,
+      next: nextReview(state.date, checked === state.date ? job.interval : 1) });
+  });
+}
+
+export async function scan({ atlas, catalog, jobs, edition, get, now, previous, seeds = {}, periodic, getPeriodic = get }) {
   const date = localDate(now).date;
+  if (previous?.plan && (!periodic || fingerprint(previous.plan) !== fingerprint(watchPlan(jobs, periodic)))) {
+    throw Error('Monitoring policy differs from the saved plan. Review the transition first.');
+  }
   const state = {
     edition, date, started: new Date(now).toISOString(), records: { ...previous?.records },
     pending: [...previous?.pending ?? []], reviews: [...previous?.reviews ?? []], errors: [],
@@ -114,24 +171,35 @@ export async function scan({ atlas, catalog, jobs, edition, get, now, previous, 
   state.feeds = indexes.feeds;
   state.feedErrors = indexes.errors;
   const results = [];
-  let next = 0;
-  async function worker() {
-    while (next < jobs.length) {
-      const job = jobs[next++];
-      const prior = state.records[job.key];
-      const existing = prior?.partial ?? prior?.observed ?? seeds[job.id];
-      let result;
-      try {
-        result = job.type === 'iana'
-          ? await registry(job, atlas, catalog, get, existing, prior?.checked, date)
-          : await observeDocument(job, indexes, get, existing);
-      } catch (error) {
-        result = { changes: [], warnings: [{ url: job.url, message: error.message }] };
-      }
-      results.push(record(state, job, result, atlas, catalog));
+  async function inspect(job, read) {
+    let result;
+    try {
+      result = await read();
+    } catch (error) {
+      result = { changes: [], warnings: [{ url: job.url, message: error.message }] };
     }
+    return record(state, job, result, atlas, catalog);
   }
-  await Promise.all([worker(), worker()]);
+  await inBatches(jobs, 2, async job => {
+    const prior = state.records[job.key];
+    const existing = prior?.partial ?? prior?.observed ?? seeds[job.id];
+    results.push(await inspect(job, () => job.type === 'iana'
+      ? registry(job, atlas, catalog, get, existing, prior?.checked, date)
+      : observeDocument(job, indexes, get, existing)));
+  });
+  if (periodic) {
+    state.plan = watchPlan(jobs, periodic);
+    state.discovery = {};
+    for (const job of discoveryJobs(jobs)) {
+      const prior = state.records[job.key]?.observed;
+      const result = await inspect(job, () => discover(job, indexes, jobs, state.records, date, prior));
+      const current = state.records[job.key];
+      const candidates = current?.checked === date ? current.observed.candidates : null;
+      state.discovery[job.id] = candidates;
+      results.push({ ...result, candidates: candidates && Object.keys(candidates).length });
+    }
+    await periodicPass(periodic, state, getPeriodic, inspect, results);
+  }
   state.coverage = results.sort((a, b) => a.key.localeCompare(b.key));
   state.pending.sort((a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source));
   state.errors.sort((a, b) => a.source.localeCompare(b.source));

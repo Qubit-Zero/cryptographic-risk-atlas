@@ -5,6 +5,7 @@ import { attachCatalog } from './authority-diff.mjs';
 import { readBaseline } from './authority/baseline.mjs';
 import { collector, digest } from './authority/fetch.mjs';
 import { inventory } from './authority/inventory.mjs';
+import { periodicJobs, periodicUrl } from './authority/periodic.mjs';
 import { runOnce } from './authority/store.mjs';
 import { isMain, jsonBytes } from './cli-files.mjs';
 import { buildDataset } from './export-data.mjs';
@@ -30,10 +31,15 @@ export function prepare({ snapshot, catalogPath, seedPath } = {}) {
       seeds[job.id] = JSON.parse(file);
     }
   }
-  return { atlas, catalog, edition, jobs, seeds };
+  return { atlas, catalog, edition, jobs, seeds, periodic: periodicJobs(atlas, catalog, jobs) };
 }
 
-export async function check(args, get = collector()) {
+export function collectors() {
+  return { get: collector(), getPeriodic: collector({ resolveUrl: periodicUrl, interval: 750,
+    retries: 0, timeoutMs: 15_000, maxBytes: 16 * 1024 * 1024 }) };
+}
+
+export async function check(args, get) {
   const strings = ['state', 'snapshot', 'catalog', 'iana-baselines', 'ack', 'reviewer', 'note'];
   const options = Object.fromEntries(strings.map(name => [name, { type: 'string' }]));
   const { values } = parseArgs({ args, options });
@@ -43,7 +49,7 @@ export async function check(args, get = collector()) {
   }
   const sources = prepare({ snapshot: values.snapshot, catalogPath: values.catalog, seedPath: values['iana-baselines'] });
   return runOnce({
-    ...sources, get, directory: resolve(values.state || 'dist/authority-monitor'),
+    ...sources, ...(get ? { get } : collectors()), directory: resolve(values.state || 'dist/authority-monitor'),
     review: review ? { id: values.ack, reviewer: values.reviewer, note: values.note } : undefined,
   });
 }

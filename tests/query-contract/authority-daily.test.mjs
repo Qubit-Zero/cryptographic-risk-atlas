@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { parse } from 'yaml';
-import { initializeWorkspace, reviewPacket, restore } from '../../scripts/authority-daily.mjs';
+import { expansionOrigin, initializeWorkspace, reviewPacket, restore } from '../../scripts/authority-daily.mjs';
 import { readStore } from '../../scripts/authority/store.mjs';
 import { selectArtifact } from '../../scripts/authority/actions.mjs';
 import { fingerprint } from '../../scripts/authority/scan.mjs';
+import { buildLedger, ledgerId } from '../../scripts/authority/ledger.mjs';
 
 const now = Date.parse('2026-01-01T22:00:00Z');
 const edition = { snapshot: 'sample', catalog: 'paired', adapter: 2 };
@@ -80,6 +81,25 @@ test('initialization cannot overwrite a matching baseline or skip the Shanghai t
   assert.throws(() => restore(inputs, { ...state, date: '2026-01-03' }, true, now), /Future/);
 });
 
+test('only an explicit dispatch can extend a complete primary observation on the same date and edition', () => {
+  const plan = { ...inputs, periodic: [{ key: 'periodic:one' }] };
+  const prior = { state, origin: { run: 10, name: artifact.name, conclusion: 'success' } };
+  const env = { GITHUB_EVENT_NAME: 'workflow_dispatch', EXTEND_COVERAGE: 'true' };
+  assert.equal(expansionOrigin(plan, prior, now, {}), undefined);
+  assert.deepEqual(expansionOrigin(plan, prior, now, env), { run: 10, name: artifact.name });
+  const expand = (saved, time = now, overrides = {}) =>
+    expansionOrigin(plan, saved, time, { ...env, ...overrides });
+  for (const override of [{ GITHUB_EVENT_NAME: 'schedule' }, { INITIALIZE: 'true' }]) {
+    assert.throws(() => expand(prior, now, override), /Expansion/);
+  }
+  assert.throws(() => expand(null), /Expansion/);
+  assert.throws(() => expand(prior, now + 86_400_000), /Expansion/);
+  assert.throws(() => expand({ ...prior, origin: { ...prior.origin, conclusion: 'failure' } }), /Expansion/);
+  for (const fields of [{ plan: { version: 1 } }, { feedErrors: { index: 'failed' } }, { edition: {} }, { coverage: [] }]) {
+    assert.throws(() => expand({ ...prior, state: { ...state, ...fields } }), /Expansion|inventory/);
+  }
+});
+
 test('a clean runner can start and restore, and a pre-existing cloud directory is rejected', t => {
   const root = mkdtempSync(join(tmpdir(), 'authority-workspace-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -120,6 +140,9 @@ test('daily workflow is read-only and only uploads the fresh public observation 
   assert.deepEqual(flow.concurrency, { group: 'authority-observations-master', 'cancel-in-progress': false });
   assert.deepEqual(flow.permissions, { actions: 'read', contents: 'read' });
   const steps = flow.jobs.collect.steps;
+  assert.equal(flow.on.workflow_dispatch.inputs.extend_coverage.default, false);
+  assert.equal(steps.find(x => x.id === 'restore').env.EXTEND_COVERAGE, '${{ inputs.extend_coverage }}');
+  assert.equal(steps.find(x => x.id === 'observation').env.EXTEND_FROM, '${{ steps.restore.outputs.extend_from }}');
   assert.equal(steps.filter(x => x.env?.GH_TOKEN).length, 1);
   assert.equal(steps.find(x => x.env?.GH_TOKEN).run, 'node scripts/authority-daily.mjs restore');
   assert.equal(steps.find(x => x.env?.GH_TOKEN).id, 'restore');
@@ -128,4 +151,16 @@ test('daily workflow is read-only and only uploads the fresh public observation 
   for (const step of steps.filter(x => x.uses)) assert.match(step.uses, /@[a-f0-9]{40}$/);
   assert.deepEqual(steps.filter(x => x.uses?.includes('upload-artifact')).map(x => x.with.path),
     ['dist/authority-cloud/observations.json.gz']);
+});
+
+test('an offline packet and a fresh download hash identical materials in the same order', () => {
+  const empty = { jobs: [], periodic: [], atlas: { entities: [], decisions: [], projections: [],
+    evidence_usage: {}, evidence: [] }, catalog: { sources: {} } };
+  const packet = { report: { date: state.date, edition, coverage: [], errors: [], pending: [] },
+    origin: { replay: true }, first: 0, exitCode: 0 };
+  const online = { 'alerts.json': 'a', 'report.md': 'b', 'context.json': 'c' };
+  const offline = { 'alerts.json': 'a', 'context.json': 'c', 'report.md': 'b' };
+  const id = materials => ledgerId(buildLedger(empty, packet, materials).ledger);
+  assert.equal(id(online), id(offline));
+  assert.notEqual(id(online), id({ ...online, 'context.json': 'other' }));
 });

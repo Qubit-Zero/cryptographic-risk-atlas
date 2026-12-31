@@ -82,6 +82,38 @@ test('06:37 collects after a missed primary and reuses a completed 06:07 slot', 
   assert.equal(state().coverage[0].status, 'compared');
 });
 
+test('the first manual expansion keeps gaps, notices and prior observations and cannot repeat', async t => {
+  const { run, state } = setup(t);
+  await run('2026-12-01');
+  await run('2026-12-03', altered);
+  const prior = state();
+  assert.equal(prior.pending.length, 1);
+  assert.equal(prior.missedDays, 1);
+  const extendFrom = { run: 10, name: 'authority-observation-1' };
+  const periodic = [prepared.periodic.find(row => !row.url.endsWith('.pdf'))];
+  let calls = 0;
+  const options = { periodic, getPeriodic: async url => {
+    calls++;
+    return { url, bytes: fixture, sha256: digest(fixture) };
+  } };
+  assert.equal((await run('2026-12-03', altered, options)).action, 'already checked');
+  assert.equal(calls, 0);
+  const expand = day => run(day, altered, { ...options, extendFrom });
+  await assert.rejects(expand('2026-12-04'), /same-day/);
+  assert.equal((await expand('2026-12-03')).action, 'expanded');
+  const expanded = state();
+  assert.deepEqual(expanded.pending, prior.pending);
+  assert.deepEqual(expanded.expandedFrom, { ...extendFrom, started: prior.started, pending: [prior.pending[0].id] });
+  assert.equal(expanded.missedDays, 1);
+  assert.equal(expanded.coverage.length, 2);
+  assert.equal(expanded.records[periodic[0].key].checked, '2026-12-03');
+  assert.equal(reviewPacket({ edition, jobs: [registry], periodic }, expanded, null).first, 1);
+  await assert.rejects(expand('2026-12-03'), /same-day/);
+  assert.equal((await run('2026-12-03', altered, options)).action, 'already checked');
+  assert.deepEqual(state(), expanded);
+  assert.equal(calls, 1);
+});
+
 test('registry XML receipts follow each change and reversal separately from current coverage', async t => {
   const { run, state } = setup(t);
   const packet = () => reviewPacket({ edition, jobs: [registry] }, state(), null);

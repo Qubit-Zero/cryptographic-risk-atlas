@@ -10,10 +10,13 @@ const sample = value => {
 export function summarize(state) {
   const { records, ...report } = state;
   const { coverage, errors, pending, missedDays } = report;
-  const incomplete = errors.length > 0 || missedDays >= 2;
+  const incomplete = errors.length > 0 || Object.keys(report.feedErrors ?? {}).length > 0 ||
+    coverage.some(t => t.status === 'incomplete') || missedDays >= 2;
   const groups = Object.groupBy(coverage, r => r.key.split(':')[0]);
   const sources = Object.fromEntries(Object.entries(groups).map(([key, rows]) => [key, {
-    groups: rows.length, evidence: total(rows, 'references'), complete: rows.filter(t => t.status !== 'incomplete').length,
+    groups: rows.length, evidence: total(rows, 'references'),
+    complete: rows.filter(t => !['incomplete', 'not due'].includes(t.status)).length,
+    ...(key === 'periodic' && { notDue: rows.filter(t => t.status === 'not due').length }),
     files: total(rows, 'files'), units: total(rows, 'units'), registryRows: total(rows, 'rows'),
     errata: total(rows, 'errata'), scannedPages: rows.flatMap(t => t.scanned.flatMap(s => s.pages)).length,
   }]));
@@ -80,6 +83,21 @@ export function markdown(report) {
   for (const [type, row] of Object.entries(report.sources)) {
     lines.push('| ' + [type.toUpperCase(), row.complete + '/' + row.groups, row.evidence, row.registryRows,
       row.files, row.errata, row.scannedPages].join(' | ') + ' |');
+  }
+  if (report.plan) {
+    if (report.expandedFrom) {
+      lines.push('', 'Manual coverage expansion from run ' + report.expandedFrom.run +
+        '. Prior notices and the original missed-day count are retained.');
+    }
+    lines.push('', '## Additional coverage', '',
+      'Periodic groups not due today: ' + (report.sources.periodic?.notDue ?? 0) +
+      '. A carried fingerprint is not a fresh check. See alerts.json for last and next dates.',
+      'Byte differences and metadata validators are review signals. Neither verifies a cited passage.', '',
+      'Discovery covers selected RFC and active draft index records and links on watched NIST pages. ' +
+      'Initial candidates establish a baseline. Disappearance from an index does not establish withdrawal.', '');
+    for (const [id, candidates] of Object.entries(report.discovery)) {
+      lines.push('- ' + safe(id) + ': ' + (candidates ? Object.keys(candidates).length : 'incomplete'));
+    }
   }
   if (report.pending.length) {
     lines.push('', '## Review queue', '', '| Source | Change | Evidence records |', '| --- | --- | ---: |');

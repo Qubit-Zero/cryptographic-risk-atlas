@@ -1,6 +1,6 @@
 # Tracking changes to primary sources
 
-Run one local check for IANA, the IETF, the RFC Editor and NIST. Derive the watch list from the validated Atlas and matching catalogue each time. A change creates a review entry. Only a human review through the usual database process can change a rating.
+Derive the watch list from the validated Atlas and matching catalogue each time. The daily pass checks IANA, the IETF, the RFC Editor and NIST. A second tier checks other cited publishers at longer intervals. Discovery identifies uncited candidates. Only a human review through the usual database process can change a rating.
 
 ## Scheduled collection and private review
 
@@ -9,6 +9,10 @@ The [collection workflow](../.github/workflows/authority.yml) schedules two star
 The job has read-only repository and Actions permissions. It uses the existing catalogue, GitHub CLI, Node 24 and [pinned Linux wheels](../.github/authority-requirements.txt). It uploads only a public observation file for 30 days. Treat all publisher strings as untrusted data. Keep local reviews, receipts, raw documents and notifications outside Actions.
 
 For first use, dispatch **Daily authority observations** on master after 06:00 with **initialize** selected. Normal runs restore the most recent matching workflow observation, including incomplete groups, and reuse the existing daily slot on retries. A matching state cannot be reset by this flag. A missing, expired or inconsistent artifact must be investigated. When changing the catalogue edition or parser, archive the previous queue, review the transition and explicitly initialize the new baseline. Compare changed dependencies manually across editions. After artifact loss, record the gap and recover the previous state separately before starting another series.
+
+**Manual recovery.** On a missed or failed start, check the Shanghai date, master run list, queue and artifacts first. When no job is active and there is no saved observation for the slot, an authorized operator can run `gh workflow run authority.yml --repo Qubit-Zero/cryptographic-risk-atlas --ref master -f initialize=false` once. Wait for completion, check the observation date and rerun the private review. If the failed run saved a partial observation, a same-day retry will reuse it. Preserve the gap and handle the incomplete groups separately. There is no automatic dispatch from the local reviewer.
+
+**First expansion on the same date.** If a successful run today predates periodic coverage, a maintainer can explicitly select `extend_coverage` on a manual dispatch with `initialize` off. This performs one fresh pass over the expanded inventory, including the primary groups and discovery indexes. The comparison starts from the existing observation, retains earlier alerts and missed days, and records the source run in `expandedFrom`. This option rejects a different edition, a partial observation, a different date or an already expanded plan. Ordinary retries still reuse the saved slot.
 
 The private reviewer runs separately at 07:00 Asia/Shanghai in the local project. It needs a running Codex app, Node project dependencies and an authenticated GitHub CLI with read access to Actions. Use the matching checkout. The command reads the latest master collection only and checks the date, archive integrity, edition, source inventory and alert identities.
 
@@ -19,6 +23,8 @@ npm run review:authorities -- --replay dist/authority-monitor/observations.json.
 ```
 
 Find the returned inbox under `dist/authority-inbox/<date>/`. Keep a private backup outside disposable build outputs. Live runs and historical replays use different directories. The generated files are immutable for a given run and attempt. See `context.json` for provenance, observed versions, document digests and errata fields. Use `alerts.json` for all differences and dependencies. The human summary in `report.md` only samples long differences.
+
+The returned `impact.path` points to a separate [private change review](AUTHORITY-REVIEW.md). It contains a source inventory, per-alert dependencies, text matches and an unsigned disposition form. Use `npm run impact:authorities -- --inbox PATH` to repeat this step offline. No new publisher request or workflow run is needed.
 
 For IANA, `context.json` includes each compared XML file under `documents`, with the requested and resolved URLs, whole-file SHA-256, Shanghai observation date, publisher update date and coverage status. A missing cited row can leave a fingerprint marked `incomplete` without advancing the baseline. Each new registry alert retains its own `registry.before` and `registry.after` in `alerts.json`, including reversals. A seed can lack an observation date. Older alerts without these receipts remain unchanged. Never assign a later digest to an earlier alert.
 
@@ -81,7 +87,24 @@ An acknowledgement archives the alert and note in local state. The collector nev
 | [RFC Editor](https://www.rfc-editor.org/rfc-index.xml) | Indexed publication status, replacement and update relations, published text, and [errata](https://www.rfc-editor.org/series/rfc-errata/) by ID, section, status, type, dates and corrected fields. A date alone is not proof that an edit changes an assessment. |
 | [NIST](https://csrc.nist.gov/publications) | Publication identity, planning notes, dates, links, cited files, primary PDFs and linked correction files. Compare page lines, detected ruled-table cells and workbook addresses, including formulas and cached values. Scanned pages have separate visual fingerprints. |
 
-The HTML comparison excludes the publisher's social sharing controls and the random fragment on email-protection links. It retains the endpoint, its text, other link fragments and the surrounding notice. A stable landing page cannot suppress an attachment fetch. Each daily pass retrieves all targeted files. Unchanged binary inputs can reuse parsed fields from the same adapter version. A revised PDF may move a passage or change a graphic. Review scan-only pages, table alignment and footnotes visually before relying on a detected change. No OCR, automatic interpretation of standards or classification of mathematical results is performed. A landing page can reference multiple editions. The per-document receipt preserves the exact URLs. Vendor and research feeds are outside this check.
+The NIST HTML comparison excludes the publisher's social sharing controls and the random fragment on email-protection links. It retains the endpoint, its text, other link fragments and the surrounding notice. A stable landing page cannot suppress an attachment fetch. Each daily pass retrieves all targeted files. Unchanged binary inputs can reuse parsed fields from the same adapter version. A revised PDF may move a passage or change a graphic. Review scan-only pages, table alignment and footnotes visually before relying on a detected change. No OCR, automatic interpretation of standards or classification of mathematical results is performed. A landing page can reference multiple editions. The per-document receipt preserves the exact URLs.
+
+### Periodic checks and discovery
+
+The [publisher policy](../scripts/authority/periodic.mjs) assigns every remaining citation to a URL without its fragment. Each citation keeps its own locator. Shared URLs use the shortest applicable interval, starting with direct decisions, then projections and other references.
+
+| Publisher category | Decision or projection | Other citations | Signal |
+| --- | ---: | ---: | --- |
+| Software and network projects | 7 days | 30 days | Response bytes |
+| Standards | 14 days | 30 days | Response bytes |
+| Institutional policy | 7 days | 14 days | Response bytes |
+| Bibliography | 30 days | 90 days | HEAD validators only |
+
+First observations establish separate baselines. The next date uses the last successful Shanghai date. A failure preserves the last good fingerprint and stays due for the next slot. The periodic tier uses four workers, a four-minute start budget, a 15-second request timeout, a 16 MiB per-response limit and same-origin HTTPS redirects. A new host needs explicit classification. A missing validator, blocked redirect, invalid PDF, unavailable source or exhausted budget is incomplete. An ETag or Last-Modified change calls for a bibliographic check. A byte change can be layout noise. Neither signal proves a change to the cited claim.
+
+Earlier observation archives retain their original daily coverage. The first subsequent collection with this plan reuses the primary records and unresolved history, and establishes the additional baselines. It does not backfill prior dates. A plan mismatch requires an explicit transition review before changing the observation series.
+
+The [discovery rules](../scripts/authority/discovery.mjs) reuse the validated RFC and IETF indexes and publication links on monitored NIST pages. They identify selected topic matches, RFC updates and replacements of cited publications, draft revision and stage changes, and new NIST links. IANA discovery remains limited to adjacent records in watched tables. Inspect the initial candidate maps in `alerts.json`. Later differences retain old and new entries, including removals. A missing index is a gap. Disappearance from an active list alone cannot establish expiry or withdrawal. Candidate URLs are data only and never extend the fetch list.
 
 HTTPS redirects stay within the supported authority domains. Connections, retries, file sizes, parser time and output are bounded. Only hashes, structure, public metadata and review dependencies are retained by the collector. It does not archive publisher bodies, execute spreadsheet formulas or contact a notification recipient.
 

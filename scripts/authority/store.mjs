@@ -58,10 +58,11 @@ function acknowledge(state, review, now) {
   return state;
 }
 
-// Exactly one completed attempt per local day, including partial results.
+// One attempt per local day and inventory, including partial results.
+// A manual expansion may follow a complete primary-only observation once.
 // State is committed first. Repeating the invocation can reconstruct reports
 // after a crash without making any network requests or clearing prior alerts.
-export async function runOnce({ directory, now = Date.now(), review, ...options }) {
+export async function runOnce({ directory, now = Date.now(), review, extendFrom, ...options }) {
   const { date, due } = localDate(now);
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   if (!lstatSync(directory).isDirectory()) throw Error('Expected a local state directory');
@@ -70,6 +71,11 @@ export async function runOnce({ directory, now = Date.now(), review, ...options 
   writeFileSync(lock, JSON.stringify({ pid: process.pid, date }), { flag: 'wx', mode: 0o600 });
   try {
     const previous = readStore(path, options.edition);
+    if (extendFrom && (review || !due || previous?.date !== date || previous.plan || !options.periodic?.length ||
+        !Number.isSafeInteger(extendFrom.run) || extendFrom.run <= 0 ||
+        !/^authority-observation-[1-9]\d*$/.test(extendFrom.name) || summarize(previous).exitCode === 1)) {
+      throw Error('Invalid same-day coverage expansion');
+    }
     if (!previous && ['alerts.json', 'report.md'].some(f => existsSync(join(directory, f)))) {
       throw Error('Previous reports without observation state. Restore the matching baseline.');
     }
@@ -78,16 +84,20 @@ export async function runOnce({ directory, now = Date.now(), review, ...options 
     if (review) {
       state = acknowledge(state, review, now);
       action = 'review recorded';
-    } else if (date === previous?.date) {
+    } else if (!extendFrom && date === previous?.date) {
       action = 'already checked';
     } else if (!due) {
       action = 'not due';
     } else {
       state = await scan({ ...options, now, previous });
-      action = 'checked';
+      if (extendFrom) {
+        state.expandedFrom = { ...extendFrom, started: previous.started, pending: previous.pending.map(row => row.id) };
+        state.missedDays = previous.missedDays;
+      }
+      action = extendFrom ? 'expanded' : 'checked';
     }
     if (!state) return { action, date, exitCode: 0 };
-    if (action === 'checked' || review) {
+    if (action === 'checked' || action === 'expanded' || review) {
       replaceFile(path, encodeObservation(state));
     }
     const report = summarize(state);

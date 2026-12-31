@@ -50,7 +50,7 @@ export function changeFiles(version, snapshot) {
   ]);
 }
 
-export function distribute(destination, version, bytes, commit) {
+export function distributionFiles(version, bytes, commit) {
   requireNode24();
   assert.match(version, /^[1-9]\d{3}\.([1-9]|1[0-2])\.[1-9]\d{0,5}$/, 'Expected YYYY.M.sequence');
   const snapshot = publicVersion(bytes);
@@ -63,7 +63,11 @@ export function distribute(destination, version, bytes, commit) {
     'examples/cyclonedx/README.md', 'examples/cyclonedx/adapter.mjs', 'examples/cyclonedx/input.cdx.json',
     'examples/cyclonedx/expected.json', 'examples/cyclonedx/run.mjs', 'examples/cyclonedx/check-sonar.mjs']) extras.set(name, read(name));
   extras.set('scripts/candidate/approved.mjs', Buffer.from("export { approvedDigest } from '../../approved.mjs';\n"));
-  const files = consumerFiles(bytes, manifest, read, version, extras);
+  return consumerFiles(bytes, manifest, read, version, extras);
+}
+
+export function distribute(destination, version, bytes, commit) {
+  const files = distributionFiles(version, bytes, commit);
   mkdirSync(dirname(destination), { recursive: true });
   mkdirSync(destination);
   try {
