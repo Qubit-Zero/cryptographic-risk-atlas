@@ -10,7 +10,13 @@ node scripts/batch.mjs public.json examples/batch/requests.jsonl
 
 A .json file holds an array of objects. Other files and stdin (use `-`) hold one JSON object per line. JSONL streams in order with backpressure. Each output line has a zero-based index, an optional caller-supplied string id, and either the reference lookup result or a row error. Exit codes are 0 for completed queries, 2 for rejected rows, and 1 for a fatal error such as an unapproved snapshot or unreadable file. Discard partial output on a fatal error.
 
-Use `value` and optional `namespace`, `view` (risk by default, full or policy), and `observations` with use, property, protocol, threat, conditions and when. Only supply independently established observations. [Sample rows](requests.jsonl) · [Result contract](../../docs/DATA_CONTRACT.md#exports-and-lookup)
+Use `value` and optional `namespace`, `view` (risk by default, full or policy), and `observations` with use, property, protocol, stage, threat, conditions and when. Only supply independently established observations. [Sample rows](requests.jsonl) · [Result contract](../../docs/DATA_CONTRACT.md#exports-and-lookup)
+
+For institutional schedules, use the actual stage. This request selects the verification row. The original signing date and any remaining policy qualifications still need review.
+
+```json
+{"value":"ecdsa-p224","view":"policy","observations":{"use":"digital-signature","stage":"processing-protected-information","when":{"named_curve":"P-224"}}}
+```
 
 An identity match only identifies candidates. Inspect each entity's decision_coverage, parameter_checks and decisions[].applicability. Preserve conditional, excluded, unchecked and unresolved cases. This interface uses the reference query engine. The smaller [reader example](../public-reader/README.md) has a different output contract.
 

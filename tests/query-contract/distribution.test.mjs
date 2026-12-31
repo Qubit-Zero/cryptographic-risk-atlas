@@ -22,6 +22,7 @@ const rs = { value: 'RS256', namespace: 'iana.jose.alg' };
 test('batch pins the approved bytes and isolates input errors without swallowing engine failures', () => {
   assert.throws(() => openSnapshot(Buffer.concat([bytes, Buffer.from(' ')])), /Unapproved/);
   const bad = [null, [], 'RS256', { ...rs, view: null }, { ...rs, observe: {} },
+    { ...rs, observations: { stage: '' } },
     { ...rs, observations: { when: { observed_modulus_length: { eq: 0, unit: 'bits' } } } },
     { ...rs, observations: { when: { rbg_strength: { lt: 128, unit: 'bits' } } } }];
   const rows = [...queryBatch(query, [...bad, rs])];
@@ -74,6 +75,15 @@ test('standalone distribution verifies its release, history and JSONL queries wi
     const response = batch(sample);
     assert.equal(response.status, 0, response.stderr);
     const parse = (data) => data.trim().split('\n').map((line) => JSON.parse(line));
+    const stages = ['applying-protection', 'processing-protected-information'];
+    const scoped = stages.map(stage => JSON.stringify({ value: 'ecdsa-p224', view: 'policy',
+      observations: { use: 'digital-signature', stage, when: { named_curve: 'P-224' } } }));
+    const staged = batch('-', scoped.join('\n') + '\n');
+    assert.equal(staged.status, 0, staged.stderr);
+    const policies = parse(staged.stdout).map(row => row.result.entities[0].institutional_stances);
+    assert.deepEqual(policies.map(rows => rows.map(s => s.scope.stage)), stages.map(stage => [stage]));
+    assert.match(policies[0][0].original_status, /Disallowed .*2028/);
+    assert.match(policies[1][0].original_status, /Legacy use .*2028/);
     assert.deepEqual(parse(response.stdout), JSON.parse(JSON.stringify([...queryBatch(query, parse(files.get(sample).toString()))])));
     const mixed = batch('-', 'bad\n' + JSON.stringify(rs) + '\n');
     assert.equal(mixed.status, 2);

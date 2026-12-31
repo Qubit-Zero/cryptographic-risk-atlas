@@ -15,7 +15,7 @@ function validate(request) {
     throw new QueryInputError('Expected a nonblank value and optional id, namespace, view and observations');
   }
   const { observations = {} } = request;
-  const dimensions = ['use', 'property', 'protocol', 'threat'];
+  const dimensions = ['use', 'property', 'protocol', 'stage', 'threat'];
   if (!only(observations, [...dimensions, 'when', 'conditions']) ||
       dimensions.some((key) => key in observations && !text(observations[key]))) {
     throw new QueryInputError('Invalid observation dimensions');
